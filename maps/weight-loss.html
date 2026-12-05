@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unintentional Weight Loss — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Unintentional Weight Loss</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. GLIM, refeeding, MEALS ON WHEELS)…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={df:"#2f5fa8",ep:"#5b4bc4",et:"#c0262d",hx:"#2b7a8c",dx:"#1f8a70",ps:"#8e2a6e",mn:"#c77d0a",as:"#a83279",tx:"#0f7a4a",rf:"#c2412d",ia:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+
+const DATA={t:"UNINTENTIONAL WEIGHT LOSS",sub:"PM_19S notes (5th-year 'Weight loss') · involuntary loss of >5% of usual body weight over 6–12 months (no diet, exercise, thyroxine or diuretics) · linked to ↑ MORTALITY · always: VERIFY the loss → history + exam → standard tests → targeted tests",c:[
+
+ {t:"1 · Definitions",color:C.df,c:[
+  {t:"Unintentional weight loss",sub:">5% of usual body weight in 6–12 months, not explained by drugs (thyroxine, diuretics), reduced intake by choice or more exercise"+V},
+  {t:"Cachexia",sub:"Variable definitions · weight loss from loss of MUSCLE mass (± fat) driven by underlying disease/inflammation (cancer, HF, COPD, CKD)"},
+  {t:"Sarcopenia",sub:"Geriatric syndrome: loss of muscle MASS, STRENGTH and PERFORMANCE"},
+  {t:"Malnutrition (GLIM 2019)"+A,sub:"Screen at-risk patients (MUST, NRS-2002, MNA-SF) → diagnose with ≥1 PHENOTYPIC + ≥1 ETIOLOGIC criterion · phenotypic: weight loss >5% in 6 months or >10% beyond 6 months; BMI <20 (<70 y) or <22 (≥70 y); reduced muscle mass · etiologic: intake ≤50% for >1 week or any reduction >2 weeks, or malabsorption; inflammation/disease burden"+V+P}]},
+
+ {t:"2 · Epidemiology & prognosis",color:C.ep,c:[
+  {t:"Frequency",sub:"15–20% of adults >65 y over 5–10 years · up to 8% of outpatients · >50% in nursing-home residents (multifactorial, with functional decline)"},
+  {t:"Strongest independent predictors",sub:"1 AGE · 2 SMOKING · 3 POOR SELF-REPORTED HEALTH"},
+  {t:"Mortality",sub:"Israeli men study (>10,000): 5 kg loss over 5 years without dieting → +18% total mortality over 18 years, almost all CARDIOVASCULAR deaths; no increase in cancer mortality (notes)"}]},
+
+ {t:"3 · Causes",color:C.et,c:[
+  {t:"Malignancy (15–35%)",sub:"GI, lung, lymphoma, kidney, prostate · up to 1/3 of cases in older adults"+P},
+  {t:"Non-malignant GI (10–20%)",sub:"Peptic ulcer, gastritis, COELIAC disease, CROHN's, ulcerative colitis, chronic pancreatitis, mesenteric ischaemia, dysphagia"},
+  {t:"Psychiatric (10–23%)",sub:"DEPRESSION (most common), anxiety, eating disorders, food-related delusions, schizophrenia, bipolar disorder, dementia"},
+  {t:"Endocrine",sub:"HYPERTHYROIDISM, uncontrolled DIABETES, ADRENAL INSUFFICIENCY (hypocortisolism), hypercalcaemia, phaeochromocytoma"+A},
+  {t:"Infection",sub:"TUBERCULOSIS, HIV, viral hepatitis, chronic fungal/bacterial infection, helminths"},
+  {t:"Advanced chronic disease / organ failure",sub:"Cardiac cachexia (HF), COPD, CKD/renal failure, cirrhosis"},
+  {t:"Neurological",sub:"Stroke, dementia, Parkinson disease, ALS"},
+  {t:"Other",sub:"Rheumatological (RA, giant cell arteritis) · inherited (cystic fibrosis) · chronic vigorous exercise · UNKNOWN in ~25% (6–28% in older adults"+P+")"},
+  {t:"Drugs & substances",sub:"ALCOHOL, COCAINE, AMPHETAMINES, TOBACCO · withdrawal from chronic high-dose psychotropics or cannabis · prescription drugs: DIGOXIN, THEOPHYLLINE, SSRIs, antibiotics, anticonvulsants, diabetes drugs (GLP-1 RA, metformin, SGLT2i"+A+"), thyroid hormone · herbal products (ephedra, guarana, caffeine, St John's wort, laxatives/diuretics)"},
+  {t:"'MEALS ON WHEELS' mnemonic (older adults)",sub:"Medications · Emotional (depression, anxiety) · Alcoholism, elder abuse · Late-life paranoia, bereavement · Swallowing problems · Oral factors (tooth loss, xerostomia) · Nosocomial infection (TB, pneumonia) · Wandering/dementia · Hyperthyroidism, hypercalcaemia, hypoadrenalism · Enteral problems (stricture, gluten enteropathy) · Eating problems · Low-salt/low-cholesterol diets · Social isolation, Stones (chronic cholecystitis)"},
+  {t:"Notes typo",sub:"'Endocrinopathies: diabetes mellitus' — it is UNCONTROLLED diabetes (glycosuria) that causes weight loss"+A}]},
+
+ {t:"4 · History & examination",color:C.hx,c:[
+  {t:"Step 1: VERIFY",sub:"Document the loss (old records, clothes size) — patients may report loss that isn't real · <5% → follow closely · ≥5% → full evaluation"},
+  K("History",["Pattern: fluctuating, progressive, stable","APPETITE: reduced vs preserved/increased (preserved + diarrhoea → malabsorption, hyperthyroidism, diabetes)","Occult intentional loss, eating disorder, body image","Associated symptoms: fever, night sweats, cough, dysphagia, vomiting, postprandial pain, change in bowel habit, bleeding","Medications incl. herbal/over-the-counter; alcohol, drugs, smoking","Functional and social factors: isolation, money, teeth, ability to shop/cook","Malnutrition screening (MUST, NRS-2002, MNA)"+A],null,null,null),
+  K("Examination",["General: flat affect (depression), cachexia, temporal wasting","Head & neck: ophthalmoplegia (Wernicke), CHEILOSIS, GLOSSITIS (deficiencies), teeth, goitre/thyroid","Cardiopulmonary: HF, COPD","Abdomen: tenderness, ASCITES, HEPATOSPLENOMEGALY, MASSES","LYMPHADENOPATHY","Cognitive/neurological exam (dementia, Parkinson)","Rectal exam"+A],null,null,["Oedema or ascites mask true weight loss"])]},
+
+ {t:"5 · Diagnostic work-up",color:C.dx,c:[
+  K("Standard tests (everyone with ≥5% loss)",null,
+   ["CBC + differential","Electrolytes, calcium, phosphorus, urea, creatinine","Glucose + HbA1c, TSH","Bilirubin, ALP, AST, ALT, LDH, albumin, total protein","ESR or CRP","URINALYSIS","STOOL OCCULT BLOOD","CHEST X-RAY (TB, malignancy)","HIV; hepatitis C if risk factors","Age-appropriate CANCER SCREENING (colonoscopy, mammogram, cervical)","Some add ferritin and protein electrophoresis"+P],null,null),
+  {t:"Targeted tests",sub:"MALIGNANCY: CT chest/abdomen/pelvis, mammogram, colonoscopy (rarely PET, protein electrophoresis, free light chains) · GI: upper + lower ENDOSCOPY with biopsies (coeliac, Whipple, amyloid), swallow studies; rarely mesenteric Doppler, coeliac antibodies, faecal elastase/fat · INFECTION: HIV, TST/IGRA, hepatitis B/C, CMV, stool ova & parasites · DEFICIENCIES: B12, folate, zinc, copper, 25-OH vitamin D, ferritin"},
+  {t:"Appetite-based algorithm (Italian flowchart)",sub:"Exclude easily identifiable causes first → ↓ APPETITE: cancer suspected → endoscopy/total-body CT + biopsy; if not, raised inflammatory markers → chronic infection/inflammation; normal → advanced chronic disease, psychiatric disease or substance abuse · PRESERVED/↑ appetite ± diarrhoea → first-level labs → malabsorption? if no → glucose, TSH, FT4, metanephrines, urinary cortisol → ENDOCRINE · preserved appetite but intake limited by DYSPHAGIA/VOMITING → EGD (oesophageal cancer, extrinsic compression; else neurological or achalasia) · POSTPRANDIAL PAIN → labs + abdominal imaging (Crohn's, chronic mesenteric ischaemia, chronic pancreatitis)"},
+  {t:"If everything is normal",sub:"Watchful waiting and REASSESS in 1–6 months (diet, psychiatric disorder, hidden drug use, new signs of occult cancer) · a normal work-up makes cancer LESS likely but does not exclude it → review sooner if loss continues or red flags appear"+V+P}]},
+
+ {t:"6 · Psychiatric aspects",color:C.ps,c:[
+  {t:"Disorders",sub:"DELUSIONAL disorder (voices saying 'you're too fat') · obsessions · DEPRESSION (↓ energy/motivation) · ANXIETY (sympathetic activation ↑ thermogenesis/basal metabolism → expect some weight GAIN when treated) · hypochondria · phobias · mania (↑ metabolism)"},
+  {t:"Anorexia nervosa",sub:"A DISTURBANCE OF PERCEIVED WEIGHT/SHAPE — not a synonym for weight loss · patients aren't worried by their weight loss (intense fear of weight GAIN"+A+"), often feel well and exercise · restoring a healthy BMI is needed because low weight predicts poor treatment response"},
+  {t:"Drugs",sub:"Young adult losing weight → consider COCAINE/AMPHETAMINES · antidepressants: weight effects vary (mirtazapine, TCAs, paroxetine → gain; BUPROPION → loss/neutral) · in psychiatry being slightly overweight is seen as a marker of health"},
+  {t:"Notes errors",sub:"'Low-dose antipsychotics become dopamine stimulators and cause weight loss' — WRONG: antipsychotics are dopamine ANTAGONISTS; many cause weight GAIN and should never be used to cause weight loss"+W+V+" · 'psychotropic drugs do not affect weight by themselves' — WRONG: mirtazapine, olanzapine/clozapine, lithium and valproate cause weight gain directly"+W+V},
+  {t:"Other points",sub:"Eating self-regulation is affected by physiological resistance, compensation, stress/emotion/reward · unintentional loss in a healthy person → think mood change (mania, psychosis) · depression + obesity respond differently to treatment · gut microbiome–immune links in eating disorders (research)"}]},
+
+ {t:"7 · Malnutrition: impact & assessment",color:C.mn,c:[
+  {t:"Why it matters",sub:"↑ morbidity and mortality, ↓ function and QoL, ↑ admissions and length of stay, ↑ costs · effects: muscle wasting, falls, fractures, infections, confusion, low mood · prevalence: pancreatic cancer ~85%, head & neck 24–88%, GI cancer 55–80%, lung 15–50%, stroke 16–49%, COPD 25%"},
+  K("Nutritional assessment",
+   ["HISTORY: chronic disease (cancer), acute disease (surgery, sepsis), digestive/absorption problems, dietary and social factors, food intake","EXAM: weight loss >10% in 6 months, height, low BMI"],
+   ["BIOCHEMISTRY: circulating proteins — RBP (t½ ~12 h), PREALBUMIN (2–3 d), TRANSFERRIN (8–10 d), ALBUMIN (~20 d) → half-life tells you when to repeat"+V,"Creatinine-height index (static muscle protein reserve; notes say 'creatine')","Lymphocyte count"],null,
+   ["Notes: 'BMI <18' — use GLIM: BMI <20 if <70 y, <22 if ≥70 y (ESPEN 2015: <18.5)"+W+V,"Albumin, prealbumin and transferrin are NEGATIVE ACUTE-PHASE reactants → reflect inflammation/illness severity more than nutrition; never use alone"+V,"Notes: food intake 'only if at risk for >7 days' — garbled: intake ≤50% for >1 week (or any reduction >2 weeks) is an etiologic malnutrition criterion"+W+V,"Oedema/ascites distort weight"]),
+  {t:"Severity table (notes)",sub:"MILD: weight loss 5–10%, BMI 17–18.4, albumin 3.5–3 g/dL, transferrin 200–150 mg/dL, lymphocytes 1500–2000/mm³, creatinine-height 99–80% · INTERMEDIATE: 11–20%, BMI 16–16.9, albumin 2.9–2.5, transferrin 149–100, lymphocytes 1499–800, CHI 79–60% · SEVERE: >20%, BMI <16, albumin <2.5, transferrin <100, lymphocytes <800, CHI <60%"},
+  {t:"Surgical outcome",sub:"Albumin <3 g/dL → 2.5× operative complications · albumin <3 + lymphocytes <1500 → 20× · transferrin <150 mg/dL → 5×"}]},
+
+ {t:"8 · Treatment"+A,color:C.tx,c:[
+  {t:"Principle",sub:"Treat the CAUSE · stop/replace offending drugs · treat depression, teeth, dysphagia, pain, nausea, constipation · social support, meal assistance, appealing food"+P},
+  {t:"Notes error",sub:"'MILD malnutrition should be monitored but NOT treated' — inconsistent with ESPEN: treat early (counselling, food fortification, oral supplements) — don't just watch"+W+V+" · notes rightly say intermediate/severe malnutrition reduces efficacy and raises side effects of any treatment"},
+  K("Nutritional support ladder",null,null,
+   ["1 Dietary counselling, food FORTIFICATION, meal help, texture changes","2 ORAL NUTRITIONAL SUPPLEMENTS if intake still insufficient","3 ENTERAL tube feeding if gut works but oral intake can't meet needs: NG tube short term; PEG if >4–6 weeks","4 PARENTERAL nutrition only if the gut can't be used or EN is insufficient"+V,"Gut first: oral/enteral preferred over PN"],
+   ["Notes: 'PN always calls for a CVC' — peripheral PN is possible short-term if osmolarity ≤850–900 mOsm/L; full/long PN needs central access"+W+V,"Prolonged hypotonic glucose IV instead of proper nutrition is wrong (notes)"]),
+  K("Appetite stimulants — limited role",["MEGESTROL: VTE, oedema, hyperglycaemia, ADRENAL suppression, ↑ mortality in elderly → avoid (Beers)","MIRTAZAPINE: sedation, dizziness, orthostasis, HYPONATRAEMIA, falls — only if depression/insomnia coexists","DRONABINOL: sedation, dizziness, euphoria, psychosis risk — weak evidence","CORTICOSTEROIDS: brief appetite gain in advanced cancer; hyperglycaemia, delirium, infection, myopathy, osteoporosis"+V],null,
+   ["Not recommended routinely in older adults; ESPEN advises against them in dementia"+V+P],null)]},
+
+ {t:"9 · Refeeding syndrome"+A,color:C.rf,c:[
+  K("High risk (NICE)",["ONE of: BMI <16 · weight loss >15% in 3–6 months · little/no intake >10 days · low K, PO4 or Mg before feeding","or TWO of: BMI <18.5 · loss >10% in 3–6 months · little/no intake >5 days · alcohol misuse or drugs (insulin, chemotherapy, antacids, diuretics)"+V],null,null,null),
+  K("Features",["HYPOPHOSPHATAEMIA (hallmark), hypokalaemia, hypomagnesaemia","THIAMINE deficiency → Wernicke encephalopathy","Na/fluid retention → oedema, HEART FAILURE","ARRHYTHMIAS, respiratory muscle weakness, delirium, seizures"+V],null,null,null),
+  K("Prevention",null,null,
+   ["THIAMINE (e.g. 200–300 mg/day) BEFORE and during initial feeding + B vitamins","Start ≤10 kcal/kg/day (5 kcal/kg/day if extreme risk), increase slowly","Check K, PO4, Mg at baseline and closely for the first 72 h; replace","Applies to oral, enteral AND parenteral feeding"+V],null)]},
+
+ {t:"10 · Iatrogenic (hospital) malnutrition",color:C.ia,c:[
+  {t:"Causes",sub:"No weight monitoring · poorly presented food or odd mealtimes · no help for patients who can't feed themselves · inadequate tube feeding · ignorance of vitamin/nutrition product composition · withholding nutrition after surgery 'for safety' · prolonged hypotonic glucose IV instead of proper nutrition"},
+  {t:"Why it is underestimated",sub:"Height/weight not recorded at admission · weight not checked weekly · no nutritional history · oral intake not monitored · poor doctor–nurse–kitchen communication · diets not personalised · outsourced food preparation · high-risk diseases not recognised · ignorance of malnutrition–outcome link · nutritional tests not used"}]},
+
+ {t:"11 · Syllabus checklist",color:C.syl,c:[
+  {t:"Commonest causes: malignancy, GI, infective, psychiatric",sub:"✓ branches 3, 6"},
+  {t:"Clinical assessment of unintentional weight loss",sub:"✓ branch 4"},
+  {t:"Differential diagnosis + investigations",sub:"✓ branch 5 (UpToDate algorithm + Italian appetite-based flowchart)"},
+  {t:"Plan the appropriate treatment",sub:"Notes don't cover treatment → branches 8–9 added † (nutritional support, appetite stimulants with side effects, refeeding syndrome) · cross-links: Obesity, Tuberculosis, Dysphagia, Diarrhoea (malabsorption), Lymphadenopathy, FUO"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

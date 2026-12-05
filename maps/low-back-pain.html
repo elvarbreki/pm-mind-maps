@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low Back Pain Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Low Back Pain</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. L5, McKenzie, HLA-B27, cauda)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",flag:"#c0262d",visc:"#a83279",spec:"#2b7a8c",root:"#1f8a70",deg:"#c2412d",ns:"#0f7a4a",spa:"#8e2a6e",img:"#c77d0a",tx:"#3d6b2e",phys:"#2f5fa8",occ:"#6b4fa0",case:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+
+const DATA={t:"LOW BACK PAIN",sub:"Pain between the costal margin / lowest rib and the gluteal folds · FIRST exclude red flags (serious/systemic 1–2%) and visceral masqueraders, THEN specific spinal causes (5–10%), what remains is non-specific (85–90%) · reassure, keep active, image only with red flags · sources: Back Pain parts 1–4 (occupational, rehab, rheumatology, neurosurgery, physiotherapy) + radiculopathy section of Peripheral Pain part 2",c:[
+
+ {t:"1 · Definition, epidemiology, course",color:C.def,c:[
+  {t:"Definition",sub:"Pain, muscle tension or stiffness between the lowest rib and the gluteal folds, with or without leg pain"},
+  {t:"Time course",sub:"Acute < 6 weeks · subacute 6–12 weeks · chronic > 12 weeks (3 months)"},
+  {t:"Epidemiology",sub:"Lifetime ~85% · 70–80% recover from an episode within 3 months whatever the treatment · 50–80% have ≥ 1 recurrence · 20–30% become persistent and disabling · leading cause of years lived with disability"},
+  {t:"Pain types",sub:"AXIAL (in the back, mechanical or inflammatory) · RADICULAR (root: dermatomal, below the knee, shooting) · REFERRED (somatic from facets/SI joint to buttock/thigh, not below knee; or visceral)"},
+  {t:"Aetiological classes (notes)",sub:"Serious/systemic 1–2% (tumour, infection, inflammatory, fracture, cauda equina) · visceral 'masqueraders' ~2% · specific spinal 5–10% (disc with radiculopathy, stenosis, spondylolisthesis, fracture, Modic 1) · non-specific 85–90%"},
+  {t:"Mechanical vs non-mechanical (rheumatology)",sub:"90% mechanical: strain, disc, facet arthritis, stenosis, spondylolysis/listhesis, scoliosis. Non-mechanical rare: inflammatory arthritis ~0.3%, infection ~0.01%, cancer"}]},
+
+ {t:"2 · Red flags & cauda equina",color:C.flag,c:[
+  K("Red flags (notes)",
+   ["History of cancer, unexplained weight loss → MALIGNANCY","IV drug use, immunosuppression, fever → INFECTION (discitis, epidural abscess)","Prolonged steroids, osteoporosis, older age, major trauma → FRACTURE","Pain at rest / at night, morning stiffness, young age → INFLAMMATORY","Bowel/bladder dysfunction, saddle anaesthesia → CAUDA EQUINA","Progressive neurological deficit"],
+   ["Red flags → targeted imaging/labs (ESR/CRP, FBC, MRI)"],
+   ["Red flags → doctor/specialist, NOT rehab first"],
+   ["Single red flags have poor specificity (e.g. age) — combine with clinical picture"+A+V]),
+  K("Cauda equina syndrome",
+   ["Urinary retention or overflow incontinence, reduced bladder sensation","Saddle / perineal anaesthesia, faecal incontinence, ↓ anal tone","Bilateral sciatica, progressive leg weakness, sexual dysfunction","Usually a large central L4–5 or L5–S1 disc"+A],
+   ["URGENT MRI lumbar spine (same day)"+V,"PR exam, post-void bladder scan"+A],
+   ["Urgent surgical decompression"+V],
+   ["Normal leg neurology does NOT exclude early CES"+V,"Paralysing sciatica (acute foot drop) also = emergency (notes)"]),
+  K("Metastatic spinal cord compression",
+   ["Known cancer (breast, prostate, lung, kidney, myeloma); thoracic back pain worse lying/at night, band-like; then weakness, sensory level, sphincters"],
+   ["Whole-spine MRI"+V],
+   ["Dexamethasone immediately → surgery + RT (Patchell 2005) or RT alone"+P],
+   ["See also Pain map branch 13"])]},
+
+ {t:"3 · Visceral 'spinal masqueraders'",color:C.visc,c:[
+  {t:"Key clue",sub:"Non-mechanical pain: NOT changed by position, rest or movement; associated systemic/organ symptoms; colicky pain with pain-free intervals (biliary, peptic, pancreatic, renal)"},
+  K("Abdominal aortic aneurysm / dissection",["Acute, severe, tearing; radiates to anterior chest; not relieved by rest or position; pulsatile mass, ↓ leg pulses as dissection progresses"],["Bedside US / CT angiography"+A],["Vascular emergency"],null),
+  K("Myocardial infarction",["Mid-thoracic back pain → arm/axilla; chest heaviness, sweating, sense of doom"],["ECG, troponin"+A],["ACS pathway"],null),
+  K("Ectopic pregnancy",["Missed period + vaginal bleeding + cramping abdominal/low back pain; shock"],["β-hCG, transvaginal US"+A],["Gynae emergency"],null),
+  K("Prostatitis",["Fever, vague low back pain radiating to rectum, urinary symptoms"],["Urinalysis, PR (tender prostate)"+A],["Antibiotics (fluoroquinolone)"+A],null),
+  K("Pancreatitis · duodenal ulcer · gallstones",["Pancreatitis: thoracolumbar pain, alcohol/gallstones","Posterior duodenal ulcer: worse with hunger, relieved by antacids","Gallstones: pain after fatty meals, to right scapula"],["Lipase; endoscopy; US"+A],["Treat cause"],null),
+  K("Urinary: UTI/pyelonephritis, kidney stones",["UTI: dysuria, frequency, urgency, pain crossing to groin; pyelonephritis: fever, upper back/flank","Stone: severe colic loin → groin, restless patient"],["Urinalysis, US / non-contrast CT"+A],["Analgesia (NSAID), antibiotics if infected"+A],null),
+  {t:"Others (rheumatology list)",sub:"Pancreatic cancer, GU cancers, retroperitoneal masses"}]},
+
+ {t:"4 · Radiculopathy & neural tests",color:C.root,c:[
+  K("Root levels",
+   ["L1–L3: groin/anterior thigh; hip flexion/adduction weakness","L4: anterior thigh → medial leg; quadriceps weakness, ↓ KNEE jerk","L5: lateral leg → dorsum of foot/big toe; EHL and dorsiflexion weakness (foot drop), heel walking hard; no reliable reflex","S1: posterior calf → sole/lateral foot; plantar flexion weakness (toe walking hard), ↓ ANKLE jerk"],
+   ["Differentials (notes): L4 vs femoral neuropathy (adductors spared in femoral) · L5 vs common peroneal palsy (tibialis posterior/inversion and hip abductors spared in peroneal) · S1 vs sciatic/tibial lesion"+A],
+   [],
+   [W+" Notes say L4 is the most common and S1 'rare'. Wrong: L5 and S1 are by far the commonest (L4–5 and L5–S1 discs) (VeraHealth)"]),
+  K("Straight leg raise (Lasègue)",
+   ["Supine, passive hip flexion with knee straight → reproduces RADIATING leg pain below the knee at ~30–70° = L5/S1 root tension"],
+   ["Sensitised by ankle dorsiflexion (Bragard)"+A,"Crossed SLR (lifting the healthy leg reproduces pain) = specific for disc herniation"+A],
+   [],
+   [W+" Notes imply back pain alone on Lasègue is meaningful — only reproduction of the usual radicular leg pain counts; back pain or hamstring tightness = negative (VeraHealth)"]),
+  K("Femoral stretch / reverse Lasègue (Wassermann)",
+   ["Prone, knee flexion ± hip extension → anterior thigh pain = L2–L4 roots (upper lumbar discs)"],
+   [],[],
+   ["Tests UPPER lumbar roots, not 'L4–L5' (VeraHealth)"]),
+  {t:"Sciatica forms (notes)",sub:"Common (painful) · hyperalgic (unbearable, opioid-resistant) · PARALYSING (motor deficit, foot drop) = surgical emergency · with cauda equina = emergency"},
+  K("Lumbar spinal stenosis",
+   ["Older patient; NEUROGENIC CLAUDICATION: buttock/leg pain, heaviness, paraesthesia on standing/walking, relieved by SITTING or bending forward ('shopping-cart sign'); walking uphill easier"],
+   ["MRI; SLR often negative","vs vascular claudication: relieved by standing still, pulses absent, cycling also painful"+A],
+   ["Physio, analgesia → decompression (laminectomy) if disabling"],
+   ["Mostly ACQUIRED degenerative (facet hypertrophy, ligamentum flavum, disc bulge, spondylolisthesis); congenitally narrow canal only predisposes"+V,"Canal < ~11 mm → symptomatic (neurosurgery notes)"])]},
+
+ {t:"5 · Degenerative spine & neurosurgery",color:C.deg,c:[
+  {t:"Load",sub:"80% of weight on anterior column (bodies/discs), 20% posterior (facets)"},
+  {t:"Degenerative cascade",sub:"Nucleus pulposus dehydrates and loses height → annulus fails (herniation) → facet arthropathy + ligamentum flavum hypertrophy → foraminal/canal stenosis → segmental instability (degenerative spondylolisthesis) → degenerative scoliosis"},
+  K("Disc herniation",
+   ["Radicular pain, paraesthesia; back pain partly from altered gait (notes)"],
+   ["MRI if red flags or persistent > 6 weeks and intervention considered"],
+   ["Conservative ~90% success (sequestered disc dehydrates/resorbs)","Surgery (minimally invasive microdiscectomy) if refractory pain or deficit"],
+   ["Absolute surgical indications: cauda equina, progressive/severe motor deficit (notes)"]),
+  K("'Black disc' (disc dehydration)",["Mechanical axial back pain, no radicular pain, relieved by rest"],["MRI: dark disc on T2 (Pfirrmann grading)"],["Interbody cage to restore height and foramen → fusion"],null),
+  K("Degenerative spondylolisthesis",["Mechanical back pain worse standing/activity, bilateral leg pain, neurogenic claudication"],["Standing X-ray, MRI"],["Pedicle screws ± cage + decompression if conservative fails"],null),
+  K("Degenerative scoliosis",["Asymmetric disc collapse, osteophytes"],["EOS full-spine imaging"],["Stabilisation if refractory pain, neuro deficit, progressive deformity or lung compromise"],null),
+  K("Fracture / tumour",["Fracture: mechanical pain in extension, no leg pain","Tumour: destroys bone, night pain"],[],["Arthrodesis (screws, navigation), vertebroplasty for osteoporotic fracture; tumour: cage + stabilisation"],null)]},
+
+ {t:"6 · Non-specific LBP (rehabilitation)",color:C.ns,c:[
+  {t:"Definition",sub:"~90% of LBP; no pathoanatomical cause correlating with symptoms (diagnosis of exclusion). MRI degenerative findings are common in ASYMPTOMATIC people and rise with age"},
+  {t:"Physical factors",sub:"Extrinsic: sustained/cyclical loading with rotation + side-bending · Intrinsic: non-neutral posture (sway, hyperlordosis, flat back); weak long abdominals, short stiff hip flexors → faulty pelvic alignment"},
+  {t:"Motor control",sub:"Transversus abdominis normally fires BEFORE limb movement (feed-forward, anticipatory postural adjustment); in LBP it is DELAYED · multifidus atrophy · specific multifidus training cut recurrence 80% → 30% (notes)"},
+  {t:"Lifestyle",sub:"Sedentary life, abdominal obesity, sleep deficit, alcohol, smoking"},
+  {t:"Yellow flags (psychosocial)",sub:"Negative beliefs, fear-avoidance (of pain/movement), catastrophising, stress, anxiety, depression, anger; work stress, family, culture → strongest predictors of chronic disability"},
+  {t:"Examination",sub:"Skin, muscle bulk, bony landmarks, overall posture and lumbar position, gait"}]},
+
+ {t:"7 · Spondyloarthropathies (rheumatology)",color:C.spa,c:[
+  {t:"Common features",sub:"HLA-B27 · enthesitis · axial arthritis (sacroiliitis, spondylitis with 'shiny corners') · asymmetric oligoarthritis (lower limb) · dactylitis (~40%) · extra-articular (uveitis, psoriasis, IBD) · SERONEGATIVE (RF, anti-CCP, ANA negative) · more common in men"},
+  {t:"HLA-B27 prevalence",sub:"Population 5–10% (controls 8%) · AS ~95% · reactive ~70% · enteropathic ~50% (25–60%) · psoriatic ~35%"},
+  K("Inflammatory back pain",
+   ["Age < 40, insidious, > 3 months, morning stiffness > 30 min, improves with exercise not rest, night pain (2nd half), alternating buttock pain"+A],
+   ["ASAS criteria: ≥ 4 of 5 features (notes)"+V,"CRP, HLA-B27, MRI sacroiliac joints (bone-marrow oedema = earliest), X-ray later"],
+   [],
+   ["Features support suspicion only; need imaging/labs + rheumatologist"+V]),
+  K("Ankylosing spondylitis",
+   ["0.2–1.2% Caucasians, M:F 2–3:1, onset < 45","↓ lumbar mobility (Schober), ↓ chest expansion, cervical stiffness, ↑ kyphosis","Hips, shoulders, knees; Achilles enthesitis","Anterior uveitis ~30%, aortitis/AR, conduction block, apical lung fibrosis"],
+   ["Radiographic sacroiliitis in 90%; syndesmophytes → 'bamboo spine' (now rare)"],
+   ["See treatment card"],
+   ["Spinal fracture risk with minor trauma in fused spine"+A]),
+  K("Psoriatic arthritis",
+   ["Psoriasis 1–3% of population, PsA in ~30% (7–26% in studies); skin precedes joints in 75–80%","Nail changes, dactylitis, DIP disease, asymmetric"],
+   ["No biomarker (vs RA: RF, anti-CCP); personal/first-degree family history of psoriasis"],
+   ["NSAIDs, csDMARDs (MTX, leflunomide, SSZ), TNFi, IL-12/23 (ustekinumab), IL-17 (secukinumab, ixekizumab), JAKi (tofacitinib), PDE4 (apremilast)"],
+   ["Comorbidities: metabolic syndrome, CVD, diabetes, depression, IBD, uveitis — ~40% have ≥ 3"]),
+  K("Reactive arthritis",
+   ["1–4 weeks after urogenital (Chlamydia trachomatis, men) or enteric infection (Salmonella, Shigella, Campylobacter, Yersinia)","Asymmetric oligoarthritis of lower limb + conjunctivitis + urethritis (old 'Reiter')"],
+   ["Joint is STERILE (not septic)"],
+   ["Treat infection; NSAIDs, intra-articular steroid"+A],
+   null),
+  K("Enteropathic, undifferentiated, juvenile",
+   ["Enteropathic (IBD ~10%): large-joint lower-limb arthritis, course independent of bowel activity; milder than AS","Undifferentiated: HLA-B27−, few features, good prognosis, NSAIDs","Juvenile: boys 7–16 y, lower limb, enthesitis, dactylitis"],
+   [],
+   ["IBD: choose drug covering joints too — anti-TNF mAb (vedolizumab is gut-selective only)"],
+   null),
+  K("SpA treatment (ASAS-EULAR 2022)",
+   [],[],
+   ["Education, exercise, physio, stop smoking (rehab ↓ 5-year disability)","NSAIDs 1st line (≥ 2 tried)","Axial disease: straight to bDMARD — TNFi or IL-17i (or JAKi); csDMARDs and long-term steroids do NOT work for axial disease"+P,"Peripheral arthritis/enthesitis/dactylitis: NSAIDs → local steroids → MTX/SSZ → biologic","Psoriasis prominent → IL-17i (or IL-23, apremilast); IBD or recurrent uveitis → TNF monoclonal antibody"+P],
+   ["TNFi SE: infections, TB reactivation (screen), demyelination, heart failure worsening, lymphoma risk"+A,"IL-17i SE: candidiasis, IBD flare (avoid in IBD)"+A,"NSAID SE: GI bleed, renal, CV, BP"])]},
+
+ {t:"8 · Imaging & tests",color:C.img,c:[
+  {t:"Default",sub:"No routine imaging in non-specific LBP — doesn't change outcome, finds incidental degeneration, ↑ anxiety and interventions"+V},
+  {t:"MRI",sub:"URGENT if cauda equina, progressive/severe deficit, suspected infection/malignancy/fracture with neuro signs. ELECTIVE if radicular pain persists > ~6 weeks AND surgery/injection is being considered"+V},
+  {t:"Plain X-ray",sub:"Notes: if age > 50, no improvement after 6 weeks, red flags."+U+" Age alone is not an indication — image for suspected fracture/osteoporosis, inflammatory disease, or red flags (VeraHealth)"},
+  {t:"Other",sub:"DEXA for osteoporosis · CRP/ESR, HLA-B27 for inflammatory · FBC, blood cultures for infection · CT if MRI contraindicated"+A},
+  {t:"Oswestry Disability Index",sub:"PROM: % disability; MCID ≈ 10 points (notes)"}]},
+
+ {t:"9 · Treatment",color:C.tx,c:[
+  K("Acute (< 6 wk) — watchful waiting",
+   [],[],
+   ["Reassure + educate: good prognosis, no serious disease, STAY ACTIVE (less chronicity than resting)","Superficial heat, massage, acupuncture, spinal manipulation (ACP 2017)"+P,"If drugs wanted: NSAID or short-course skeletal muscle relaxant (ACP 2017)"+P,"Reassess if worse or red flags"],
+   [U+" Notes: rest 2–3 days — current advice is to avoid bed rest and resume activity (VeraHealth)",U+" Notes: paracetamol/codeine for acute LBP — paracetamol alone is not effective for LBP"+V]),
+  K("Chronic (> 12 wk)",
+   [],[],
+   ["1st: non-drug — exercise (strength + flexibility, motor control/core stability), multidisciplinary rehab, CBT, mindfulness, yoga, tai chi, acupuncture, manipulation (ACP 2017)"+P,"Drugs: NSAIDs 1st, then duloxetine or tramadol (ACP 2017)"+P,"Opioids only after failure, after discussing risks"+P,"Back school, aerobic exercise 2–3×/week, massage (subacute/chronic)"],
+   [W+" Notes: 'steroids work better than opioids so prefer them' — systemic steroids are NOT recommended for non-specific LBP or sciatica (VeraHealth)",W+" Notes: long-acting opioids have less abuse potential — not reliably true (VeraHealth)",U+" Notes: TCAs (Laroxyl/amitriptyline) effective at low dose — guidelines prefer duloxetine; TCAs not routinely recommended for non-specific LBP"+V,U+" Notes: gabapentin for sciatica — gabapentinoids not recommended for sciatica (no meaningful benefit, SE) (VeraHealth)"]),
+  K("Drug side effects to know",
+   [],[],
+   ["Diclofenac 75 mg bid (case): GI bleed/ulcer, AKI, ↑ BP, CV events — PPI if risk; avoid in CKD, HF"+A,"Muscle relaxants (thiocolchicoside, tizanidine): sedation, dizziness; thiocolchicoside max 7 days (EMA: genotoxicity) "+A+"; tizanidine hypotension, hepatotoxicity"+A,"Duloxetine: nausea, ↑ BP, hyponatraemia, serotonin syndrome","Tramadol/tapentadol: nausea, dizziness, constipation, seizures, serotonin syndrome (tramadol), dependence"+A,"Codeine: constipation, CYP2D6 variability"+A,"Systemic steroids: hyperglycaemia, osteoporosis/fracture (case 1!), infection, mood"],
+   null),
+  K("Procedures & devices",
+   [],[],
+   ["Trigger point injections (Cochrane: effective in notes)","Manual mobilisation/manipulation: modest benefit","Lumbar supports: no better than other treatments","Lidocaine patch: limited evidence","Epidural steroid injection: short-term relief of radicular pain"+A],
+   null),
+  K("Osteoporotic vertebral fracture (case)",
+   ["Sudden sharp lumbar pain on minor movement; wedge fracture"],
+   ["X-ray → MRI STIR (oedema = recent)","DEXA: T ≤ −2.5 = osteoporosis"],
+   ["Analgesia, brace (corset), early mobilisation","Alendronate 70 mg once weekly: fasting, full glass of water, upright 30 min","Calcium (3 dairy servings) + vitamin D, smoking cessation, aerobic exercise","Vertebroplasty if persistent pain + oedema"],
+   ["Alendronate SE: oesophagitis/ulcer, hypocalcaemia (correct vit D first), osteonecrosis of jaw, atypical femoral fracture"+A])]},
+
+ {t:"10 · Physiotherapy (Gatti)",color:C.phys,c:[
+  {t:"Clinical reasoning",sub:"Collect info → generate and test hypotheses → FUNCTIONAL assessment. Physio treats the motor/functional problem whatever the disease: different diseases can look the same, same disease (e.g. MS) can look different"},
+  {t:"ICIDH terms",sub:"IMPAIRMENT = loss/anomaly of structure or function · DISABILITY = limitation in performing an activity · HANDICAP = social disadvantage from it · + cognitive involvement. Physio works on disability"},
+  {t:"Tools",sub:"Manual therapy + therapeutic exercise + PROMs (patient-reported questionnaires, e.g. Oswestry, fear/catastrophising scales)"},
+  {t:"Flowchart",sub:"Red flags? → send to physician. No → classify by phase and sign (table below)"},
+  K("Acute: nerve root irritation",["Positive SLR → root involvement (disc bulge/herniation)"],[],["Wait 2–3 weeks (usually resolves)","Antalgic posture that opens the foramen (often side-bend toward the painful side, ↓ lordosis, pelvic retroversion) ≥ 2×/day for 30 min","Traction (acute phase only); auto-traction for night pain (epidural veins swell at night)"],null),
+  K("Subacute: disc → centralisation",["Pain radiating to the leg that CENTRALISES (moves back toward the spine) with repeated extension"],[],["McKenzie method: prone press-ups (extension), therapist pressure at the level; home exercises; lumbar roll to keep extension"],[W+" Notes say McKenzie was Australian — Robin McKenzie was a New Zealand physiotherapist (VeraHealth)","Pain should DECREASE minutes after exercise, not worsen"]),
+  K("Subacute–chronic: segmental instability",["Positive PRONE INSTABILITY TEST: prone with feet on floor, pressure on lumbar spine = pain; lift feet (muscles contract) = no pain"],[],["Core stability: transversus abdominis, multifidus, glutes, planks/'superman'"],["Reflects poor postural muscle contraction/coordination"]),
+  K("Subacute–chronic: myofascial",["Muscle hypersensitivity, trigger points (quadratus lumborum in LBP, occipital in neck pain); hyperirritable taut bands with referred pain"],[],["Stretching, sustained manual pressure, dry needling"],["Origin unclear: motor end-plate dysfunction vs continuously active overloaded fibres"]),
+  K("Chronic: central sensitisation",["Positive cognitive measures (catastrophising, fear) — present in ≥ 50% of chronic pain"],[],["Cognitive-behavioural approach, empathic relationship"],null),
+  {t:"Anticipatory postural adjustment",sub:"Feed-forward activation of postural muscles before a voluntary movement (e.g. tibialis anterior + quadriceps fire before calf when rising on tiptoe). Lost in cerebellar disease → falls; delayed transversus abdominis in LBP"},
+  K("Case: 56 y cyclist",["2 months LBP 7/10, left leg radiation, worse sitting > 25 min, relieved supine; Oswestry 48%"],["No red flags; QL trigger points, short hamstrings/hip flexors, can't isolate TrA, prone instability +"],["Wk 1–2 stretching, trigger points, lumbar pillow, education → wk 3–5 + core stability, TrA, breathing → wk 5–7 + aerobic"],["Oswestry 48% → 5% (MCID 10%)"])]},
+
+ {t:"11 · Occupational medicine & return to work",color:C.occ,c:[
+  {t:"Work-related risk",sub:"Heavy lifting, bending/twisting, whole-body vibration, prolonged sitting/standing, low job control, job dissatisfaction"},
+  {t:"Return to work",sub:"Early, graded return with temporary load limits beats prolonged sick leave; occupational doctor decides fitness and restrictions (e.g. max 5 kg, no prolonged standing)"},
+  {t:"Medication & job safety",sub:"Sedating drugs (opioids, muscle relaxants, gabapentinoids, TCAs) impair driving and safety-critical work"},
+  {t:"Back school",sub:"Group education: anatomy, sources of pain, lifting technique, ergonomics, staying active"},
+  {t:"Case: 50 y health worker",sub:"Fibromyalgia + osteoporosis (T −2.5, smoker, secondary hyperparathyroidism from low vit D) → L1 wedge fracture: corset, paracetamol/codeine, tizanidine + tapentadol, alendronate, kept on sick leave while pain/oedema persisted → vertebroplasty → graded return with load limits"}]},
+
+ {t:"12 · Syllabus check & sources",color:C.syl,c:[
+  {t:"→ Obesity map",sub:"Abdominal mass shifts centre of gravity forward → ↑ lumbar flexion moment, disc compression/shear, hyper-lordosis; sarcopenic obesity; adapted exercise and aquatic training — see OBESITY map branches 3, 6, 12"},{t:"Arthritis (6th)",sub:"Treatment of RA, PsA, axSpA (NSAID doses, biologics), crystals, septic and reactive arthritis — separate ARTHRITIS map"},
+  {t:"Glucocorticoids (6th)",sub:"Full drug topic (doses, side effects, tapering, adrenal insufficiency, GIOP, rheumatology uses) is in the separate GLUCOCORTICOIDS map"},
+  {t:"Covered",sub:"Back Pain parts 1, 2, 3 (scanned Dacomi/Gatti pages), 4 + radiculopathy from Peripheral Pain part 2. Pain-assessment half of Back Pain part 3 went into the Pain map (branch 14)"},
+  {t:"Missing",sub:"Peripheral Pain part 1 (vascular, muscle, joint pain) was not in the upload"},
+  {t:"Sources",sub:"ACP 2017 noninvasive LBP guideline, doi 10.7326/M16-2367"+P+" · ASAS-EULAR axSpA 2022, doi 10.1136/ard-2022-223296"+P+" · Patchell 2005 MSCC, doi 10.1016/S0140-6736(05)66954-1"+P+" · VeraHealth checks on tests, root levels, stenosis, drugs, imaging, CES, McKenzie"+V},
+  {t:"Exam reminder",sub:"Know side effects of every drug you name (NSAIDs, muscle relaxants, duloxetine, tramadol, steroids, bisphosphonates, biologics)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

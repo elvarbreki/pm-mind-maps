@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nausea & Vomiting Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nausea & Vomiting</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. metoclopramide, CHS, Boerhaave)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",phys:"#2f5fa8",appr:"#2b7a8c",life:"#c0262d",gi:"#c2412d",other:"#c77d0a",func:"#8a5a00",drug:"#8e2a6e",tx:"#0f7a4a",spec:"#3d6b2e",comp:"#6b4fa0",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"NAUSEA & VOMITING",sub:"A symptom of many GI AND non-GI diseases (CNS, heart, endocrine, vestibular, pregnancy, drugs) · first stabilise and correct fluids, electrolytes and acid–base, then find the cause · acute vs chronic (≥ 1 month)",c:[
+
+ {t:"1 · Definitions",color:C.def,c:[
+  {t:"Nausea (notes)",sub:"Unpleasant sensation, often felt in the abdomen, interpreted as an urge to vomit"},
+  {t:"Vomiting (notes)",sub:"Forceful oral expulsion of gastric contents"},
+  {t:"Retching (notes)",sub:"Vomiting movements WITHOUT expulsion of gastric content — generates even higher intra-abdominal pressure (risk of Mallory–Weiss tear)"},
+  {t:"Regurgitation & rumination"+A,sub:"Regurgitation: effortless return of gastric/oesophageal content without nausea or abdominal muscle contraction (GERD, achalasia, Zenker) · rumination: effortless regurgitation of recently eaten food, re-chewed or spat out (behavioural, Rome IV) — not vomiting"},
+  {t:"Duration",sub:"Acute < 1 month (usually days: infection, drugs, toxins, surgical emergencies) · chronic ≥ 1 month (pregnancy, gastroparesis, GOO, metabolic, CNS, psychiatric, functional)"}
+ ]},
+
+ {t:"2 · Physiology & mechanisms (syllabus)",color:C.phys,c:[
+  {t:"Neural control of the upper GI tract (notes)",sub:"3 levels: 1 autonomic — parasympathetic (vagus, from the nucleus of the solitary tract) increases motility, contraction and secretion; sympathetic (sympathetic chain) slows GI activity · 2 enteric nervous system (intrinsic control) · 3 smooth muscle cells (local neurotransmitters) · every organ is under neural control; impaired control → organ dysfunction"},
+  {t:"Area postrema / chemoreceptor trigger zone (notes)",sub:"Floor of the 4th ventricle, OUTSIDE the blood–brain barrier → senses blood-borne drugs, toxins, uraemia, chemotherapy, opioids, hormones (hCG) · receptors: D2, 5-HT3, NK1, opioid"+A},
+  {t:"Nucleus tractus solitarius (notes)",sub:"Medulla; central pattern generator for vomiting — converges input from the area postrema, vagal afferents (5-HT3 from gut enterochromaffin cells) and sympathetic afferents → projects to motor nuclei that coordinate the reflex"},
+  {t:"Other inputs"+A,sub:"Vestibular system (H1, muscarinic M1 — motion sickness, labyrinthitis) · cortex/limbic system (anxiety, anticipatory nausea, smells; benzodiazepines) · raised intracranial pressure · pharynx (gag) · heart (inferior MI)"},
+  {t:"Perception (notes)",sub:"NTS → paraventricular hypothalamus, limbic and cortical regions → gastric events felt as nausea · sympathetic nociceptive afferents → spinal cord → brainstem and hypothalamus → release of vasopressin (ADH — contributes to hyponatraemia) and CRF"},
+  {t:"The act of vomiting (notes)",sub:"Gastric and LOS relaxation, retrograde contraction of proximal small bowel and antrum, abdominal muscle contraction, cricopharyngeus contracts then relaxes · ↑ intra-abdominal and thoracic pressure → ↓ venous return → BP drop (worse with retching) · vasovagal syncope"},
+  {t:"Receptor → drug map"+A,sub:"D2 (CTZ, gut): metoclopramide, domperidone, prochlorperazine, haloperidol · 5-HT3 (gut vagal afferents, CTZ): ondansetron, granisetron, palonosetron · NK1 (NTS/CTZ, substance P): aprepitant, fosaprepitant · H1 (vestibular, NTS): cyclizine, promethazine, meclizine · M1 (vestibular): scopolamine (hyoscine) · multi-receptor: olanzapine, levomepromazine · corticosteroids (dexamethasone): mechanism unclear, CINV/raised ICP · cannabinoids (CB1)"}
+ ]},
+
+ {t:"3 · Approach & red flags",color:C.appr,c:[
+  {t:"Initial management (notes)",sub:"ABCDE: airway protection if altered consciousness (aspiration), haemodynamic support if hypovolaemic shock, oxygen as needed · focused history and exam · correct life-threatening consequences: metabolic alkalosis, hypokalaemia, Na disturbance, volume depletion, pre-renal AKI · antiemetic/prokinetic · NPO if intractable vomiting and a life-threatening cause not excluded · targeted tests"},
+  {t:"Further management (notes)",sub:"NG tube for bowel obstruction with intractable vomiting · urinary catheter to monitor output · treat the cause (e.g. surgery for obstruction or malignancy) — otherwise treat symptoms"},
+  {t:"Clinical clues (notes)",sub:"Abdominal pain → organic cause (gallstones) · distension + tenderness → bowel obstruction · food eaten hours before + succussion splash → gastric outlet obstruction or gastroparesis · heartburn → GERD (can present as nausea alone) · early-morning vomiting → pregnancy (also raised ICP, alcohol, uraemia"+A+") · vertigo + nystagmus → vestibular · FECULENT vomiting → distal obstruction or gastrocolic fistula · enamel erosion, parotid swelling, lanugo, knuckle calluses (Russell sign) → bulimia · positional, projectile vomiting with neurological signs → neurogenic (also morphine)"},
+  {t:"Succussion splash (notes)",sub:"Stethoscope on the epigastrium of the supine patient, shake the hips · physiological right after a meal; PATHOLOGICAL after ≥ 3 h fasting → gastric outlet obstruction/gastroparesis"},
+  {t:"Red flags — abdominal (notes)",sub:"Coffee-ground emesis/haematemesis · feculent vomiting · melaena, haematochezia · acute/severe pain · grossly distended tympanitic abdomen · peritonism · progressive dysphagia · weight loss"},
+  {t:"Red flags — neurological (notes)",sub:"Altered mental status · focal deficit · gait disturbance · meningism (stiff neck, severe headache) · signs of raised ICP (papilloedema, Cushing triad)"+A},
+  {t:"Red flags — cardiopulmonary & other (notes)",sub:"Dyspnoea, chest tightness, sense of impending doom (inferior MI) · recent head trauma · recent abdominal surgery · alcohol or substance use"},
+  {t:"Anchoring bias (notes box)",sub:"Meningitis, appendicitis, sepsis, MI and DKA can MIMIC self-limiting gastroenteritis — don't anchor on 'gastro'"},
+  {t:"First-line tests"+A,sub:"β-hCG (all women of reproductive age) · glucose + capillary ketones · electrolytes (K, Na, Cl), urea, creatinine, bicarbonate/VBG · lipase, LFT · CBC, CRP · ECG + troponin if risk/chest symptoms · Ca, TSH, cortisol if suspected · drug levels (digoxin, lithium, paracetamol) · urinalysis · imaging by suspicion: erect CXR/AXR, CT abdomen (obstruction, perforation), head CT (trauma, focal signs, anticoagulated), US (biliary) · upper endoscopy for chronic/red flags"+V},
+  {t:"Chronic N/V work-up"+A,sub:"Exclude pregnancy, drugs (opioids, GLP-1 RA, cannabis), metabolic (Ca, TSH, cortisol, uraemia) → upper endoscopy (exclude GOO, ulcer, cancer) → imaging → gastric emptying scintigraphy (4 h) → consider CNS imaging, psychiatric/eating disorder, functional diagnoses"+V}
+ ]},
+
+ {t:"4 · Immediately life-threatening causes (notes)",color:C.life,c:[
+  K("Acute coronary syndrome (inferior MI)",
+   ["Heavy, squeezing substernal pain radiating to left arm/shoulder/jaw","Nausea, vomiting, diaphoresis, anxiety, dizziness, syncope","Atypical (epigastric pain + vomiting) in women, elderly, diabetics"],
+   ["ECG (ST changes, Q waves), high-sensitivity troponin, echo (regional wall motion)"],
+   ["ACS pathway (see Chest Pain map) · antiemetic: ondansetron (metoclopramide also fine)"+A],
+   ["Don't label epigastric pain + vomiting 'gastritis' without an ECG"]),
+  K("Acute pancreatitis",
+   ["Severe epigastric pain radiating to the back, nausea/vomiting, epigastric tenderness, hypoactive bowel sounds","Gallstones, alcohol"],
+   ["Lipase/amylase ≥ 3 × ULN · US (gallstones) · contrast CT only if unclear or after 72 h"],
+   ["Goal-directed moderate fluids (Ringer's lactate), analgesia, early oral feeding (see Abdominal Pain map)"+A],
+   []),
+  K("Mechanical bowel obstruction",
+   ["Colicky pain, obstipation, bloating, progressive vomiting (late, may become feculent), distension, tinkling bowel sounds","Previous surgery (adhesions), hernia, cancer"],
+   ["AXR: dilated loops, air–fluid levels, no rectal gas · CT with IV contrast: transition point, strangulation signs"],
+   ["NPO, NG decompression, IV fluids + K, analgesia; surgery if strangulation/closed loop/failure; water-soluble contrast challenge in adhesive SBO"+A],
+   ["Prokinetics (metoclopramide) are CONTRAINDICATED in complete mechanical obstruction"+A]),
+  K("Diabetic ketoacidosis",
+   ["Polyuria, polydipsia, nausea/vomiting, abdominal pain, volume depletion, Kussmaul breathing, altered consciousness","Also euglycaemic DKA with SGLT2 inhibitors"+A],
+   ["Glucose ↑, ketones ↑ (β-hydroxybutyrate ≥ 3), high anion gap acidosis (pH < 7.3, HCO₃⁻ < 18)"],
+   ["IV fluids, fixed-rate insulin 0.1 U/kg/h after K ≥ 3.5, potassium replacement, treat trigger (see Dyspnoea map)"+A],
+   []),
+  K("Meningitis / CNS infection",
+   ["Fever, headache, neck stiffness (classic triad), photophobia, altered mental status, seizures, petechial rash (meningococcus)"],
+   ["Blood cultures → LP (CT first if focal signs, papilloedema, GCS ↓, immunocompromised, seizure) · CSF: bacterial WBC ≥ 1,000 neutrophils, ↑protein, ↓glucose; viral 10–500 lymphocytes, normal glucose"],
+   ["Don't delay: IV ceftriaxone 2 g bid (+ amoxicillin/ampicillin if > 50–60 y or immunocompromised for Listeria) + dexamethasone 10 mg qid × 4 days before/with first antibiotic; aciclovir if encephalitis"+A],
+   []),
+  {t:"Others (notes)",sub:"Haemorrhagic stroke/ICH (sudden 'thunderclap' headache, vomiting, raised ICP) · bowel perforation · acute mesenteric ischaemia · adrenal crisis (vomiting, hypotension, ↓Na, ↑K → hydrocortisone 100 mg IV"+A+") · drug overdose/withdrawal · poisoning · HYPEREMESIS GRAVIDARUM (persistent severe vomiting, weight loss, dehydration, ketonuria)"}
+ ]},
+
+ {t:"5 · GI causes",color:C.gi,c:[
+  K("Infectious gastroenteritis",
+   ["Fever, N/V, diarrhoea, crampy pain, possibly blood; normal abdominal exam; exposure history (food, contacts)","Norovirus: sudden vomiting, outbreaks · toxins (S. aureus, B. cereus): vomiting within 1–6 h"],
+   ["Clinical; stool tests only if red flags (see Diarrhoea map)"],
+   ["ORS/IV fluids; ondansetron 4–8 mg (oral dissolving) improves oral rehydration"+A],
+   ["Diagnosis of exclusion when vomiting is the main symptom — check for mimics"]),
+  K("Gastroparesis",
+   ["Delayed gastric emptying WITHOUT mechanical obstruction: nausea, vomiting of partly digested food hours after meals, early satiety, postprandial fullness, bloating, epigastric pain, weight loss","Causes: diabetes (vagal neuropathy), post-surgical (vagotomy, fundoplication), idiopathic, post-viral, Parkinson, scleroderma, drugs (opioids, GLP-1 RA, anticholinergics)"+A],
+   ["First exclude obstruction (upper endoscopy) · gastric emptying scintigraphy (gold standard) — 4-HOUR solid meal: > 10% retained at 4 h (> 60% at 2 h) = delayed · hold opioids, GLP-1 RA, cannabinoids, prokinetics ~48–72 h before; avoid testing during marked hyperglycaemia"+A+V],
+   ["Diet: small frequent low-fat, low-fibre meals, liquids/purées; optimise glucose"+V,"Metoclopramide (the only FDA-approved drug): 5–10 mg 30 min before meals and at bedtime, ≤ 12 weeks (stop if involuntary movements)"+U+V,"Domperidone 10 mg tid 15–30 min before meals where available (ECG) · erythromycin low-dose — tachyphylaxis within 2–4 weeks"+V,"Antiemetics for symptoms (ondansetron, prochlorperazine)"+V,"Refractory (multidisciplinary): G-POEM selectively (severe N/V, > 20% retention at 4 h); gastric electrical stimulation (humanitarian device, mainly for nausea/vomiting); jejunal feeding rather than long-term TPN; pyloric botulinum toxin NOT recommended"+V],
+   ["Notes quote erythromycin 'tab 600 mg' — prokinetic doses are much lower (125–250 mg); higher doses cause pain/nausea"+W]),
+  K("Gastric outlet obstruction"+A,
+   ["Non-bilious vomiting of undigested food hours after meals, early satiety, weight loss, succussion splash","Causes: peptic ulcer scarring, gastric/pancreatic/duodenal cancer, bezoar, post-surgical stricture, SMA syndrome, extrinsic compression, Bouveret (gallstone)"],
+   ["Hypochloraemic hypokalaemic metabolic alkalosis · upper endoscopy after decompression (biopsy), CT"],
+   ["NG decompression, IV saline + KCl, IV PPI · benign: endoscopic balloon dilation + H. pylori eradication · malignant: self-expanding metal stent if limited life expectancy/rapid intake needed vs surgical gastrojejunostomy or EUS-gastroenterostomy if longer survival/durable patency"+V],
+   []),
+  {t:"Gastritis/PUD, GERD, biliary colic, hepatitis (notes)",sub:"Gastritis: dyspepsia, early satiety, bloating, epigastric tenderness → EGD + biopsy (H. pylori) · PUD · GERD (may present only as chronic nausea) · biliary colic/cholecystitis/cholangitis · acute hepatitis · appendicitis (vomiting AFTER pain onset)"+A},
+  {t:"Other GI (notes)",sub:"Acute and chronic mesenteric ischaemia · intussusception · malrotation/volvulus (BILIOUS vomiting in an infant = emergency"+A+") · IBD, IBS · peritoneal disease (ovarian carcinomatosis → paresis or irritation of GI nerves → N/V, diarrhoea)"}
+ ]},
+
+ {t:"6 · Non-GI causes (notes)",color:C.other,c:[
+  {t:"Vestibular / HEENT",sub:"Peripheral vertigo, BPPV, Ménière disease, labyrinthitis, vestibular neuritis, acoustic neuroma, acute otitis media · ANGLE-CLOSURE GLAUCOMA (painful red eye, halos, headache + vomiting — don't miss)"},
+  K("Vestibular disorders"+A,
+   ["Vertigo + nausea, nystagmus","BPPV: seconds, positional · vestibular neuritis: days, continuous, no hearing loss · labyrinthitis: + hearing loss · Ménière: episodes of vertigo + fluctuating hearing loss + tinnitus + aural fullness"],
+   ["Dix–Hallpike (BPPV) · HINTS exam to exclude posterior circulation stroke (abnormal = central)"],
+   ["BPPV: canalith repositioning (Epley) — not routine vestibular suppressants; reassess within 1 month"+V,"Acute vertigo/neuritis: vestibular suppressants (meclizine, dimenhydrinate, promethazine, prochlorperazine) for 1–3 days only (delay compensation), then early vestibular rehabilitation; exclude stroke first"+V+" (± early prednisolone)"+A,"Ménière: short-term suppression for attacks; diet; betahistine 24–48 mg/day (benefit uncertain — Cochrane); intratympanic therapy if refractory"+V],
+   ["Central red flags: inability to walk, new headache, neurological signs, normal head-impulse test with nystagmus"]),
+  {t:"Motion sickness (notes)",sub:"Incongruent vestibular, visual and somatosensory input → nausea, headache, malaise, sweating, salivation · prevention: scopolamine (hyoscine) patch 1.5 mg behind the ear ≥ 4 h before (lasts 72 h), or H1 antihistamines (meclizine, cyclizine, dimenhydrinate); look at the horizon"+A+V},
+  {t:"Neurological",sub:"Migraine (unilateral pulsating headache, photo/phonophobia, aura; antiemetic + NSAID/triptan — metoclopramide/prochlorperazine IV also treat the headache"+A+") · cluster headache · brain tumour · intracranial haemorrhage (epidural, subdural, intracerebral) · ischaemic stroke · hydrocephalus · seizure · raised ICP (tumour, post-ischaemic oedema): morning vomiting, headache, papilloedema → dexamethasone for tumour oedema"+A},
+  {t:"Cardiopulmonary",sub:"Myocardial infarction (inferior), pericarditis, pneumonia, empyema, heart failure (hepatic/gut congestion)"},
+  {t:"Genitourinary",sub:"PREGNANCY · renal colic · pyelonephritis/UTI · PID, tubo-ovarian abscess · OVARIAN torsion (N/V + severe pelvic pain) · TESTICULAR torsion (vomiting + scrotal pain — examine the scrotum!) · prostatitis, orchitis, epididymitis"},
+  {t:"Toxic–metabolic",sub:"DKA · uraemia · hyper/hypothyroidism · hyperparathyroidism (HYPERCALCAEMIA: 'groans') · hypoparathyroidism · adrenal insufficiency/crisis · alcohol withdrawal · hyponatraemia"+A},
+  {t:"Psychiatric",sub:"Bulimia (self-induced vomiting: hypokalaemic alkalosis, parotid swelling, Russell sign), anorexia nervosa, depression, anxiety"},
+  {t:"Infections outside the gut (notes)",sub:"Otitis media, labyrinthitis · pericarditis, pneumonia · cholecystitis, cholangitis, hepatitis, liver abscess, appendicitis · UTI, PID, TOA, prostatitis, orchitis, epididymitis · meningitis, encephalitis, brain abscess, cerebral toxoplasmosis"}
+ ]},
+
+ {t:"7 · Functional syndromes (notes)",color:C.func,c:[
+  {t:"Principle (notes)",sub:"Organic and metabolic causes must be excluded first · anti-nausea drugs often fail in chronic functional nausea → address psychosocial factors; neuromodulators (TCAs, mirtazapine)"+A},
+  K("Cyclic vomiting syndrome",
+   ["Stereotyped episodes of acute vomiting (< 1 week), ≥ 3 episodes in the past year (2 in the last 6 months), ≥ 1 week apart, NORMAL health between episodes (Rome IV)","Prodrome, personal/family history of migraine; triggers: stress, sleep loss, menses"],
+   ["Exclude organic disease (endoscopy, imaging, metabolic) and cannabis use"],
+   ["Prophylaxis (moderate–severe): amitriptyline 10–25 mg at night → titrate every 1–2 weeks to 50–100 mg (ECG); alternatives topiramate, aprepitant, zonisamide/levetiracetam"+V,"Abortive at prodrome: sumatriptan 6 mg SC (repeat once after 1 h) or 20 mg intranasal + ondansetron 4–8 mg ± lorazepam; aprepitant 125/80/80 mg off-label"+V,"Episode in ED: quiet dark room, IV isotonic fluid with dextrose, K/Mg/phosphate correction, ondansetron, benzodiazepine, early migraine-directed therapy; avoid opioids; look for obstruction, pancreatitis, pregnancy, DKA, MI"+V],
+   ["TCAs: ECG (QT), anticholinergic effects, weight gain"]),
+  K("Cannabinoid hyperemesis syndrome",
+   ["CVS-like episodes after prolonged, frequent cannabis use (usually > 1 year, > 4 times/week); compulsive HOT showers/baths relieve symptoms; resolves with sustained cessation (notes)"],
+   ["Clinical; history of cannabis (patients may deny) · exclude organic causes"],
+   ["Definitive: CANNABIS CESSATION with addiction support — diagnosis confirmed when symptoms resolve over ≥ 6 months or 3 typical cycles"+V,"Acute: IV fluids + electrolytes; topical capsaicin 0.025–0.075% to abdomen/arms (gloves); haloperidol 0.05–0.1 mg/kg IV/IM (max 5 mg) or droperidol 0.625–2.5 mg (ECG, correct K/Mg first); lorazepam 0.5–2 mg selectively; avoid opioids"+V,"Prevention: amitriptyline as for CVS, counselling"+V],
+   ["Haloperidol/droperidol: QT prolongation, dystonia, akathisia"]),
+  {t:"Chronic nausea and vomiting syndrome (notes)",sub:"Functional disorder: bothersome nausea ± vomiting ≥ 1 day/week without organic or structural disease, not cyclic; overlaps with functional dyspepsia/gastroparesis · neuromodulators (mirtazapine, TCAs), psychological therapy"+A}
+ ]},
+
+ {t:"8 · Drug-induced & toxic (notes)",color:C.drug,c:[
+  {t:"Drugs (notes)",sub:"Antimicrobials (antibiotics, erythromycin = strong prokinetic, antivirals, antiretrovirals, antimalarials, antifungals) · analgesics (NSAIDs, aspirin, OPIOIDS) · cardiac (antiarrhythmics, beta-blockers, CCBs, DIGOXIN, diuretics, clopidogrel) · anticonvulsants · antiparkinson (levodopa) · antidiabetics (metformin, GLP-1 agonists) · antidepressants (SSRIs) · chemotherapy · OCP, HRT · nicotine patches · sulfasalazine, mesalazine · iron · high-dose vitamins · recreational drugs (amphetamines, cocaine, opioids, benzodiazepines, barbiturates) · drug WITHDRAWAL (alcohol, opioids)"},
+  K("Digoxin toxicity",
+   ["Narrow therapeutic index; N/V, anorexia, abdominal pain, confusion, yellow-green vision (xanthopsia), arrhythmias (bradycardia, AV block, bidirectional VT)","Precipitants: renal failure, hypokalaemia, amiodarone/verapamil/macrolides, elderly"+A],
+   ["Digoxin level (≥ 6 h post-dose), K⁺ (hyperkalaemia in acute toxicity), creatinine, ECG"+A],
+   ["Stop digoxin, correct K/Mg; digoxin-specific antibody fragments (DigiFab) for life-threatening arrhythmia, K > 5–6 in acute overdose, end-organ dysfunction"+A],
+   []),
+  {t:"GLP-1 receptor agonists"+A,sub:"Semaglutide, liraglutide, tirzepatide: nausea/vomiting common (dose-related, slow titration), delayed gastric emptying (aspiration risk at anaesthesia — follow peri-procedural guidance), rare pancreatitis/gallbladder disease"},
+  {t:"Other causes (notes)",sub:"Radiotherapy (abdominal/cranial) · chemotherapy (CINV — branch 10) · postoperative (PONV — branch 10)"}
+ ]},
+
+ {t:"9 · Antiemetics & prokinetics",color:C.tx,c:[
+  K("Metoclopramide (D2 antagonist + 5-HT4 agonist)",
+   ["Antiemetic AND prokinetic (notes: Plasil 10 mg tab/vial, oral or IV)"],
+   ["Best for gastric stasis, gastroparesis, migraine nausea, PONV rescue"],
+   ["5–10 mg every 8 h oral/IM/slow IV (≥ 3 min); EMA: max 30 mg/day or 0.5 mg/kg/day (whichever lower) for ≤ 5 days"+U+V,"Gastroparesis (FDA): 5–10 mg 30 min before meals and at bedtime, ≤ 12 weeks, renal dose reduction"+V,"RCOG allows longer use in pregnancy if it helps (guideline vs regulator difference)"+V],
+   ["Extrapyramidal: acute DYSTONIA (young women, children → benztropine/procyclidine or diphenhydramine), akathisia, TARDIVE DYSKINESIA (boxed warning; risk ↑ with dose/duration > 12 weeks, elderly)","Neuroleptic malignant syndrome, QT","CI: mechanical obstruction/perforation/GI bleeding, phaeochromocytoma, epilepsy, previous metoclopramide-induced TD/dystonia, Parkinson, < 1 year (EMA)"+V,"Give IV slowly over ≥ 3 min"]),
+  K("Domperidone (peripheral D2 antagonist)",
+   ["Poor BBB penetration → less anxiety and dystonia than metoclopramide (notes: Motilium 10 mg) · used in chronic nausea, gastroparesis, Parkinson patients"],
+   [],
+   ["EMA: 10 mg up to tid (max 30 mg/day), shortest duration (usually ≤ 1 week); not available in the US"+U+V],
+   ["QT prolongation, ventricular arrhythmia, sudden death → ECG, correct K/Mg; avoid with conduction disease/heart failure, moderate–severe hepatic impairment, QT-prolonging drugs, strong CYP3A4 inhibitors; CI GI bleeding/obstruction"+V]),
+  K("Prochlorperazine (phenothiazine D2 antagonist)",
+   ["Notes: Stemetil 5 mg tab, 10 mg suppository · partial relief of acute N/V (gastroenteritis), vertigo, migraine · can be used in pregnancy"],
+   [],
+   ["5–10 mg oral every 6–8 h; 25 mg rectally bid (12.5 mg IM, buccal 3–6 mg in UK)"+V],
+   ["Hypotension, sedation, extrapyramidal effects, anticholinergic effects, NMS","Avoid in elderly with dementia, Parkinson"]),
+  K("5-HT3 antagonists (ondansetron, granisetron, palonosetron)",
+   ["Cornerstone for acute CINV (notes); also PONV, gastroenteritis, general use"],
+   [],
+   ["Ondansetron 4–8 mg oral/IV/ODT every 8 h; single IV dose ≤ 16 mg (32 mg IV withdrawn for QT); severe hepatic impairment max 8 mg/day"+U+V,"Palonosetron (long t½) preferred in some CINV protocols"+A],
+   ["QT prolongation (avoid in congenital long QT, correct K/Mg) · constipation, headache · serotonin syndrome with serotonergic drugs","First trimester: possible small absolute rise in orofacial clefts (~11 → 14 per 10,000; inconsistent data) → second-line in pregnancy (RCOG 2024)"+V,"Avoid with apomorphine (profound hypotension)"+V]),
+  K("Antihistamines & anticholinergics",
+   ["H1: cyclizine, promethazine, meclizine, dimenhydrinate, doxylamine · M: scopolamine (hyoscine)"],
+   ["Best for vestibular causes, motion sickness, raised ICP/intracranial causes, bowel obstruction (cyclizine), pregnancy"],
+   ["Cyclizine 50 mg tid (oral/IV/SC) · promethazine 12.5–25 mg every 4–6 h · scopolamine patch 1.5 mg every 72 h"+V],
+   ["Sedation, anticholinergic effects (dry mouth, urinary retention, confusion in elderly); scopolamine CI in angle-closure glaucoma · injectable promethazine: severe tissue injury/gangrene (boxed warning) — deep IM preferred, never SC/intra-arterial; respiratory depression in < 2 y"+V,"Cyclizine may antagonise prokinetic effect of metoclopramide (avoid combining)"]),
+  K("NK1 antagonists, steroids & olanzapine",
+   ["For CINV (high/moderate emetogenic), PONV, refractory CVS"],
+   [],
+   ["Aprepitant 125 mg day 1, 80 mg days 2–3 (or fosaprepitant 150 mg IV day 1)"+V,"Dexamethasone 12 mg day 1 with an NK1 RA (then 8 mg days 2–4 when indicated) for CINV; 4–8 mg IV at induction for PONV"+V,"Olanzapine 5–10 mg at night × 4 days (high-emetic CINV; 5 mg in elderly/sedation)"+V],
+   ["Aprepitant: CYP3A4 interactions (reduce dexamethasone dose; warfarin), pimozide CI, ↓ hormonal contraception → backup method during and 28 days after · dexamethasone: hyperglycaemia, insomnia, infection; CI systemic fungal infection · olanzapine: sedation, orthostasis, hyperglycaemia; ↑ mortality in dementia"+V]),
+  K("Haloperidol, levomepromazine & benzodiazepines",
+   ["Haloperidol: potent CTZ D2 blocker — opioid/chemical/metabolic nausea, palliative care, CHS · levomepromazine: broad-spectrum (palliative) · lorazepam: anticipatory nausea, CVS"],
+   [],
+   ["Haloperidol 1–2 mg/day oral (lower in frail), SC per local protocol (palliative)"+V,"Levomepromazine low dose (e.g. 1–5 mg oral tid rescue, or 2.5–6.25 mg SC at night) — regimens vary locally"+V],
+   ["QT, extrapyramidal effects; avoid in Parkinson (use domperidone/ondansetron)"]),
+  K("Prokinetics: erythromycin & bethanechol (notes)",
+   ["Erythromycin = motilin agonist: improves gastric emptying more than nausea · bethanechol = muscarinic agonist"],
+   [],
+   ["Erythromycin (off-label) low dose ~125–250 mg oral tid before meals or 100–250 mg IV every 8–12 h; tachyphylaxis within 2–4 weeks; also 250 mg IV 30–120 min before endoscopy in UGIB"+V],
+   ["Erythromycin: QT prolongation, CYP3A4 interactions (statins, warfarin), GI cramps at high doses","Bethanechol: CHOLINERGIC effects (salivation, sweating, cramps, bradycardia, bronchospasm; CI asthma, bradycardia) — notes say 'side effects similar to erythromycin', which is inaccurate"+W]),
+  {t:"Other therapy (notes)",sub:"Antidepressants for chronic functional nausea (with psychosocial support) · gastric electrical stimulation for refractory gastroparesis (selected; humanitarian device in US) · surgery: gastrostomy (venting), jejunostomy (feeding), gastrectomy in post-surgical/diabetic/idiopathic gastroparesis"},
+  {t:"Choose by mechanism"+A,sub:"Chemical/CTZ (opioids, uraemia, hypercalcaemia, drugs): haloperidol, metoclopramide, ondansetron · gastric stasis: metoclopramide, domperidone · vestibular/motion: cyclizine, meclizine, scopolamine · raised ICP: cyclizine + dexamethasone · bowel obstruction: avoid prokinetics → cyclizine, haloperidol, octreotide/hyoscine butylbromide (↓ secretions), dexamethasone · anxiety/anticipatory: lorazepam · pregnancy: doxylamine–pyridoxine, antihistamines, then metoclopramide/ondansetron"+V}
+ ]},
+
+ {t:"10 · Specific situations"+A,color:C.spec,c:[
+  K("Nausea and vomiting of pregnancy & hyperemesis gravidarum",
+   ["NVP: up to 70–80% of pregnancies, starts 4–6 weeks, peaks 9–12, resolves by 20 weeks (notes: early-morning vomiting, positive hCG, gestational sac/fetal heart on US)","Hyperemesis (notes table): severe persistent vomiting, weight loss, dehydration, ketonuria · Windsor 2021 consensus definition: onset < 16 weeks, severe N/V, can't eat/drink normally, strongly limits daily life — ketonuria/dehydration NOT required (contributory only)"+U+V+P+""],
+   ["PUQE-24 (nausea duration + vomiting + retching, 1–5 each): 3–6 mild, 7–12 moderate, 13–15 severe"+V,"Urine ketones, electrolytes, TSH (transient gestational hyperthyroidism), LFT · US: multiple or molar pregnancy"],
+   ["1st (RCOG 2024): diet, ginger + H1 antihistamines (cyclizine, promethazine), phenothiazines (prochlorperazine, chlorpromazine) or doxylamine–pyridoxine (10/10 mg: 2 at bedtime → up to 1 morning + 1 afternoon + 2 bedtime, scheduled)"+U+V,"2nd: metoclopramide or ondansetron (non-oral routes if not retained); combine classes if needed"+V,"Hyperemesis: IV 0.9% saline + KCl guided by daily electrolytes, THIAMINE (100 mg oral tid or IV B complex) BEFORE dextrose/PN, thromboprophylaxis when admitted · refractory: hydrocortisone 100 mg IV bid → prednisolone 40–50 mg daily, tapered"+V],
+   ["Wernicke encephalopathy risk (confusion, ataxia, ophthalmoplegia)","Rapid Na correction → osmotic demyelination"]),
+  K("Chemotherapy-induced N/V (CINV)",
+   ["Acute (< 24 h, 5-HT3) vs delayed (> 24 h, NK1/substance P) vs anticipatory (learned) vs breakthrough"],
+   ["Classify regimen emetogenicity: high (cisplatin, AC [anthracycline + cyclophosphamide]), moderate (carboplatin, oxaliplatin), low, minimal"],
+   ["HIGH (cisplatin, AC): NK1 RA + 5-HT3 RA + dexamethasone + olanzapine on day 1; olanzapine days 1–4; dexamethasone days 2–4 except AC regimens (day 1 only) (ASCO 2020, MASCC/ESMO 2023)"+V,"MODERATE: 5-HT3 RA + dexamethasone day 1 (+ NK1 RA for carboplatin AUC ≥ 4 ASCO / ≥ 5 MASCC; consider for oxaliplatin in women < 50)"+V,"LOW: single agent (5-HT3 RA, dexamethasone or D2 antagonist) · minimal: none routinely"+V,"Breakthrough: olanzapine 10 mg daily × 3 days if not already used; otherwise a drug from a different class; reassess other causes"+V,"Anticipatory: best prevented by optimal control; lorazepam, CBT"+V],
+   []),
+  K("Postoperative N/V (PONV)",
+   ["Within 24–48 h of surgery (notes: clinical diagnosis)"],
+   ["Apfel score: female, non-smoker, history of PONV/motion sickness, postoperative opioids → 0–4 risk factors (~10/20/40/60/80%)"],
+   ["Reduce baseline risk (regional anaesthesia, TIVA with propofol, minimise opioids/volatiles, multimodal analgesia)"+V,"Multimodal prophylaxis for at-risk patients (4th consensus 2020, ASER/SAMBA"+P+"): e.g. dexamethasone 4–8 mg at induction + ondansetron 4 mg near the end; more classes if higher risk (droperidol, aprepitant, scopolamine patch the evening before)"+V,"Rescue: an antiemetic from a DIFFERENT class than prophylaxis"+V],
+   []),
+  K("Palliative care / malignant bowel obstruction",
+   ["Opioids, hypercalcaemia, uraemia, constipation, gastric squashing, raised ICP, bowel obstruction (ovarian/colorectal carcinomatosis)"],
+   ["Identify the likely mechanism, check Ca, renal function, drugs"],
+   ["Mechanism-based (branch 9); malignant bowel obstruction: stop prokinetics if complete/colicky, haloperidol or cyclizine, octreotide (MASCC; e.g. 300 µg/day SC infusion) or hyoscine butylbromide to ↓ secretions, dexamethasone, venting gastrostomy or stent; metoclopramide only cautiously in partial obstruction"+V],
+   [])
+ ]},
+
+ {t:"11 · Complications of vomiting",color:C.comp,c:[
+  K("Fluid, electrolyte & acid–base",
+   ["Loss of HCl + volume → HYPOCHLORAEMIC, HYPOKALAEMIC METABOLIC ALKALOSIS (+ hypo- or hypernatraemia; notes mention hypernatraemia), pre-renal AKI"],
+   ["Urine Cl⁻ < 20 mmol/L (chloride-responsive), low urine Na/Cl · paradoxical aciduria (renal H⁺/K⁺ secretion despite alkalaemia)"+V+" · early on urine Na can be high from bicarbonaturia — urine Cl is more reliable"+A],
+   ["IV 0.9% saline (provides Cl and volume) + KCl; correct Mg (needed for K repletion); add dextrose for starvation ketosis once DKA excluded · persistent alkalosis despite saline → ongoing vomiting, diuretics, mineralocorticoid excess"+V],
+   ["Hypokalaemia → arrhythmias, ileus, weakness"]),
+  K("Mallory–Weiss tear",
+   ["Haematemesis after repeated retching/vomiting (alcohol binge, hyperemesis)","Longitudinal mucosal tear at the GE junction"],
+   ["Upper endoscopy"],
+   ["Stabilise, serial Hb, endoscopy; most stop spontaneously (PPI, antiemetic); endoscopic haemostasis (clips, adrenaline, band) for active bleeding/high-risk stigmata"+V],
+   []),
+  K("Boerhaave syndrome",
+   ["Full-thickness oesophageal rupture (distal left posterolateral) after forceful vomiting","Mackler triad: vomiting, severe chest pain, subcutaneous emphysema (only ~50%) · fever, shock, dyspnoea"],
+   ["Urgent contrast CT chest/upper abdomen with water-soluble ORAL contrast (extravasation, pneumomediastinum, effusion) · a normal CXR doesn't exclude it · avoid diagnostic endoscopy if suspected"],
+   ["NPO, IV broad-spectrum antibiotics with anaerobic cover (± antifungal), PPI, aggressive resuscitation, URGENT thoracic surgical review: drainage + operative or endoscopic source control (covered stent/clip); selected contained early leaks non-operatively"+V],
+   ["Mortality high if delayed > 24 h","Mimics MI, pancreatitis, aortic dissection"]),
+  {t:"Aspiration"+A,sub:"Altered consciousness, alcohol, elderly · chemical pneumonitis (Mendelson) vs aspiration pneumonia (right lower lobe) · airway protection, upright position, NG decompression; antibiotics only if pneumonia develops"+V},
+  {t:"Wernicke encephalopathy"+A,sub:"Prolonged vomiting (hyperemesis, alcohol, post-bariatric) → thiamine deficiency: confusion, ataxia, ophthalmoplegia/nystagmus · IV thiamine 200–500 mg 2–3 × daily, then oral, given BEFORE or with glucose; don't wait for confirmation"+V},
+  {t:"Others",sub:"Malnutrition, dental erosion, aspiration-related laryngitis, syncope, hernia, rib fracture, subconjunctival haemorrhage"+A}
+ ]},
+
+ {t:"12 · Quick differentiators",color:C.diff,c:[
+  {t:"Vomit content",sub:"Undigested food hours later → GOO or gastroparesis · bilious → obstruction distal to the ampulla · feculent → distal SBO, colonic obstruction, gastrocolic fistula · coffee-ground/blood → upper GI bleed (Mallory–Weiss, ulcer)"},
+  {t:"Timing",sub:"Early morning → pregnancy, raised ICP, alcohol, uraemia · during/right after meals → psychogenic, peptic ulcer · 1–6 h after food → preformed toxin · hours after meals → GOO/gastroparesis · cyclical with normal interval → CVS/CHS"},
+  {t:"Associated features",sub:"Pain first then vomiting → surgical (appendicitis, obstruction) · vomiting first then pain → gastroenteritis, Boerhaave (pain after vomiting) · headache + neuro signs → CNS · vertigo/nystagmus → vestibular · chest pain/diaphoresis → MI"},
+  {t:"Gastroparesis vs GOO",sub:"Both: vomiting of old food, succussion splash · endoscopy normal + delayed emptying on scintigraphy → gastroparesis · endoscopic narrowing/mass → GOO"},
+  {t:"CVS vs CHS",sub:"Same episodic pattern · CHS: heavy chronic cannabis use, relief with hot showers, resolves with cessation · CVS: migraine association, prophylaxis with amitriptyline"},
+  {t:"Metoclopramide vs domperidone",sub:"Metoclopramide crosses the BBB (dystonia, tardive dyskinesia; ≤ 5 days EMA) · domperidone peripheral (less EPS, safe in Parkinson) but QT risk"}
+ ]},
+
+ {t:"13 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"Upper GI function and neural regulation",sub:"Branch 2 ✓"},
+  {t:"Mechanisms of vomiting",sub:"Branch 2 (CTZ, NTS, receptors, the act of vomiting) ✓"},
+  {t:"Commonest causes of nausea and vomiting",sub:"Branches 4–8 ✓"},
+  {t:"Differential diagnosis, investigations, treatment",sub:"Branches 3, 9, 10, 11, 12 ✓ (pregnancy, CINV, PONV, palliative and complications added)"},
+  {t:"Sources for updates",sub:"PubMed: <a href='https://doi.org/10.1016/j.ejogrb.2021.09.004' target='_blank'>Windsor definition of hyperemesis gravidarum, 2021</a> · <a href='https://doi.org/10.1213/ANE.0000000000004833' target='_blank'>Fourth consensus PONV guidelines, Anesth Analg 2020</a> · VeraHealth answers 1 Dec 2026 (citing EMA metoclopramide 2013 and domperidone 2014 restrictions, FDA metoclopramide boxed warning, FDA ondansetron 32 mg IV withdrawal, MASCC/ESMO 2023 and ASCO antiemetic guidelines, 4th consensus PONV guideline 2020, ACOG 2018 and RCOG hyperemesis guidance, ACG 2022 gastroparesis, AGA 2024 cyclic vomiting/cannabinoid hyperemesis, Rome IV, WSES/ESGE Boerhaave and Mallory–Weiss)"}
+ ]}
+]};
+
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lymphadenopathy Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.ev,.pm{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;border-radius:4px;padding:0 4px;vertical-align:1px}.ev{background:#1f6f8b}.pm{background:#6b4fa0}
+.sub a{color:inherit;text-decoration:underline}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lymphadenopathy</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. Virchow, EBV, biopsy)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="ev">E</span> = EvidenceMD</span><span><span class="pm">P</span> = PubMed review</span><span><span class="add">†</span> = standard teaching (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+      <span><span class="upd">update</span> = changed to current guideline</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",dist:"#2b7a8c",exam:"#2f5fa8",work:"#8a5a00",mal:"#8e2a6e",inf:"#c2412d",imm:"#c77d0a",misc:"#4d6b2a",tx:"#0f7a4a",diff:"#555b63",syl:"#3d4148"};
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', E=' <span class=ev>E</span>', P=' <span class=pm>P</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"LYMPHADENOPATHY",sub:"Enlarged lymph nodes: mostly benign/reactive — find the few that are malignant or serious",c:[
+
+ {t:"1 · Definition & mechanisms",color:C.def,c:[
+  {t:"Definition",sub:"Enlargement of lymph nodes; most often benign and inflammatory. Children: usually URTI. Adults: painful nodes + infection signs = bacterial/viral; painless, progressive nodes without infection = think MALIGNANCY"},
+  {t:"Anatomy",sub:"> 600 nodes; filter antigens and start adaptive immune responses. Normally palpable in healthy people only: submandibular, axillary, inguinal"},
+  {t:"Epidemiology",sub:"84% benign (63% non-specific/reactive; 21% specific: mononucleosis most frequent, toxoplasmosis, TB) · 16% malignant. B symptoms and bulky mediastinal mass raise suspicion. In primary care malignancy may be as low as ~1%"+P},
+  {t:"Causes — MIAMI",sub:"Malignancy · Infection · Autoimmune · Miscellaneous · Iatrogenic (drugs)"},
+  {t:"Mechanisms",c:[
+   {t:"Lymphadenitis",sub:"Immune-cell proliferation from local/systemic inflammation — the commonest"},
+   {t:"Malignant infiltration",sub:"Lymphoma cells or solid-tumour metastases"},
+   {t:"Storage diseases",sub:"Metabolite accumulation (Fabry, Gaucher, Niemann-Pick)"},
+   {t:"Drug-induced",sub:"Phenytoin, allopurinol, atenolol, hydralazine, captopril, penicillins, cephalosporins, TMP-SMX → generalized nodes"}]}
+ ]},
+
+ {t:"2 · Localized vs generalized",color:C.dist,c:[
+  {t:"Localized (regional)",sub:"One region. Lymphoma less likely. Commonest: laterocervical. Examine supraclavicular, axillary, inguinal, infraclavicular, cervical. Look at the DRAINAGE AREA for the cause"},
+  {t:"Generalized",sub:"Notes text: ≥ 3 non-contiguous regions; notes table and the AFP review: ≥ 2 regions"+W+P+" — always needs evaluation (systemic disease)"},
+  {t:"Drainage map → think of",c:[
+   {t:"Submandibular",sub:"Oral cavity cancer, tonsillitis"},
+   {t:"Cervical",sub:"URTI, mononucleosis, Kawasaki, head/neck/oropharynx cancer"},
+   {t:"Right supraclavicular",sub:"Mediastinum, lung, oesophagus"},
+   {t:"LEFT supraclavicular (Virchow)",sub:"Abdominal/pelvic cancer (stomach — Troisier sign), sarcoidosis"},
+   {t:"Axillary",sub:"Arm infection, BREAST cancer, mastitis"},
+   {t:"Epitrochlear",sub:"Secondary syphilis, hand/forearm infection, tularaemia, sarcoidosis; abnormal if > 5 mm"+P},
+   {t:"Periumbilical (Sister Mary Joseph)",sub:"Gastric (abdominal) cancer"},
+   {t:"Superficial inguinal",sub:"STIs (chancroid, herpes, LGV, syphilis), pelvic cancer, leg melanoma/infection"},
+   {t:"Popliteal",sub:"Leg/foot infection, melanoma; palpable popliteal (and iliac) nodes are abnormal"+P}]},
+  {t:"Supraclavicular = ALWAYS abnormal",sub:"Drains lung and retroperitoneum: lymphoma, GI, lung, breast, testis, ovary cancer; chronic fungal/mycobacterial infection"}
+ ]},
+
+ {t:"3 · History & examination",color:C.exam,c:[
+  {t:"History",c:[
+   {t:"Duration",sub:"Days → infection. Weeks, growing → malignancy (> 2 weeks is a risk factor"+P+")"},
+   {t:"Symptoms",sub:"Pain/tenderness → inflammation · fever + rash → viral · B symptoms (fever, night sweats, > 10% weight loss in < 6 months) → malignancy or TB"},
+   {t:"Background",sub:"Immunodeficiency, cancer, medications"},
+   {t:"Exposures",sub:"Travel (leishmaniasis), sex and IV drugs (HIV, hepatitis, syphilis), animals (toxoplasma, cat-scratch, brucellosis, tularaemia)"},
+   {t:"Malignancy risk factors",sub:"Age > 40, male, supraclavicular site, systemic symptoms, hard/fixed nodes"+P}]},
+  {t:"General exam",sub:"Liver and spleen · fever, sore throat · genital lesions · bleeding/bruising (leukaemia) · dry eyes (Sjögren) · joint swelling (autoimmune)"},
+  {t:"Node exam",c:[
+   {t:"Inspection",sub:"Visible nodes are abnormal · redness (lymphadenitis) · red streaks (lymphangitis) · skin infiltration"},
+   {t:"Size",sub:"< 1 × 1 cm → usually benign · > 1.5–2 cm → malignancy or granulomatous disease"},
+   {t:"Benign vs malignant",sub:"BENIGN: tender, soft, mobile, anterior cervical/inguinal, acute without progression. MALIGNANT/MYCOBACTERIAL: non-tender, hard, fixed, posterior cervical/supraclavicular, slowly progressive"},
+   {t:"Texture",sub:"Stone-hard = metastasis · soft = infection · firm RUBBERY = lymphoma · fluctuant = abscess · MATTED = cancer, TB, sarcoidosis · fixed = neoplastic"},
+   {t:"Tenderness",sub:"Capsule stretched by rapid growth: inflammation — but also acute leukaemia"}]},
+  {t:"RED FLAGS",sub:"Node > 2 cm · draining, hard or fixed · supraclavicular · HIV/TB risk · fever and/or weight loss · splenomegaly"}
+ ]},
+
+ {t:"4 · Workup",color:C.work,c:[
+  {t:"By presentation",c:[
+   {t:"Acute, painful, with obvious local infection",sub:"Usually no tests. If unclear: CRP/ESR; pathogen tests (Monospot for EBV, RPR/VDRL for syphilis, HIV test)"},
+   {t:"Chronic, localized, NOT growing",sub:"Usually no tests — remnant of old infection (common in the neck)"},
+   {t:"Painless, slowly growing, or unexplained",sub:"Full workup (below)"},
+   {t:"No red flags",sub:"Observe 3–4 weeks (≈ 1 month"+P+") → biopsy if still present"}]},
+  {t:"Labs",sub:"CBC + smear · liver and kidney tests · LDH, uric acid (cell turnover: leukaemia, lymphoma) · serology: HIV, EBV, CMV, HBV, HCV, Toxoplasma · TB tests if suspected · ANA · throat culture if needed"},
+  {t:"Generalized nodes: screen",sub:"CXR + CBC (cytopenias, mononucleosis) · TB, syphilis, hepatitis, autoimmune, HIV · Toxoplasma IgM, Lyme titre · review DRUGS · no answer → biopsy the MOST abnormal node"},
+  {t:"Imaging",c:[
+   {t:"Ultrasound",sub:"Benign: oval, sharp margins, FATTY HILUM. Malignant: ROUND (long/short axis < 2), irregular, LOSS of fatty hilum (L/S < 2: 95% sens/spec in head-neck cancer). Separates abscess, cysts"},
+   {t:"Chest X-ray",sub:"Hilar/mediastinal nodes in generalized disease: TB, sarcoidosis, lymphoma, lung or metastatic cancer"},
+   {t:"CT / MRI",sub:"Deep nodes, staging"},
+   {t:"PET-CT",sub:"Staging of Hodgkin and aggressive NHL — not a substitute for histology"+E}]},
+  {t:"Biopsy",c:[
+   {t:"When",sub:"Suspected cancer, or nodes not resolved in 3–4 weeks with unhelpful imaging"},
+   {t:"Which technique",sub:"Suspected LYMPHOMA → EXCISIONAL biopsy (keeps node architecture; ~98% diagnostic vs ~92% core). Core needle if excision unsafe. FNA alone cannot classify or exclude lymphoma (esp. Hodgkin) — useful for metastatic carcinoma"+E+P},
+   {t:"Send tissue to",sub:"Histology + immunohistochemistry + flow cytometry, AND microbiology (TB, fungi) when infection is possible"+E}]},
+  {t:"Italian flowchart (generalized)",sub:"History, Mantoux, blood count, smear → abnormal cells: marrow aspirate/biopsy (acute leukaemia → chemo/BMT) · positive infectious serology: treat · otherwise node US → neoplastic look: biopsy (lymphoma/metastasis → staging → chemo/radio; negative → glucocerebrosidase for Gaucher) · inflammatory look: autoimmune serology (SLE, RA, dermatomyositis, Sjögren) → drugs? (stop) → ACE, CXR/CT ± biopsy (sarcoidosis)"}
+ ]},
+
+ {t:"5 · Malignant causes",color:C.mal,c:[
+  K("Classical Hodgkin lymphoma",
+    ["Young adults (and > 55)"+A,"Painless cervical/supraclavicular nodes, firm and rubbery; mediastinal mass (cough, dyspnoea); CONTIGUOUS spread"+E,"B symptoms; generalized ITCH; node pain after ALCOHOL (rare, classic)"+E],
+    ["EXCISIONAL biopsy: Reed-Sternberg cells (CD30+, CD15+) in an inflammatory background"+E,"PET-CT → Lugano/Ann Arbor stage (I one region · II ≥ 2 regions same side of diaphragm · III both sides · IV extranodal); A/B suffix"+E],
+    ["ABVD (doxorubicin, bleomycin, vinblastine, dacarbazine); early stage: short chemo ± involved-site radiotherapy"+E,"Advanced: newer combinations (nivolumab or brentuximab + AVD)"+E],
+    ["Bleomycin → lung toxicity; doxorubicin → cardiotoxicity"+A]),
+  K("Non-Hodgkin lymphoma (e.g. DLBCL, follicular)",
+    ["Painless localized or generalized nodes; NON-contiguous spread; EXTRANODAL involvement more often"+E,"Rapid growth = aggressive; waxing-waning = indolent"+E],
+    ["Excisional (or core) biopsy + immunohistochemistry, flow cytometry, molecular tests"+E,"PET-CT staging (Lugano); ↑ LDH"+E],
+    ["DLBCL: R-CHOP (rituximab, cyclophosphamide, doxorubicin, vincristine, prednisone), curative intent"+E,"Indolent, low-burden: watch and wait; localized follicular: radiotherapy"+E],
+    ["Kaposi sarcoma, NHL: think HIV"+A]),
+  K("Chronic lymphocytic leukaemia (CLL)",
+    ["Older adult, often incidental lymphocytosis","Painless generalized nodes, splenomegaly, fatigue, infections"+E],
+    ["PERIPHERAL BLOOD flow cytometry: ≥ 5 × 10⁹/L clonal B cells (CD5+, CD23+); smudge cells"+E+A,"Staging: Rai or Binet (not Lugano)"+E],
+    ["Asymptomatic: OBSERVE"+E,"Treat if marrow failure, bulky/progressive nodes, symptoms: venetoclax + obinutuzumab or a BTK inhibitor (check TP53/del17p)"+E],
+    ["Rapidly growing single node → Richter transformation → biopsy"+E]),
+  K("Acute leukaemia (esp. ALL)",
+    ["Nodes more typical of ALL than AML; mediastinal mass (T-ALL)"+E,"Short history: fever/infection, pallor, bleeding/bruising (marrow failure); TENDER nodes possible"],
+    ["URGENT CBC + smear (blasts), then BONE MARROW (morphology, flow, genetics)"+E,"No blasts in blood does NOT exclude it"+E,"↑ LDH, uric acid"],
+    ["Induction chemotherapy ± stem-cell transplant; ALL needs CNS prophylaxis"+E,"Suspected APL: start ATRA immediately (DIC risk)"+E]),
+  K("Lymph node metastases",
+    ["Hard, often fixed; site follows lymphatic drainage (breast → axilla, head/neck/thyroid → neck, Virchow → abdomen, inguinal → anogenital, leg melanoma)"+E],
+    ["Look for the primary in the drainage area","FNA or core biopsy (+ IHC); TNM staging"+E],
+    ["Treat the primary; regional nodes can still be curable (surgery, radiotherapy, systemic therapy)"+E])
+ ]},
+
+ {t:"6 · Infectious causes",color:C.inf,c:[
+  {t:"Mononucleosis-like illness",c:[
+   K("EBV infectious mononucleosis (commonest specific cause)",
+     ["Adolescents/young adults; BILATERAL POSTERIOR cervical nodes","Fever, marked fatigue, exudative pharyngitis, palatal petechiae, splenomegaly"+E],
+     ["Heterophile (Monospot) test; if negative and suspicion persists: VCA IgM+ with EBNA IgG absent"+E,"Atypical lymphocytes"+A],
+     ["SUPPORTIVE only (no routine antivirals, antibiotics or steroids); steroids only for airway obstruction"+E],
+     ["AMOXICILLIN/ampicillin → rash (not a true allergy)"+E,"SPLENIC RUPTURE (0.1–0.2%, mostly < 3 weeks): no sport for ≥ 3 weeks; LUQ/shoulder pain = emergency"+E]),
+   K("CMV",
+     ["Like EBV but less node/throat involvement; prolonged fever, ↑ transaminases"+E],
+     ["CMV IgM + IgG (IgG seroconversion confirms)"+E],
+     ["None if immunocompetent; ganciclovir/valganciclovir if immunocompromised with tissue disease"+E]),
+   K("Acute HIV",
+     ["GENERALIZED nodes (cervical, axillary), fever, rash, sore throat, oral ulcers after exposure"+E],
+     ["4th-generation Ag/Ab test PLUS HIV RNA (screen may be negative early)"+E],
+     ["Start ART promptly"+E],
+     ["Generalized nodes in HIV later: also TB, lymphoma, Kaposi sarcoma, Castleman"+A]),
+   K("Toxoplasmosis",
+     ["PAINLESS posterior cervical nodes; little pharyngitis","Undercooked meat, soil, cat faeces"+E],
+     ["Toxoplasma IgM + IgG (IgG alone = past exposure)"+E],
+     ["No treatment if immunocompetent; severe/pregnancy/immunosuppressed: pyrimethamine + sulfadiazine + folinic acid"+E])]},
+  {t:"Focal / chronic",c:[
+   K("Tuberculous lymphadenitis (scrofula)",
+     ["CHRONIC, PAINLESS, MATTED cervical nodes; may become fluctuant or form a DRAINING SINUS; systemic symptoms may be absent"+E],
+     ["Node aspirate/biopsy: TB NAAT, culture + susceptibility, histology (caseating granulomas)"+E,"IGRA/Mantoux supports but can't confirm or exclude; check lungs (CXR)"+E],
+     ["RIPE 2 months + isoniazid/rifampicin 4 months"+E,"Age ≥ 12: 4-month rifapentine-moxifloxacin regimen is an alternative (WHO 2022) <span class=upd>update</span>"],
+     ["Never give steroids blindly — they worsen TB (notes)"]),
+   K("Non-tuberculous mycobacteria (children)",
+     ["Well pre-school child, UNILATERAL painless submandibular/parotid node; skin turns VIOLACEOUS, may drain"+E],
+     ["Clinical; culture if tissue taken"+E],
+     ["Complete EXCISION (diagnostic + curative); observation if facial nerve at risk"+E]),
+   K("Cat-scratch disease (Bartonella henselae)",
+     ["TENDER regional node (axilla, neck) draining a scratch/papule; may suppurate"+E],
+     ["Clinical; Bartonella serology or PCR if unclear"+E],
+     ["Most: observation + analgesia; bulky nodes: azithromycin 500 mg day 1, 250 mg days 2–5"+E]),
+   K("Syphilis",
+     ["Primary: NON-tender inguinal nodes near a painless chancre","Secondary: GENERALIZED nodes (epitrochlear) + rash on palms/soles"+E],
+     ["Treponemal test + RPR/VDRL titre"+E],
+     ["Early: benzathine penicillin G 2.4 MU IM once; late/unknown: weekly × 3"+E]),
+   K("Lymphogranuloma venereum",
+     ["PAINFUL unilateral inguinal/femoral nodes (buboes, groove sign"+A+") after a transient ulcer; rectal LGV → proctitis"+E],
+     ["Chlamydia trachomatis NAAT from the site; LGV genotyping"+E],
+     ["Doxycycline 100 mg twice daily for 21 days"+E]),
+   {t:"Painful inguinal STIs",sub:"Chancroid, genital herpes. Granuloma inguinale (Klebsiella granulomatis) does NOT cause nodes"}]},
+  {t:"Fungal",c:[
+   K("Histoplasmosis",
+     ["Hilar/mediastinal nodes with lung infection; disseminated (fever, hepatosplenomegaly) if immunocompromised"+E],
+     ["Urine/serum Histoplasma antigen, serology, histology/culture"+E],
+     ["Mild: observe; persistent/moderate: itraconazole; severe: liposomal amphotericin B → itraconazole"+E]),
+   K("Cryptococcosis",
+     ["Rare nodal disease; advanced HIV, transplant; lung or CNS symptoms"+E],
+     ["Serum cryptococcal antigen; lumbar puncture to exclude CNS disease"+E],
+     ["Nodal disease = disseminated: amphotericin B + flucytosine → fluconazole"+E]),
+   {t:"Also in notes",sub:"Aspergillosis, candidiasis"}]},
+  {t:"Other infections in notes",sub:"Bacterial: staph/strep skin infection, Lyme, typhoid, brucellosis, tularaemia, scrub typhus, listeria · Viral: adenovirus, rubella (post-auricular), measles, mumps, varicella, herpes zoster · Parasitic: toxoplasma, malaria, visceral leishmaniasis, schistosomiasis, lymphatic filariasis"}
+ ]},
+
+ {t:"7 · Immunological causes",color:C.imm,c:[
+  K("Systemic lupus erythematosus",
+    ["GENERALIZED small, soft, non-tender nodes during flares","Photosensitive rash, oral ulcers, arthritis, cytopenias, serositis, nephritis"+E],
+    ["ANA (sensitive, not specific); anti-dsDNA, anti-Sm; LOW C3/C4; urinalysis"+E],
+    ["Hydroxychloroquine for all; steroids ± immunosuppressants by organ involvement"+E],
+    ["↑ NHL risk — a new dominant/growing node is NOT 'just lupus'"+E,"Kikuchi disease can precede SLE"+E]),
+  K("Rheumatoid arthritis (incl. Felty syndrome)",
+    ["Reactive regional nodes (e.g. axillary near inflamed joints)"+E,"FELTY: long-standing seropositive RA + NEUTROPENIA + splenomegaly + infections"+E],
+    ["RF, anti-CCP; neutropenia → smear, flow cytometry (large granular lymphocyte leukaemia)"+E],
+    ["Methotrexate (treat to target); rituximab if refractory; G-CSF for severe neutropenia"+E],
+    ["↑ lymphoma risk; on methotrexate think methotrexate-associated lymphoproliferative disorder"+E]),
+  K("Dermatomyositis",
+    ["Nodes possible, not defining","Proximal muscle weakness, Gottron papules, heliotrope rash, dysphagia, interstitial lung disease"+E],
+    ["CK (± aldolase), myositis antibodies — anti-Jo-1 = antisynthetase syndrome (ILD, mechanic's hands); MRI, skin/muscle biopsy"+E],
+    ["Systemic steroids + early steroid-sparing agent"+E],
+    ["ADULT dermatomyositis → screen for CANCER (esp. anti-TIF1γ)"+E]),
+  K("Sjögren syndrome",
+    ["Localized CERVICAL nodes, dry eyes/mouth, parotid swelling, purpura, neuropathy"+E],
+    ["Anti-SSA/Ro (± SSB/La); Schirmer test; minor salivary gland biopsy; low C4, cryoglobulins = higher lymphoma risk"+E],
+    ["Sicca care (lubricants, saliva, dental care); systemic therapy only for systemic disease"+E],
+    ["CLASSIC lymphoma link: MALT lymphoma of salivary glands — biopsy a persistent unilateral parotid or growing node"+E]),
+  {t:"Also",sub:"Adult-onset Still disease (very high ferritin, salmon rash) · circulating immune complexes (drugs, allergies) — see the FUO map"}
+ ]},
+
+ {t:"8 · Miscellaneous causes",color:C.misc,c:[
+  K("Sarcoidosis",
+    ["SYMMETRIC BILATERAL HILAR nodes ± painless peripheral nodes","Cough, dyspnoea, uveitis, erythema nodosum, ankle arthritis"+E],
+    ["CXR first; biopsy: NON-caseating granulomas after excluding TB and fungi"+E,"ACE is NOT sensitive or specific enough to confirm/exclude"+E],
+    ["Asymptomatic hilar nodes: observe; organ-threatening: steroids (methotrexate steroid-sparing)"+E],
+    ["Lymphoma can mimic or coexist"+E]),
+  K("Amyloidosis (syllabus)",
+    ["Uncommon cause of nodes; proteinuria, restrictive cardiomyopathy, neuropathy, MACROGLOSSIA, periorbital purpura (AL)"+E],
+    ["Tissue biopsy: Congo red → apple-green birefringence; type the deposit; serum free light chains + immunofixation"+E],
+    ["AL: haematology, plasma-cell-directed therapy; AA: control the inflammatory disease"+E]),
+  K("Castleman disease",
+    ["UNICENTRIC: single mass · MULTICENTRIC: many nodes + fever, weight loss, splenomegaly, anaemia, low albumin, oedema"+E],
+    ["Excisional biopsy; HIV and HHV-8 testing"+E],
+    ["Unicentric: surgery · idiopathic multicentric: siltuximab (anti-IL-6) ± steroids · HHV-8: rituximab"+E],
+    ["HHV-8 multicentric carries lymphoma risk"+E]),
+  K("Kikuchi-Fujimoto disease",
+    ["Young adult, TENDER posterior cervical nodes + fever, leukopenia"+E],
+    ["Excisional biopsy: histiocytic necrotising lymphadenitis; check lupus serology"+E],
+    ["Self-limited: NSAIDs; steroids if severe"+E],
+    ["Mimics lymphoma; may precede SLE"+E]),
+  K("Drug-induced / DRESS",
+    ["Phenytoin → pseudolymphoma","DRESS: weeks after starting a drug — fever, rash, facial oedema, generalized nodes, EOSINOPHILIA, hepatitis (phenytoin, carbamazepine, allopurinol)"+E],
+    ["Medication timeline; CBC (eosinophils), liver/kidney tests; RegiSCAR score"+E],
+    ["STOP the drug, never rechallenge; systemic steroids if organs involved"+E]),
+  {t:"Others in notes",sub:"Kawasaki (unilateral cervical node + CRASH) · histiocytosis X · storage diseases (Gaucher, Niemann-Pick, Fabry) · hyperthyroidism"}
+ ]},
+
+ {t:"9 · Treatment principles",color:C.tx,c:[
+  {t:"Treat the CAUSE",sub:"The nodes shrink once the disease is treated; nodes themselves aren't treated"},
+  {t:"NO trial of steroids",sub:"Steroids shrink leukaemia/lymphoma nodes (delaying diagnosis) and worsen TB"},
+  {t:"NO trial of antibiotics",sub:"Unless bacterial infection is likely (very high neutrophils/CRP); lymphoma can shrink transiently on antibiotics and come back. Exception: acute unilateral cervical lymphadenitis in children"+P},
+  {t:"Observe or biopsy",sub:"Acute localized nodes, no other findings → observe 3–4 weeks → then consider biopsy. Red flags → test now"},
+  {t:"Most cases",sub:"Idiopathic and self-limited, or an obvious local cause"}
+ ]},
+
+ {t:"10 · Quick differentiators",color:C.diff,c:[
+  {t:"Teen, bilateral posterior cervical nodes + exudative pharyngitis + splenomegaly",sub:"EBV mononucleosis"},
+  {t:"Rash after amoxicillin for 'tonsillitis'",sub:"EBV"},
+  {t:"Painless rubbery nodes + itch + night sweats, young adult",sub:"Hodgkin lymphoma"},
+  {t:"Older adult, lymphocytosis, smudge cells, generalized nodes",sub:"CLL"},
+  {t:"Child, short history, pallor, bruising, nodes",sub:"Acute leukaemia (ALL)"},
+  {t:"Stone-hard left supraclavicular node",sub:"Virchow → gastric/abdominal cancer"},
+  {t:"Matted cervical nodes with a draining sinus",sub:"TB (scrofula)"},
+  {t:"Child, unilateral submandibular node with violaceous skin",sub:"Non-tuberculous mycobacteria"},
+  {t:"Tender axillary node after a cat scratch",sub:"Cat-scratch disease"},
+  {t:"Bilateral hilar nodes + erythema nodosum",sub:"Sarcoidosis"},
+  {t:"Dry eyes/mouth + growing parotid",sub:"Sjögren → MALT lymphoma"},
+  {t:"Fever, rash, eosinophilia, hepatitis 3–6 weeks after a new drug",sub:"DRESS"},
+  {t:"Ultrasound: round node, lost fatty hilum",sub:"Malignant pattern"}
+ ]},
+
+ {t:"11 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"Malignant (haematological, metastatic)",sub:"Branch 5 ✓ (details from EvidenceMD)"},
+  {t:"Infectious (viral, bacterial, fungal)",sub:"Branch 6 ✓"},
+  {t:"Immunological (RA, SLE, dermatomyositis)",sub:"Branch 7 ✓"},
+  {t:"Miscellaneous (sarcoidosis, amyloidosis)",sub:"Branch 8 ✓ — amyloidosis was missing from your notes' cause list, added from EvidenceMD"},
+  {t:"Tests and treatment",sub:"Branches 4 and 9 ✓"},
+  {t:"Sources",sub:"<a href='https://pubmed.ncbi.nlm.nih.gov/27929264/' target='_blank'>Gaddey & Riegel, Am Fam Physician 2016 (PubMed 27929264)</a> · <a href='https://pubmed.ncbi.nlm.nih.gov/12484692/' target='_blank'>Bazemore & Smucker, Am Fam Physician 2002 (PubMed 12484692)</a> · EvidenceMD answers citing AAFP, NICE NG52, ESMO, IDSA, CDC and peer-reviewed reviews"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

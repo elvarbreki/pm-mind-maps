@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chest Pain Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chest Pain</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. pulsus, D-dimer, needle)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> acute management</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+      <span><span class="upd">update</span> = changed to current guideline</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={appr:"#2f5fa8",red:"#c0262d",dx:"#8a5a00",card:"#c2412d",pulm:"#2b7a8c",gi:"#c77d0a",other:"#4d6b2a",trauma:"#555b63",ddx:"#5b4bc4"};
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"CHEST PAIN",sub:"Non-traumatic chest pain: rule out the killers first, then narrow the differential",c:[
+
+ {t:"1 · Approach",color:C.appr,c:[
+  {t:"All patients",c:[
+   {t:"ABCDE assessment"},
+   {t:"12-lead ECG within 10 minutes",sub:"ST elevation → STEMI pathway straight away"},
+   {t:"IV access · monitor rhythm, BP, SpO₂ · O₂ only if hypoxaemic"},
+   {t:"Focused history",sub:"Character and duration of pain, associated symptoms, cardiovascular and prothrombotic risk factors"},
+   {t:"Focused exam",sub:"Cardiovascular, pulmonary, abdominal + screening neurological exam"},
+   {t:"Routine tests",sub:"Troponin · chest X-ray"},
+   {t:"Identify and treat the underlying cause"}]},
+  {t:"Red flags present (high risk)",c:[
+   {t:"POCUS (e.g. eFAST)"},
+   {t:"Start time-sensitive management",sub:"E.g. activate the cath lab for STEMI"},
+   {t:"Definitive imaging",sub:"E.g. CTA chest for thoracic aortic aneurysm/dissection"},
+   {t:"Urgent specialty consult ± ICU admission"}]},
+  {t:"No red flags (low risk)",c:[
+   {t:"Risk stratification tools",c:[
+    {t:"HEART score → ACS",sub:"History · ECG · Age · Risk factors · Troponin"+A},
+    {t:"Wells score → pulmonary embolism",sub:"Notes say 'pulmonary effusion'"+W+" — it is pulmonary EMBOLISM"},
+    {t:"PERC rule, PESI → PE",sub:"PERC rules out PE without testing in low-risk patients; PESI grades PE severity"+A},
+    {t:"Age-adjusted D-dimer / YEARS <span class=upd>update</span>",sub:"D-dimer cut-off = age × 10 ng/ml after 50; YEARS: no items → < 1000 rules out, any item (DVT signs, haemoptysis, PE most likely) → < 500. High probability → straight to imaging"},
+    {t:"hs-troponin 0 h/1 h algorithm <span class=upd>update</span>",sub:"ESC 2023: rule-in/rule-out NSTEMI with an assay-specific 0 h/1 h (or 0 h/2 h) pathway"},
+    {t:"TIMI score → NSTEMI/UA",sub:"Guides the timing of angiography"}]},
+   {t:"Admit if diagnosis uncertain or suspicion of a critical cause persists"}]},
+  {t:"Italian algorithm (flowchart in notes)",c:[
+   {t:"ECG + high-sensitivity troponin"},
+   {t:"Tachyarrhythmia → arrhythmia algorithm"},
+   {t:"ST elevation + PR depression, diffuse ST elevation, suggestive clinical picture",sub:"→ echo + bloods → pericarditis/perimyocarditis → anti-inflammatories + treat the cause"},
+   {t:"ST elevation with reciprocal changes",sub:"→ STEMI → medical therapy + coronary angiography"},
+   {t:"ST depression / T inversion",sub:"→ troponin at 0, 1 and/or 3 h ± echo → NSTEMI/UA (medical therapy ± angiography) OR consider dissection, PE, Takotsubo, Prinzmetal, myocarditis"},
+   {t:"Non-diagnostic ECG + alarm signs**",sub:"→ CTA chest → dissection, PE, tension PNX → specific therapy"},
+   {t:"No alarm signs",sub:"→ CXR / ultrasound + blood gas → pleuritis, pneumonia, PNX, rib fractures. If negative and PE suspected → D-dimer → CTA → LMWH, warfarin or DOAC"},
+   {t:"Heartburn, regurgitation, GERD history",sub:"→ trial of PPI ± upper endoscopy → GERD / oesophageal motility disorder → PPI"},
+   {t:"**Alarm signs",sub:"Haemodynamic instability, hypoperfusion, dyspnoea / respiratory failure, altered mental state, syncope, pulse asymmetry"}]}
+ ]},
+
+ {t:"2 · Red flags & killers",color:C.red,c:[
+  {t:"Red-flag symptoms",sub:"Sudden onset · exertional · substernal or left-sided · radiates to left arm, jaw, back · crushing, pressure, tearing, ripping · dyspnoea, sweating, nausea, vomiting"},
+  {t:"Red-flag signs",sub:"Hypoxia, hypotension · pulsus paradoxus · > 20 mmHg systolic BP difference between arms · new murmur · chest wall crepitus · distant heart sounds"},
+  {t:"Sign → think of",c:[
+   {t:"Pulsus paradoxus, distant heart sounds",sub:"Cardiac tamponade"},
+   {t:"Arm BP difference > 20 mmHg, tearing pain to back",sub:"Aortic dissection"},
+   {t:"Crepitus (subcutaneous emphysema)",sub:"Pneumothorax, oesophageal rupture"},
+   {t:"New murmur",sub:"Dissection (aortic regurgitation), MI complication, endocarditis"},
+   {t:"Hypoxia + leg swelling",sub:"Pulmonary embolism"}]},
+  {t:"The 6 immediate killers",c:[
+   {t:"Acute coronary syndrome",sub:"STEMI, NSTEMI, unstable angina"},
+   {t:"Pulmonary embolism"},{t:"Aortic dissection"},{t:"Tension pneumothorax"},{t:"Cardiac tamponade"},{t:"Oesophageal rupture"}]},
+  {t:"Fact",sub:"Non-cardiac chest pain is most often GI or musculoskeletal"}
+ ]},
+
+ {t:"3 · Diagnostics",color:C.dx,c:[
+  {t:"Routine labs",c:[
+   {t:"Troponin",sub:"High-sensitivity assays rise within 90–180 min of ischaemia; repeat measurements"},
+   {t:"CBC",sub:"Leucocytosis → infection/inflammation; anaemia → bleeding"},
+   {t:"Basic metabolic panel",sub:"Kidney function, electrolytes, uraemia (a cause of pericarditis)"}]},
+  {t:"Targeted labs",c:[
+   {t:"BNP / NT-proBNP",sub:"Heart failure"},
+   {t:"D-dimer",sub:"Rules OUT PE if pretest probability is low; also raised in aortic dissection"},
+   {t:"Lactate",sub:"Ischaemia / shock"},
+   {t:"PT, PTT, type & screen",sub:"If transfusion or surgery may be needed"},
+   {t:"Liver tests, lipase, amylase",sub:"Pancreatitis, hepatobiliary disease"},
+   {t:"ESR, CRP, procalcitonin",sub:"Bacterial vs non-bacterial lower respiratory tract infection"},
+   {t:"Cultures, viral hepatitis panel, respiratory viral panel"},
+   {t:"Urine toxicology",sub:"Cocaine → vasospasm, MI, aortic dissection"}]},
+  {t:"Bedside imaging (unstable patient)",c:[
+   {t:"Chest X-ray (AP)",sub:"Infiltrates, oedema, widened mediastinum, PNX"},
+   {t:"POCUS",sub:"eFAST, biliary, abdominal aortic aneurysm; lung US: consolidation"},
+   {t:"Upright abdominal X-ray",sub:"Free air = perforation"},
+   {t:"Echocardiography",sub:"TTE / TEE"}]},
+  {t:"Imaging when stable",c:[
+   {t:"CXR PA + lateral (± rib series)"},
+   {t:"CT chest with IV contrast",sub:"Pneumonia, abscess, pericardial effusion"},
+   {t:"CTA chest (PE protocol)",sub:"Pulmonary arteries"},
+   {t:"CTA chest-abdomen-pelvis",sub:"Aorta"},
+   {t:"RUQ ultrasound · leg venous ultrasound (VTE)"},
+   {t:"V/Q scan",sub:"Suspected PE but CTA contraindicated (contrast allergy, renal failure, pregnancy"+A+")"}]}
+ ]},
+
+ {t:"4 · Cardiovascular causes",color:C.card,c:[
+  K("STEMI",
+    ["Heavy, dull, pressure/squeezing pain","Substernal, radiating to left shoulder/arm/jaw","Nausea, vomiting, sweating, anxiety","Dizziness, syncope","May improve with nitroglycerin"],
+    ["↑ troponin","ECG: ST elevation (with reciprocal depression), T inversion, Q waves","TTE: regional wall motion abnormality"],
+    ["Cardiology consult, immediate revascularisation (primary PCI; fibrinolysis if PCI not available in time"+A+")","Aspirin + ADP receptor inhibitor (e.g. ticagrelor, clopidogrel)","Anticoagulation (heparin), statin","Nitrates for pain, O₂ only if SpO₂ < 90%"+A],
+    ["Nitrates contraindicated in right ventricular infarct, hypotension, recent PDE-5 inhibitor"+A]),
+  K("NSTEMI / unstable angina",
+    ["Same pain as STEMI","UA: at rest or worsening from baseline"],
+    ["Troponin ↑ (NSTEMI) or normal (UA)","ECG: non-specific, T inversion, ST depression","hs-troponin 0 h/1 h (or 0 h/2 h) algorithm (ESC 2023) <span class=upd>update</span>"],
+    ["Cardiology consult + TIMI/GRACE risk → timing of angiography","Aspirin; NO routine P2Y12 pretreatment if angiography planned < 24 h (ESC 2023) <span class=upd>update</span>","Anticoagulation, statin"]),
+  K("Aortic dissection",
+    ["Sudden, severe, sharp TEARING chest/abdominal pain radiating to the back","Hypertension (or hypotension)","Asymmetric BP / pulse deficit","New diastolic murmur (aortic regurgitation)","Ischaemic symptoms, syncope, neurological signs"],
+    ["↑ D-dimer","ECG: non-specific ST changes","CXR: widened mediastinum/aorta","CTA chest-abdomen-pelvis: intimal flap, false lumen","TEE: proximal dissection, tamponade, AR"],
+    ["CTA chest","BP management: IV beta-blocker first (target HR < 60, SBP 100–120)"+A,"Cardiothoracic surgery consult (type A = surgery, type B = usually medical"+A+")"],
+    ["NO anticoagulation or thrombolysis — can look like MI"+A]),
+  K("Cardiac tamponade",
+    ["Tachypnoea, dyspnoea, tachycardia","Pulsus paradoxus","Cardiogenic shock","Beck triad: hypotension, raised JVP, muffled heart sounds"],
+    ["ECG: low voltage, electrical alternans","CXR: enlarged (water-bottle) heart","TTE: circumferential effusion, collapsing chambers, dilated IVC, septum shifting with respiration"],
+    ["Bedside TTE","Needle decompression (pericardiocentesis)","Cardiology consult","IV fluids to support preload"+A],
+    ["Avoid diuretics and nitrates; positive-pressure ventilation can cause collapse"+A]),
+  K("Acute pericarditis",
+    ["Sharp, pleuritic, retrosternal pain","Worse lying down, better leaning forward","Not relieved by nitrates","High-pitched pericardial friction rub"],
+    ["↑ ESR, CRP, WBC; ± troponin","ECG: DIFFUSE ST elevation WITHOUT reciprocal depression, PR depression, T inversion","CXR normal; TTE ± effusion","BMP (uraemic cause)"],
+    ["Anti-inflammatories + treat the cause (from flowchart)","Aspirin/NSAID + colchicine ≥ 3 months (≥ 6 months if recurrent); refractory recurrent: anti-IL-1 (anakinra, rilonacept). ESC 2025 umbrella term: inflammatory myopericardial syndrome <span class=upd>update</span>","Limit exercise"+A]),
+  K("Heart failure exacerbation",
+    ["Chest pressure, cough, dyspnoea","Hypoxaemia","Crackles, raised JVP, peripheral oedema"],
+    ["Clinical; ↑ BNP, ± troponin, abnormal BMP","CXR: diffuse opacities, Kerley B lines","TTE: wall motion abnormality, systolic/diastolic dysfunction, ↓ LVEF"],
+    ["Sit up, O₂ / non-invasive ventilation"+A,"IV loop diuretic (furosemide)"+A,"Vasodilators (nitrates) if BP allows"+A]),
+  K("Takotsubo cardiomyopathy",
+    ["Recent stressful event","Retrosternal pressure pain, dyspnoea","Hypotension, cardiogenic shock","Older women"],
+    ["↑ troponin, ↑ BNP","ECG: ST elevation, T inversion","TTE: ↓ LVEF, apical ballooning","Cardiac MRI: oedema","Angiography: NO coronary occlusion"],
+    ["Supportive; manage like ACS until angiography"+A,"Beta-blocker / ACE inhibitor once stable"+A]),
+  K("Thoracic aortic aneurysm",
+    ["Chest pressure, thoracic back pain","Mediastinal compression: dysphagia, hoarseness","Rupture: severe pain, loss of consciousness"],
+    ["CXR: abnormal aortic contour, wide mediastinum, tracheal deviation","CTA: dilated aorta ± thrombus, dissection, rupture"],
+    ["HR/BP control; surgical or endovascular repair if large, symptomatic or ruptured"+A]),
+  {t:"Also in the list",sub:"Myocarditis · endocarditis · valve disease (aortic stenosis, MR, AR) · stable angina · vasospastic (Prinzmetal) angina (calcium-channel blocker + nitrates"+A+") · hypertensive crisis · post-cardiac injury syndromes (post-MI, post-pericardiotomy)"},
+  {t:"Cocaine chest pain",sub:"Vasospasm, MI, dissection → benzodiazepines; avoid beta-blockers"+A}
+ ]},
+
+ {t:"5 · Pulmonary causes",color:C.pulm,c:[
+  K("Pulmonary embolism",
+    ["PLEURITIC chest pain","Sudden dyspnoea, hypoxaemia","Cough, haemoptysis","Unilateral leg swelling / previous DVT","Hypotension, shock if massive"],
+    ["↑ D-dimer; ↑ troponin, BNP","ECG: usually sinus rhythm or sinus tachycardia; right ventricular strain","CTA (PE protocol): filling defect","V/Q scan: mismatch","TTE: RV hypokinesis with normal apex","Wells, PERC, PESI; age-adjusted D-dimer or YEARS <span class=upd>update</span>"],
+    ["Anticoagulation (LMWH, warfarin or DOAC)","CTA chest to confirm","Massive PE with shock: systemic thrombolysis"+A,"NOT for stable PE with RV strain; AHA/ACC 2026 grades PE as categories A–E (E = cardiopulmonary failure) <span class=upd>update</span>"]),
+  K("Tension pneumothorax",
+    ["Severe sharp pain, dyspnoea, hypoxaemia","Trauma history","Hyperresonance, absent breath sounds, tracheal deviation","Tachycardia, hypotension"],
+    ["CLINICAL diagnosis — don't wait for X-ray","CXR: absent lung markings, mediastinal shift, pneumomediastinum"],
+    ["Immediate needle decompression","Then chest tube","Supplemental O₂"]),
+  K("Spontaneous pneumothorax",
+    ["Sudden, sharp, unilateral pain","Acute dyspnoea, hypoxaemia","Hyperresonance, ↓ breath sounds on affected side","Crepitus; lung disease or trauma"],
+    ["CXR: lucency, displaced lung edge, subcutaneous emphysema","POCUS: no lung sliding"],
+    ["BTS 2023: decide by SYMPTOMS, not size — minimally symptomatic primary PNX can be observed even if large <span class=upd>update</span>","Symptomatic: ambulatory device, needle aspiration or chest drain; secondary PNX usually needs a drain <span class=upd>update</span>"]),
+  K("Pneumonia",
+    ["Fever, chills","Cough, dyspnoea, hypoxaemia","Crackles, egophony"],
+    ["↑ WBC, ESR/CRP, procalcitonin","Sputum culture","CXR: consolidation ± effusion; CT: dense consolidation"],
+    ["Antibiotics by severity (CURB-65; ATS/IDSA 2019 prefers PSI for outpatient decisions <span class=upd>update</span>)","O₂, fluids"+A]),
+  K("Asthma exacerbation",
+    ["Dyspnoea, cough, wheeze","Tachycardia, tachypnoea, hypoxaemia","Silent chest = severe","↑ work of breathing"],
+    ["↓ peak expiratory flow","ABG: respiratory acidosis (↑ CO₂ is a danger sign)"],
+    ["Inhaled SABA ± ipratropium"+A,"Systemic steroids, O₂; IV magnesium if severe"+A]),
+  K("COPD exacerbation",
+    ["Dyspnoea, cough, purulent sputum","Wheeze, ↓ breath sounds","Confusion, bradycardia, silent chest = impending arrest"],
+    ["ABG: respiratory acidosis","↑ CRP, procalcitonin if bacterial","CXR: hyperinflation ± pneumonia, PNX, effusion"],
+    ["Bronchodilators + prednisone 40 mg × 5 days (GOLD) <span class=upd>update</span>","Antibiotics if purulent sputum"+A,"Controlled O₂ (target 88–92%); NIV for acidosis"+A]),
+  K("Pleural effusion",
+    ["Unilateral pleuritic pain, dyspnoea, dry cough","Dull to percussion, ↓ breath sounds, ↓ tactile fremitus","Friction rub"],
+    ["CXR: blunted costophrenic angle","POCUS: anechoic space between pleural layers"],
+    ["Thoracentesis (diagnostic ± therapeutic); Light criteria"+A,"Treat the cause"+A]),
+  {t:"Also in the list",sub:"Haemothorax · pulmonary oedema · bronchitis · pleuritis (fibrinous, rheumatoid, lupus) · sarcoidosis · lung contusion · pulmonary infarct · lung abscess · lung cancer"}
+ ]},
+
+ {t:"6 · Gastrointestinal causes",color:C.gi,c:[
+  K("Oesophageal perforation (Boerhaave)",
+    ["Retrosternal, neck, epigastric pain radiating to the back","Dyspnoea, tachycardia, dysphagia","Sepsis","Mackler triad: chest pain, vomiting, subcutaneous emphysema","Mediastinal crepitus; recent endoscopy or forceful vomiting"],
+    ["CXR / upright AXR: mediastinal or subdiaphragmatic air, effusion, PNX","Neck X-ray: subcutaneous emphysema","Contrast oesophagography = gold standard (leak)","CT with oral contrast: extraluminal air"],
+    ["Oesophagography","Broad-spectrum IV antibiotics","Surgery consult","Nil by mouth, IV fluids, PPI"+A]),
+  K("GERD / erosive oesophagitis",
+    ["Burning postprandial substernal pain, reflux","Worse supine, with coffee and spices","Epigastric tenderness"],
+    ["Clinical; definitive: upper endoscopy and/or 24 h pH monitoring","PPI trial is diagnostic and therapeutic (flowchart)"],
+    ["PPI","Lifestyle: weight loss, raise head of bed, avoid late meals and triggers"+A]),
+  K("Gastritis",
+    ["Dyspepsia, postprandial fullness","Epigastric tenderness"],
+    ["Clinical; H. pylori test-and-treat","Upper endoscopy + biopsy if selected (e.g. > 60 years)"],
+    ["Antacids / acid suppression","H. pylori eradication: bismuth quadruple therapy 14 days first-line (Maastricht VI 2022) <span class=upd>update</span>"]),
+  K("Peptic ulcer disease",
+    ["Epigastric pain","Duodenal: relieved by food (weight gain); gastric: worse with food (weight loss)","GI bleeding; frequent NSAID use"],
+    ["↓ Hb, positive faecal occult blood, melaena","Urea breath test for H. pylori","Upper endoscopy: erosions/ulcer"],
+    ["PPI; stop NSAIDs; H. pylori eradication"+A,"Bleeding: resuscitation + endoscopic haemostasis"+A]),
+  K("Acute pancreatitis",
+    ["Severe epigastric pain radiating to the back","Nausea, vomiting","Tenderness, guarding, ↓ bowel sounds","Gallstones or alcohol"],
+    ["↑ lipase, amylase","US: oedema, fluid, gallstones","CT with contrast: oedema, fat stranding"],
+    ["MODERATE, goal-directed fluids (Ringer lactate ~1.5 ml/kg/h, reassess) — not aggressive (WATERFALL 2022, ACG 2024) <span class=upd>update</span>","Analgesia, early oral feeding"+A,"ERCP if gallstone with cholangitis"+A]),
+  K("Oesophageal hypermotility (spasm, nutcracker)",
+    ["Episodic retrosternal pain (mimics angina)","Intermittent dysphagia, globus","Reflux; triggered by stress, hot/cold food"],
+    ["Endoscopy usually normal","Barium swallow: corkscrew oesophagus","Manometry: premature/high-amplitude contractions"],
+    ["Treat reflux (PPI); smooth-muscle relaxants (calcium-channel blockers, nitrates)"+A]),
+  K("Mallory-Weiss syndrome",
+    ["Epigastric pain radiating to back","After repeated forceful vomiting","Haematemesis, melaena, dizziness, syncope"],
+    ["CBC: anaemia","Upper endoscopy: longitudinal mucosal tears at GE junction"],
+    ["Supportive: antiemetics, PPI"+A,"Endoscopic haemostasis if still bleeding"+A]),
+  {t:"Also in the list",sub:"Achalasia · eosinophilic oesophagitis · hiatal hernia · oesophageal hypersensitivity · biliary colic, cholecystitis, choledocholithiasis · hepatitis · liver abscess · Fitz-Hugh-Curtis syndrome"}
+ ]},
+
+ {t:"7 · Other causes (full treatment in notes)",color:C.other,c:[
+  K("Costochondritis",
+    ["Sharp, well-localised pain REPRODUCED on palpation of costal cartilage","Recent exercise or minor chest wall trauma"],
+    ["Clinical diagnosis","Normal CXR"],
+    ["Paracetamol 650 mg every 6 h as needed","Naproxen 500 mg every 12 h, or ibuprofen 400–800 mg every 6–8 h as needed","Physio (stretching), avoid provoking activity","Cough suppressants; heat (or ice)"]),
+  K("Herpes zoster",
+    ["Severe burning or throbbing pain (may precede the rash)","Thoracic dermatomes most common","Maculopapular → vesicular rash in one dermatome","Immunocompromise"],
+    ["Clinical","PCR of vesicle fluid for VZV DNA (highly sensitive and specific)"],
+    ["Antivirals (e.g. valaciclovir 1 g three times daily × 7 days, ideally within 72 h"+A+")","Postherpetic neuralgia → gabapentin/pregabalin, TCA, lidocaine patch (see pain map)"]),
+  K("Panic disorder",
+    ["Chest tightness, palpitations, tachycardia","Tachypnoea, sweating, dizziness","Paraesthesias, anxious appearance","Recent stressor"],
+    ["Clinical — only after ruling out organic causes"],
+    ["Breathing exercises","Acute episode: lorazepam 1–2 mg PO once or diazepam 2–10 mg PO once","Assess for suicidal ideation","Psychiatry consult / CBT referral"]),
+  K("Functional chest pain",
+    ["Retrosternal pain or discomfort","NO oesophageal symptoms (no heartburn, dysphagia)"],
+    ["Diagnosis of exclusion","Rome IV criteria"],
+    ["Reassurance; CBT or hypnotherapy","Amitriptyline 10 mg daily (TCA)","Trazodone 150 mg daily (SARI)","Sertraline 25–50 mg daily (SSRI)","Venlafaxine 75 mg daily (SNRI)"]),
+  {t:"Musculoskeletal",sub:"Costochondritis · Tietze syndrome · rib fracture/contusion · sternoclavicular/manubriosternal or shoulder osteoarthritis · slipping rib syndrome · overuse myalgia · thoracic outlet syndrome"},
+  {t:"Renal",sub:"Renal infarct · renal capsular haematoma"},
+  {t:"Dermatological",sub:"Herpes zoster · postherpetic neuralgia"},
+  {t:"Haematology / oncology",sub:"Sickle cell pain crisis · acute chest syndrome · malignancy, malignant effusion · splenic infarct"},
+  {t:"Rheumatological",sub:"Rheumatoid arthritis · SLE · fibromyalgia"},
+  {t:"Psychiatric",sub:"Functional chest pain · GAD · panic disorder · depression · somatic symptom disorder · illness anxiety · substance use (cocaine, methamphetamine, alcohol)"}
+ ]},
+
+ {t:"8 · Traumatic chest pain",color:C.trauma,c:[
+  {t:"Blunt trauma",c:[
+   {t:"Aortic injury",sub:"Highest lethality"},
+   {t:"Pneumothorax (incl. tension) · haemothorax"},
+   {t:"Blunt cardiac injury (contusion) · pericardial effusion / tamponade"},
+   {t:"Chest wall: flail chest, sternal & rib fractures"},
+   {t:"Pulmonary contusion · tracheobronchial injury"},
+   {t:"Diaphragmatic rupture · oesophageal rupture"}]},
+  {t:"Penetrating trauma (gunshot, stab)",c:[
+   {t:"Haemothorax · pneumothorax · rib fractures"},
+   {t:"Organ injury",sub:"Mediastinum, pericardium, tracheobronchial tree, diaphragm"},
+   {t:"Vascular injury",sub:"Subclavian, internal thoracic artery, aorta, venae cavae"}]}
+ ]},
+
+ {t:"9 · Quick differentiators",color:C.ddx,c:[
+  {t:"Pleuritic pain",sub:"PE, pericarditis, pneumothorax, pneumonia, pleural effusion"},
+  {t:"Better leaning forward",sub:"Pericarditis"},
+  {t:"Tearing pain to back",sub:"Aortic dissection (also pancreatitis, oesophageal perforation radiate to back)"},
+  {t:"Reproducible on palpation",sub:"Costochondritis / musculoskeletal"},
+  {t:"Burning, postprandial, worse supine",sub:"GERD"},
+  {t:"Dermatomal burning pain ± rash",sub:"Herpes zoster"},
+  {t:"Relieved by nitrates",sub:"Angina — but also oesophageal spasm! Pericarditis is not relieved"},
+  {t:"Diffuse ST↑ without reciprocal ↓ + PR↓",sub:"Pericarditis (vs STEMI: regional ST↑ with reciprocal ↓)"},
+  {t:"ST↑ + clean coronaries + stressor",sub:"Takotsubo"},
+  {t:"Low voltage + electrical alternans",sub:"Tamponade"},
+  {t:"Vomiting → chest pain + crepitus",sub:"Boerhaave (vs Mallory-Weiss: haematemesis, no air)"}
+ ]},
+
+ {t:"10 · Syllabus checklist (gaps filled)",color:"#555b63",c:[
+  {t:"Covered in your notes",sub:"ACS, dissection, pericarditis, Takotsubo (stress cardiomyopathy), PE, pneumothorax, pneumonia, pleural effusion, GERD, oesophageal rupture, spasm, herpes zoster, musculoskeletal → branches 4–7 ✓"},
+  {t:"Named in the syllabus, missing or only listed in your notes",c:[
+   K("Myocarditis",["Young adult, viral prodrome; chest pain, dyspnoea, palpitations, HF"+A],["↑ troponin, ECG ST/T changes; echo; cardiac MRI (oedema, late enhancement)"+A],["Supportive / heart failure treatment; no competitive sport for 3–6 months"+A]),
+   K("Cardiac syndrome X (microvascular angina)",["Typical exertional angina, often women"+A],["Positive stress test/ischaemia but NORMAL coronary angiography"+A],["Risk-factor control; beta-blocker or calcium-channel blocker, nitrates"+A]),
+   K("Aortic stenosis (valvular)",["Exertional angina, SYNCOPE, dyspnoea; elderly"+A],["Ejection systolic murmur radiating to carotids; echo"+A],["Valve replacement (surgical or TAVI) when symptomatic"+A]),
+   K("Pulmonary hypertension / cor pulmonale",["Exertional dyspnoea, chest pain, syncope; right heart failure (oedema, raised JVP)"+A],["Loud P2, RV heave; echo; right heart catheterisation"+A],["Treat the cause (chronic lung disease, chronic PE); O₂; diuretics"+A]),
+   K("Medication-induced (pill) oesophagitis",["Sudden retrosternal pain + painful swallowing after a pill taken with little water / lying down"+A],["Endoscopy if unclear"+A],["Culprits: doxycycline, NSAIDs, bisphosphonates, potassium chloride, iron → stop, take pills upright with a full glass of water; PPI"+A]),
+   K("Mediastinitis",["Fever, severe chest pain, crepitus after oesophageal perforation or cardiac surgery"+A],["CT chest"+A],["Broad-spectrum IV antibiotics + surgical drainage"+A]),
+   K("Oesophageal foreign body",["Sudden dysphagia, drooling, chest pain after food bolus/object"+A],["X-ray (radio-opaque objects); endoscopy"+A],["Endoscopic removal — button batteries are an emergency"+A]),
+   {t:"Sarcoidosis, lung cancer, serositis (SLE, RA)",sub:"Listed in your notes as pulmonary/rheumatological causes; chest pain from hilar nodes, pleural or chest wall invasion, pleuritis"},
+   {t:"Post-radiation neuralgia",sub:"Neuropathic chest wall pain after radiotherapy → neuropathic drugs (see pain map)"+A}]},
+  {t:"Chest pain part 2 — imaging choice",sub:"Unstable → bedside (ECG, CXR, POCUS, echo). Stable → targeted: CTA for PE or aorta, CT for pneumonia/effusion, coronary angiography for ACS. Choose the least invasive test that answers the question (see branch 3)"},
+  {t:"Exam reminder",sub:"Written part = a clinical vignette: rank the diagnoses by likelihood and list tests from least to most invasive. ECG/CXR findings still matter for interpreting case data (STEMI vs pericarditis vs tamponade vs PE; pneumothorax, effusion, wide mediastinum, pulmonary oedema)"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

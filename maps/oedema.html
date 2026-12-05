@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oedema Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Oedema</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. Stemmer, ADVOR, CEAP)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",phys:"#2f5fa8",cls:"#2b7a8c",gen:"#c0262d",loc:"#c2412d",drug:"#8e2a6e",dx:"#0f7a4a",tx:"#3d6b2e",diu:"#6b4fa0",lym:"#c77d0a",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"OEDEMA",sub:"Abnormal interstitial fluid accumulation from an imbalance of Starling forces or lymphatic failure · first: pitting or non-pitting? Generalised or localised? Acute or chronic? Then check heart (JVP, BNP), liver, kidney (urine protein, albumin) and veins · pulmonary oedema = emergency",c:[
+
+ {t:"1 · Definition & categories (notes)",color:C.def,c:[
+  {t:"Definition",sub:"Abnormal accumulation of fluid in the interstitium due to an imbalance in fluid homeostasis — more fluid filtered into, or less fluid removed from, the interstitium · from generalised fluid retention or localised reactions (trauma, allergy)"},
+  {t:"Peripheral oedema",sub:"Swelling of tissues perfused by the peripheral circulation · visible after > 2–3 L retained · lower legs, feet and ankles, SPARING the toes (vs lymphoedema) · usually painless (discomfort, difficulty walking) · chronic: stasis dermatitis, polyneuropathy"},
+  {t:"Pitting vs non-pitting",sub:"Press ≥ 5 s → persistent indentation = PITTING (low-protein fluid that moves) · NON-pitting = lymphoedema (protein-rich, fibrosis), myxoedema"},
+  {t:"Anasarca",sub:"Extreme generalised oedema — liver, renal or right-sided heart failure, severe malnutrition"},
+  {t:"Periorbital oedema",sub:"Nephrotic syndrome (hypoalbuminaemia; worse in the morning) · also hypothyroidism, angioedema, allergy"+A},
+  {t:"Internal oedema",sub:"Interstitial/alveolar pulmonary oedema · cerebral oedema · ascites · pleural effusion"},
+  {t:"Most common causes (notes)",sub:"Heart failure · cirrhosis · nephrotic syndrome · premenstrual oedema and pregnancy · (chronic venous insufficiency = commonest cause of LOWER-LIMB oedema)"}
+ ]},
+
+ {t:"2 · Pathophysiology (notes)",color:C.phys,c:[
+  {t:"Body water",sub:"⅔ intracellular, ⅓ extracellular · extracellular: ¾ interstitial, ¼ plasma (~3–5 L"+A+") · effective arterial blood volume (what perfuses tissues) is much less — relevant in massive haemorrhage · notes: 'effective martial blood volume' = effective ARTERIAL blood volume"},
+  {t:"Starling forces",sub:"Fluid moves out of capillaries when: ↑ capillary HYDROSTATIC pressure · ↓ capillary ONCOTIC pressure (hypoalbuminaemia) · ↑ capillary PERMEABILITY · + lymphatic obstruction / ↑ interstitial oncotic pressure · normally balanced by Starling forces + lymphatic drainage"},
+  {t:"Renal compensation",sub:"Kidneys retain dietary/IV Na and water to defend plasma volume · oedema becomes clinically apparent only after the interstitial volume has risen by 2.5–3 L (≈ plasma volume) — without renal retention the patient would become haemoconcentrated and shocked"},
+  {t:"Compensatory vs inappropriate retention (notes)",sub:"HF and cirrhosis: Na/water retention is COMPENSATORY (raises low effective circulating volume → RAAS, SNS, ADH) → aggressive diuresis can cause hypoperfusion · primary renal Na retention (renal failure, nephritic, some drugs): retention is INAPPROPRIATE — both effective and total ECF volume expanded"},
+  {t:"Heart failure mechanism (notes)",sub:"↓ stroke volume → ↓ renal perfusion → RAAS activation → renal Na/water retention → ↑ capillary hydrostatic pressure → fluid into the interstitium"}
+ ]},
+
+ {t:"3 · Classification of causes (notes tables)",color:C.cls,c:[
+  {t:"By manifestation",c:[
+   {t:"Generalised — acute",sub:"Nephrotic syndrome · acute heart failure · acute kidney injury · drugs"},
+   {t:"Generalised — chronic",sub:"Chronic heart failure · CKD · liver cirrhosis · malnutrition"},
+   {t:"Localised — acute",sub:"Inflammation (cellulitis) · burns · allergic reactions (angioedema) · trauma · THROMBOSIS (DVT)"},
+   {t:"Localised — chronic",sub:"Lymphoedema · chronic venous insufficiency (most common cause of lower-limb oedema) · post-thrombotic syndrome"}]},
+  {t:"↑ Capillary hydraulic pressure",c:[
+   {t:"↑ Plasma volume (renal Na retention)",sub:"Heart failure incl. cor pulmonale · primary renal Na retention: renal disease (nephrotic, AKI, glomerulonephritis, advanced CKD) · drugs (NSAIDs, glucocorticoids, fludrocortisone, thiazolidinediones, CCBs, insulin, oestrogens/hormonal therapy) · refeeding oedema · early cirrhosis · pregnancy, premenstrual · idiopathic · Na/fluid overload (excessive IV fluids, Na-rich IV antibiotics)"},
+   {t:"Venous obstruction/insufficiency",sub:"Cirrhosis or hepatic venous obstruction (Budd–Chiari) · local venous obstruction (DVT, venous stenosis, compression — May–Thurner, pelvic mass"+A+") · acute pulmonary oedema · chronic venous insufficiency, post-thrombotic syndrome"},
+   {t:"Arteriolar vasodilation",sub:"Drugs: vasodilators, dihydropyridine CCBs (amlodipine) · idiopathic oedema"}]},
+  {t:"Hypoalbuminaemia",sub:"Protein LOSS: nephrotic syndrome, protein-losing enteropathy (also burns"+A+") · reduced SYNTHESIS: liver disease, malnutrition (kwashiorkor"+A+")"},
+  {t:"↑ Capillary permeability",sub:"Idiopathic oedema · burns · trauma · inflammation/sepsis · allergic reactions incl. angioedema · ARDS · diabetes mellitus · interleukin-2 therapy · malignant ascites"},
+  {t:"Lymphatic obstruction / ↑ interstitial oncotic pressure",sub:"Lymph node dissection · malignant nodal enlargement · hypothyroidism · malignant ascites"},
+  {t:"Other drugs (uncertain mechanism)",sub:"Gabapentin, pregabalin · docetaxel, cisplatin · pramipexole, ropinirole"}
+ ]},
+
+ {t:"4 · Generalised causes",color:C.gen,c:[
+  K("Heart failure",
+   ["Bilateral pitting leg oedema (sacral if bed-bound), raised JVP, orthopnoea, PND, crackles, S3, hepatomegaly/ascites","Left HF → pulmonary oedema first (peripheral oedema unlikely) · right HF/cor pulmonale → peripheral oedema, ascites, ↑ CVP (notes table)","Pleural effusions often bilateral or RIGHT-sided (notes)"],
+   ["NT-proBNP rule-out: < 300 pg/mL acute, < 125 chronic (falsely low in obesity; ↑ in AF, CKD, age, sepsis)"+V,"BNP < 100 acute / < 35 chronic"+A+" · ECG · echo (EF, valves, RV, IVC) · CXR · creatinine, electrolytes"],
+   ["Acute pulmonary oedema = immediate: sit up, O₂, CPAP 5–10 cmH₂O (or BiPAP), IV loop diuretic, IV nitroglycerin 5–10 µg/min titrated in hypertensive oedema (avoid if hypotension, RV infarct, PDE-5 inhibitor)"+V,"Acute congestion: IV loop 1–2 × the total oral daily dose (naïve: furosemide 20–40 mg IV); spot urine Na at 1–2 h < 50–70 mmol/L or urine output at 6 h < 100–150 mL/h → DOUBLE the dose"+U+V,"Persistent congestion: add metolazone 2.5–5 mg / HCTZ 25–50 mg (CLOROTIC: more diuresis but more hypokalaemia/creatinine rise) or acetazolamide 500 mg IV daily × 3 days (ADVOR: more decongestion 42% vs 31%, no mortality benefit)"+V+P,"Chronic HFrEF: the 4 pillars — sacubitril/valsartan (24/26 → 97/103 mg bid) or ACEi, β-blocker, MRA, SGLT2 inhibitor (dapagliflozin/empagliflozin 10 mg); loop diuretic only for congestion at lowest dose (no mortality benefit)"+V,"Na restriction (moderate), daily weights"+A],
+   ["Notes: 'start slowly, stop if creatinine rises' — in congested HF a modest creatinine rise during EFFECTIVE decongestion (good natriuresis, improving) should not stop diuretics; reduce/hold for hypovolaemia, symptomatic hypotension, severe electrolyte disturbance, oliguria or worsening renal function WITHOUT decongestion"+U+V]),
+  K("Cirrhosis (ascites + oedema)",
+   ["Ascites > peripheral oedema, stigmata of chronic liver disease, CVP low/normal (notes table)","Portal hypertension + hypoalbuminaemia + splanchnic vasodilation → RAAS"],
+   ["Diagnostic paracentesis (SAAG ≥ 1.1 g/dL = portal hypertension; neutrophils ≥ 250 = SBP; protein) · US Doppler · albumin, INR, bilirubin, creatinine, Na"+A],
+   ["Moderate Na restriction 80–120 mmol/day (~2 g Na); avoid extreme restriction (malnutrition); no fluid restriction unless Na ≤ 125"+V,"Spironolactone 100 mg + furosemide 40 mg each morning (100:40 ratio), titrate every 3–7 days to 400/160 mg"+V,"Weight loss ≤ 0.5 kg/day without oedema, ≤ 1 kg/day with peripheral oedema"+V,"Tense (grade 3)/refractory: large-volume paracentesis + albumin 6–8 g per litre removed (if > 5 L); early transplant and TIPS assessment"+V],
+   ["Avoid NSAIDs, ACEi/ARB in ascites (renal failure) · slow diuresis: hypokalaemia/alkalosis and rapid shifts → hepatic encephalopathy, hepatorenal syndrome (notes)","Spironolactone: hyperkalaemia, gynaecomastia (→ eplerenone/amiloride)"]),
+  K("Nephrotic syndrome",
+   ["Proteinuria > 3.5 g/day, albumin < 30 g/L, oedema (periorbital → generalised), hyperlipidaemia; frothy urine; VTE risk (renal vein thrombosis), infections","Causes: minimal change (children), membranous, FSGS, diabetes, amyloid, lupus"+A],
+   ["Urine dipstick, uPCR/uACR, albumin, lipids, creatinine · serology (PLA2R, ANA, complement, hepatitis, HIV, SPEP/free light chains) · renal biopsy in adults"+A],
+   ["Furosemide 40–80 mg/day orally, often higher (hypoalbuminaemia, gut oedema, low tubular delivery); IV if severe; add metolazone 2.5–5 mg if resistant; Na restriction"+V,"Albumin + loop: NOT routine (only severe hypoalbuminaemia with underfilling and poor response — inconsistent evidence)"+V,"ACEi or ARB (not both) to reduce proteinuria; statin if dyslipidaemia persists/meets CV indications"+V,"Prophylactic anticoagulation in membranous if albumin < 20–25 g/L + low bleeding risk (not automatic)"+V,"Biopsy in adults unless diagnosis clear · minimal change: prednisolone 1 mg/kg/day (max 80) or 2 mg/kg alternate days (max 120) until remission, then taper"+V],
+   []),
+  {t:"Renal failure (AKI/CKD)",sub:"Primary Na retention: oedema + hypertension, ↑ CVP, pulmonary oedema variable (notes table) · diuretics (high-dose loop), Na restriction, dialysis if refractory overload"+A},
+  {t:"Malnutrition / protein-losing enteropathy",sub:"Low albumin, normal urine protein · PLE: stool α1-antitrypsin clearance · treat cause, nutrition"+A},
+  {t:"Pregnancy & premenstrual",sub:"Physiological dependent oedema in pregnancy (venous compression, Na retention) — BUT new oedema + hypertension + proteinuria after 20 weeks = PRE-ECLAMPSIA"+A},
+  {t:"Refeeding oedema",sub:"After prolonged starvation, during nutritional rehabilitation (insulin-mediated renal Na retention, thiamine deficiency) · risks: ↓ phosphate, K, Mg, heart failure, pulmonary oedema → advance calories slowly, thiamine before/during feeding, monitor electrolytes, fluid balance, weight"+V},
+  {t:"Idiopathic (cyclical) oedema",sub:"Menstruating women without cardiac, hepatic, renal or endocrine disease, worse standing/during the day; diagnosis of exclusion · repeated diuretic use worsens rebound Na retention → avoid escalating diuretics, Na moderation, track weight across the cycle, review drugs and eating behaviour (notes table: CVP low/normal)"+V},
+  {t:"Hypothyroidism (myxoedema)",sub:"Generalised, usually NON-pitting oedema (glycosaminoglycans), dry skin, cold intolerance, bradycardia, periorbital puffiness · TSH, fT4 → levothyroxine (~1.6 µg/kg/day young; lower start in elderly/coronary disease) · pretibial myxoedema = Graves dermopathy: shin plaques → treat thyroid, potent topical/intralesional steroid"+V}
+ ]},
+
+ {t:"5 · Localised causes",color:C.loc,c:[
+  K("Deep vein thrombosis"+A,
+   ["Acute UNILATERAL swelling, pain, warmth, calf tenderness, dilated superficial veins (notes: venous oedema is asymmetric)","Risk: surgery, immobility, cancer, pregnancy/OCP, previous VTE, thrombophilia"],
+   ["Wells score (≤ 1 unlikely, ≥ 2 likely) → D-dimer only if low/intermediate (age-adjusted: age × 10 µg/L if > 50 y; poorly specific in cancer, pregnancy, inpatients, after surgery) → compression ultrasound if positive or likely · negative proximal US with ongoing suspicion → repeat in 5–7 days (or whole-leg US)"+V],
+   ["Apixaban 10 mg bid × 7 days → 5 mg bid, or rivaroxaban 15 mg bid × 21 days → 20 mg daily with food"+V,"Major transient provocation: 3 months; unprovoked/persistent risk: consider extended (apixaban 2.5 mg bid or rivaroxaban 10 mg daily)"+V,"Active cancer: ≥ 6 months and while active; apixaban/rivaroxaban/edoxaban or LMWH (apixaban/LMWH in luminal GI cancer)"+V,"Isolated distal DVT, mild: serial US weekly × 2 weeks, or anticoagulate if severe/risk factors"+V],
+   ["Post-thrombotic syndrome: chronic oedema, pain, skin changes; routine stockings do NOT prevent it (SOX) — use for symptoms"+V,"Check CrCl, liver, bleeding risk, interactions, pregnancy, antiphospholipid syndrome (avoid DOAC) before DOACs"+V]),
+  K("Chronic venous insufficiency (most common lower-limb oedema)",
+   ["Bilateral (often asymmetric) pitting oedema worse at end of day, varicose veins, aching, heaviness","Skin: haemosiderin pigmentation, stasis dermatitis, lipodermatosclerosis, atrophie blanche, venous ulcers (medial malleolus)"],
+   ["CEAP: C0 none · C1 telangiectasia/reticular · C2 varicose · C3 OEDEMA · C4a pigmentation/eczema · C4b lipodermatosclerosis/atrophie blanche · C5 healed ulcer · C6 active ulcer"+V,"Standing duplex: reflux > 0.5 s superficial/perforator, > 1 s femoral/popliteal · ABI before compression"+V],
+   ["Leg elevation, exercise, weight loss, skin care"+A,"Compression: 20–30 mmHg (mild oedema, or ABI 0.6–0.8 under vascular supervision) · 30–40 mmHg (substantial oedema, ulcer) if ABI ≥ 0.8"+V,"Venous ulcer: compression + early endovenous ablation within 2 weeks (EVRA: faster healing)"+V,"Stasis dermatitis: compression, emollients, short topical steroid; antibiotics only for true infection"+V],
+   ["Compression contraindicated in significant arterial disease (ABI < 0.5–0.6), decompensated HF"]),
+  K("Cellulitis"+A,
+   ["Unilateral, red, hot, tender, spreading; fever; portal of entry (tinea, ulcer, lymphoedema)","Bilateral 'cellulitis' is rare → think stasis dermatitis, lipodermatosclerosis, contact dermatitis"+V,"DVT: oedema + pain without rash; stasis dermatitis: dusky/brown, scaly, itchy, chronic"+V],
+   ["Clinical; mark the margins; blood cultures if systemic"],
+   ["Flucloxacillin/cefalexin (or clindamycin if allergy), elevation, treat tinea"+A,"Recurrent despite risk-factor treatment + compression: penicillin V 250 mg bid prophylaxis"+V],
+   []),
+  K("Angioedema"+A,
+   ["Non-pitting, asymmetric swelling of lips, tongue, face, larynx, gut wall · NOT gravity-dependent","Histaminergic (with urticaria/itch, anaphylaxis) vs bradykinin-mediated (no urticaria: ACE-inhibitor induced, hereditary C1-INH deficiency)"],
+   ["C4 (low in hereditary) → C1-INH level and function; C1q if acquired C1-INH deficiency suspected"+V],
+   ["Histaminergic/anaphylaxis: adrenaline 0.5 mg IM (1 mg/mL, lateral thigh, repeat every 5 min), cetirizine 10 mg or diphenhydramine 25–50 mg, methylprednisolone 125 mg (adjunct)"+V,"ACEi-induced: stop ACEi permanently (ARB only after risk assessment), airway first; icatibant/C1-INH/FFP — inconsistent evidence"+V,"Hereditary attack: icatibant 30 mg SC (repeat after 6 h, max 3/24 h), C1-INH concentrate 20 IU/kg IV, or ecallantide 30 mg SC — adrenaline/steroids ineffective · prophylaxis: lanadelumab 300 mg every 2 weeks, berotralstat 150 mg daily, C1-INH (pregnancy)"+V],
+   ["Airway: early anaesthetic/ENT involvement if tongue/larynx"]),
+  {t:"Other localised",sub:"Trauma, burns, insect bites · compartment syndrome (pain out of proportion, pain on passive stretch → fasciotomy) · Baker cyst rupture (mimics DVT) · venous compression (May–Thurner, pelvic tumour) · dependent oedema in immobility/paralysis · lipoedema (branch 10)"+A}
+ ]},
+
+ {t:"6 · Drug-induced oedema",color:C.drug,c:[
+  {t:"Vasodilators — dihydropyridine CCBs (notes)",sub:"Amlodipine, nifedipine, felodipine: dose-dependent precapillary arteriolar dilation → ↑ capillary pressure · does NOT respond well to diuretics → reduce dose, switch class, or add ACEi/ARB"+V},
+  {t:"Na retention (notes)",sub:"NSAIDs (also blunt diuretics, worsen HF) · glucocorticoids, fludrocortisone · thiazolidinediones (pioglitazone — contraindicated in HF) · insulin · oestrogens, testosterone, hormonal therapy"},
+  {t:"Other (notes)",sub:"Gabapentin, pregabalin · docetaxel (fluid retention), cisplatin · pramipexole, ropinirole · minoxidil, hydralazine (vasodilators) · IL-2 (capillary leak)"},
+  {t:"Approach",sub:"Ask about drugs started in the last weeks–months; stop/switch rather than add a diuretic (diuretic for CCB oedema = more side effects, little benefit)"+A}
+ ]},
+
+ {t:"7 · Diagnosis (notes + added)",color:C.dx,c:[
+  {t:"History (notes)",sub:"Cardiac, hepatic, renal disease · location and extent (semi-quantitative) · unilateral vs bilateral (venous obstruction usually ASYMMETRIC) · intermittent or persistent · associated symptoms (dyspnoea, orthopnoea) · drugs, pregnancy, menstrual cycle, travel/immobility"},
+  {t:"Pitting grade (notes)",sub:"+1: ≤ 2 mm, rebounds immediately · +2: 3–4 mm, rebound ≤ 15 s · +3: 5–6 mm, ~60 s · +4: 8 mm, 2–3 min"},
+  {t:"Examination (notes)",sub:"Pattern (peripheral, ascites, localised) · CENTRAL VENOUS PRESSURE (JVP) · pulmonary oedema? (left HF → lungs; peripheral oedema unlikely) · plus: liver stigmata, periorbital oedema, skin changes, Stemmer sign, signs of DVT/cellulitis"+A},
+  {t:"Notes table: pulmonary oedema / CVP / peripheral",sub:"Left HF: + / variable / − · right HF: − / ↑ / + · cirrhosis: − / ↓ or normal / + · renal disease: variable / ↑ / + · nephrotic: − / variable / + · venous insufficiency: − / normal / + asymmetric · idiopathic: − / ↓ or normal / +"},
+  {t:"CVP & JVP",sub:"Notes: 'normal right atrial pressure ~0, max 4–5 cmH₂O' — usual normal CVP is ~2–6 mmHg (8–12 suggests congestion); JVP ≤ 3–4 cm above the sternal angle (≈ 8–9 cmH₂O above the right atrium)"+W+V+" · falls with inspiration, rises with cough · bedside US: IVC diameter and respiratory collapse (notes)"},
+  {t:"Effusions (notes)",sub:"Pleural effusion: lymphatic (drainage better on the left) or hydrostatic (RV failure — often right-sided) · alveolar/interstitial fluid in left HF starts on the left side then becomes bilateral (notes)"},
+  {t:"First-line tests (bilateral oedema)"+A,sub:"Urinalysis + uACR/uPCR · serum albumin, total protein · creatinine/eGFR, electrolytes · LFT, bilirubin, INR · TSH, fT4 · NT-proBNP/BNP · ECG + echo if cardiac suspicion · medication review · venous duplex if reflux/obstruction/asymmetric · unilateral: Wells → D-dimer/compression US · lymphatic: lymphoscintigraphy/ICG · escalate urgently for hypoxia, chest pain, syncope, phlegmasia, sepsis, airway symptoms"+V}
+ ]},
+
+ {t:"8 · Treatment principles (notes)",color:C.tx,c:[
+  {t:"General",sub:"1 Treat the underlying disease · 2 dietary sodium restriction · 3 diuretic therapy (+ compression/elevation for venous and lymphatic causes"+A+")"},
+  {t:"Urgency (notes)",sub:"PULMONARY oedema: immediate (life-threatening) · most other oedema: remove fluid slowly — no immediate danger, especially in cirrhosis (hypokalaemia, alkalosis, rapid shifts → hepatic coma, hepatorenal syndrome)"},
+  {t:"How fast fluid can be removed (notes)",sub:"Diuretic → intravascular loss → ↓ venous and capillary pressure → oedema fluid mobilised into vessels · generalised oedema (HF, nephrotic, primary Na retention) mobilises quickly: 2–3 L/24 h usually safe in anasarca · cirrhotic ascites mobilises slowly (~0.5 kg/day without peripheral oedema)"+A},
+  {t:"Monitoring (notes)",sub:"Creatinine and urea regularly: excessive diuresis → hypoperfusion and ↓ cardiac output · notes say reduce the dose if creatinine rises above baseline — in persistent congestion a small rise is acceptable (update, branch 4)"+U+" · weight, input/output, electrolytes (K, Na, Mg), BP"},
+  {t:"What NOT to do"+A,sub:"Diuretics don't help lymphoedema, lipoedema, CCB oedema or venous insufficiency much · avoid NSAIDs in HF/renal/cirrhosis · don't compress if arterial disease"}
+ ]},
+
+ {t:"9 · Diuretics",color:C.diu,c:[
+  K("Loop diuretics (furosemide, bumetanide, torasemide)",
+   ["NKCC2 in the thick ascending limb · most potent · uses: oedema (HF, cirrhosis, nephrotic), pulmonary oedema, hypertension with GFR < 30, hypercalcaemia (notes table)"],
+   [],
+   ["Furosemide oral 20–80 mg (bioavailability ~50%, variable); IV acute HF 1–2 × oral dose; furosemide 40 mg ≈ torasemide 20 mg ≈ bumetanide 1 mg; boluses ≈ infusion"+V],
+   ["Monitor Na, K, Mg, CALCIUM (hypocalcaemia — notes) · hypokalaemic alkalosis, volume contraction, hyperuricaemia, hyperglycaemia, hyperlipidaemia, OTOTOXICITY (rapid high IV doses, aminoglycosides) · sulfa allergy (relative), anuria (notes)"+V]),
+  K("Thiazides & thiazide-like (HCTZ, chlorthalidone, indapamide, metolazone)",
+   ["NCC in the distal convoluted tubule · hypertension, mild oedema, nephrogenic DI, calcium stones; sequential nephron blockade with loops in resistance"],
+   [],
+   ["Metolazone 2.5–5 mg or HCTZ 25–50 mg added to loop for resistance (monitor closely)"+A],
+   ["HYPERcalcaemia (notes), hypokalaemia (notes), HYPONATRAEMIA (elderly), hypomagnesaemia, hyperuricaemia/gout, glucose intolerance, ED"+V+" · CI gout, hepatic/renal failure (notes) · weak alone if GFR < 30 (except metolazone/chlorthalidone)"]),
+  K("Potassium-sparing (spironolactone, eplerenone, amiloride, triamterene)",
+   ["MRAs: cirrhosis (first-line), HFrEF (prognostic), primary hyperaldosteronism, resistant hypertension · ENaC blockers: Liddle syndrome, K-sparing add-on (notes table)"],
+   [],
+   ["Spironolactone 25–50 mg (HF) or 100–400 mg (ascites)"+A],
+   ["HYPERkalaemia (with ACEi/ARB, CKD — notes), renal dysfunction, hypotension · spironolactone: gynaecomastia (eplerenone avoids, costlier)"+V+" · triamterene: kidney stones · CI K > 5, GFR < 30 (notes)"]),
+  {t:"Carbonic anhydrase inhibitors (notes)",sub:"Acetazolamide: inhibits proximal HCO₃⁻ reabsorption · glaucoma, altitude sickness, metabolic alkalosis, diuretic resistance (ADVOR: acetazolamide 500 mg IV + loop improved decongestion"+U+") · hyperchloraemic acidosis, hypokalaemia, stones, paraesthesia"},
+  {t:"Osmotic diuretics (notes)",sub:"Mannitol: raised ICP/cerebral oedema, intraocular pressure · notes say 'associated with increased mortality — don't use': more precisely it is not a treatment for cardiac, cirrhotic or nephrotic oedema and is CONTRAINDICATED in anuria/severe renal failure, pulmonary oedema/uncontrolled HF, severe hypovolaemia, hyperosmolarity/hypernatraemia — not proven to independently increase mortality"+W+V},
+  {t:"Vasopressin antagonists (notes table)",sub:"Tolvaptan: hypervolaemic/euvolaemic hyponatraemia (HF, SIADH) · thirst, dry mouth, hepatotoxicity, osmotic demyelination if Na corrected too fast · EVEREST: no mortality benefit in HF"},
+  {t:"Sequential nephron blockade (notes)",sub:"Loop + thiazide (± acetazolamide/MRA) when massive diuresis needed → close monitoring of K, Na, creatinine"},
+  {t:"Diuretic resistance (notes)",sub:"Non-adherence · inadequate dose or frequency · excess Na intake · delayed gut absorption (gut oedema → use IV) · reduced diuretic delivery into urine (CKD, hypoalbuminaemia, NSAIDs) · Na reabsorption at other nephron sites (distal hypertrophy, 'braking') → increase dose/IV, divide doses, add thiazide or acetazolamide, restrict Na"}
+ ]},
+
+ {t:"10 · Lymphoedema (notes) & lipoedema",color:C.lym,c:[
+  K("Lymphoedema",
+   ["Lymphatic obstruction → protein- and lipid-rich, viscous interstitial fluid","Non-pitting (late), swelling of limbs INCLUDING toes/feet with deep skin creases, STEMMER sign (can't pinch skin at base of 2nd toe), peau d'orange, recurrent cellulitis","Primary (rare): congenital (Turner syndrome, Milroy) · secondary: tumours, surgery/node dissection (breast cancer), radiotherapy, trauma, infection (recurrent erysipelas, filariasis — elephantiasis, leprosy, syphilis, granuloma inguinale)"],
+   ["Clinical (Stemmer + supports, − doesn't exclude) · duplex to exclude DVT/venous disease · lymphoscintigraphy if uncertain · ICG lymphography for surgical mapping · MRI lymphangiography"+V,"Stages (notes): latent → reversible swelling → gradual fibrosis → irreversible elephantiasis = ISL 0 latent · I soft pitting, improves with elevation · II persistent, fibrotic, elevation doesn't help · III elephantiasis, papillomatosis, lymphorrhoea"+V],
+   ["Conservative: complete decongestive therapy — manual lymphatic drainage (massage towards the heart) + multilayer bandaging/compression garments + exercise + skin care; limb elevation; weight loss; treat underlying disease (notes)","Diuretics are NOT effective (only for coexisting HF etc.)"+V,"Recurrent cellulitis despite skin care/compression: penicillin V 250 mg bid prophylaxis"+V,"Surgery (notes): lymphaticovenous anastomosis (early, functioning channels), vascularised lymph node transfer, liposuction/excision for late fibrofatty disease (lifelong compression)"+V,"Filariasis: diethylcarbamazine 6 mg/kg/day in 3 doses × 12 days; ivermectin/albendazole programmes per local guidance"+V],
+   []),
+  {t:"Lipoedema"+A,sub:"Almost only women, bilateral symmetrical painful fat hips → ankles with FEET SPARED ('cuff sign'), easy bruising, Stemmer usually negative, doesn't respond to elevation or diuretics · can coexist with lymphoedema · compression, weight management, liposuction"+V}
+ ]},
+
+ {t:"11 · Quick differentiators",color:C.diff,c:[
+  {t:"Unilateral vs bilateral",sub:"Unilateral: DVT, cellulitis, Baker cyst, compression, lymphoedema, trauma, compartment syndrome · bilateral: HF, cirrhosis, nephrotic, renal failure, drugs (CCB), venous insufficiency, hypothyroidism, pregnancy, idiopathic"},
+  {t:"Pitting vs non-pitting",sub:"Pitting: low-protein fluid (HF, renal, hepatic, venous, drugs) · non-pitting: lymphoedema (Stemmer +, toes involved), myxoedema, lipoedema (feet spared), angioedema"},
+  {t:"Heart vs liver vs kidney",sub:"HF: ↑ JVP, orthopnoea, ↑ BNP · cirrhosis: low/normal JVP, ascites, stigmata · nephrotic: periorbital, heavy proteinuria, low albumin · AKI/CKD: ↑ creatinine, hypertension, ↑ JVP"},
+  {t:"Histaminergic vs bradykinin angioedema",sub:"Histaminergic: urticaria, itch, responds to adrenaline/antihistamines · bradykinin (ACEi, hereditary): no urticaria, gut attacks, low C4 (hereditary), icatibant/C1-INH"},
+  {t:"Lymphoedema vs lipoedema",sub:"Lymphoedema: toes/feet involved, Stemmer +, unilateral possible, cellulitis · lipoedema: symmetric, feet spared, painful, bruising, Stemmer −"}
+ ]},
+
+ {t:"12 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"Pathophysiology of oedema",sub:"Branch 2 ✓"},
+  {t:"Commonest and most relevant causes",sub:"Branches 3–6, 10 ✓"},
+  {t:"Differential diagnosis & investigations",sub:"Branches 7, 11 ✓"},
+  {t:"Treatment according to diagnosis",sub:"Branches 4, 5, 8, 9, 10 ✓"},
+  {t:"Sources for updates",sub:"PubMed: <a href='https://doi.org/10.1056/NEJMoa2203094' target='_blank'>ADVOR, NEJM 2022</a> · VeraHealth answers 2 Dec 2026 (citing ESC 2021/2023 HF and HFA diuretic consensus, ADVOR, CLOROTIC, PUSH-AHF, AASLD 2021/EASL ascites, KDIGO 2021, CHEST 2021 VTE, EVRA, CEAP 2020, ISL lymphoedema staging, WAO/EAACI hereditary angioedema)"}
+ ]}
+]};
+
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

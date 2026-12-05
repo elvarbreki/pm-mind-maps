@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Altered Mental Status Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.tl{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Altered Mental Status &amp; Coma</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. naloxone, SIADH, status)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+      <span><span class="tl">TLOC</span> = from your TLOC notes (4 Dec)</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",first:"#c0262d",cause:"#2f5fa8",exam:"#2b7a8c",inv:"#c77d0a",stroke:"#a83279",epi:"#8e2a6e",inf:"#c2412d",ich:"#6b4fa0",tox:"#1f8a70",dka:"#0f7a4a",na:"#3d6b2e",del:"#7a5c2e",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const T=' <span class=tl>TLOC</span>', A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"ALTERED MENTAL STATUS & COMA",sub:"~5% of ER admissions · ABCDE → vital signs → CAPILLARY GLUCOSE → thiamine (alcohol/malnourished) → blood gas (CO₂) → toxins → then CT · ~30% of comas toxic, ~25% stroke, ~20% anoxic — only ~30% neurological (notes) · rule out the treatable causes BEFORE time-consuming tests",c:[
+
+ {t:"1 · Consciousness & definitions (notes)",color:C.def,c:[
+  {t:"Consciousness (notes)",sub:"Awareness of self and environment; ranges from fully awake to coma · clinical scales are only semi-quantitative · experimental gold standard: TMS + EEG — measures INTEGRATION (spread) and INFORMATION (complexity) of the thalamo-cortical response in ~300 ms · notes say TMS perturbs 'subcortical' neurons"+W+" — TMS stimulates a small patch of CORTEX; the thalamo-cortical system's response is recorded"+A},
+  {t:"Sleep & disorders of consciousness (notes)",sub:"Wake: balanced K⁺ flux → integrated, complex response · NREM sleep: cortical neurons BISTABLE (silent or over-active) → single local wave, no integration → consciousness lost · REM: integration and information regained (dreams) despite isolation from the environment · VEGETATIVE state behaves like NREM (local, non-integrated response); recovery shows returning complexity before clinical awakening"},
+  {t:"Disorders of consciousness"+A,sub:"Vegetative state / unresponsive wakefulness (eyes open, sleep–wake cycles, no awareness) · minimally conscious state (inconsistent but reproducible awareness) · LOCKED-IN syndrome (ventral pontine lesion: fully aware, only vertical eye movements/blinking — NOT a coma) · brain death (irreversible loss of all brainstem function)"},
+  {t:"TLOC classification (TLOC notes)"+T,sub:"TRAUMATIC (head injury, concussion) vs NON-TRAUMATIC: SYNCOPE (global cerebral hypoperfusion, self-limited, loss of postural tone), EPILEPTIC SEIZURES, PSYCHOGENIC pseudo-syncope, and rare causes: vertebrobasilar TIA, subarachnoid haemorrhage (usually leads to coma) · don't call every collapse 'syncope' (seizures, concussion) — it distracts from the causes of hypoperfusion"},
+  {t:"Coma and its mimics (TLOC notes)"+T,sub:"COMA = unrousable unresponsiveness: no response to pain/light/sound, no sleep–wake cycle, no voluntary action · MIMICS with preserved consciousness: LOCKED-IN state (basis pontis lesion, severe polyneuropathy such as Guillain–Barré, pharmacological paralysis) and PSYCHOGENIC unresponsiveness (pseudo-coma, pseudo-seizures; no toxic, metabolic, inflammatory or structural brain damage — resists eyelid opening)"},
+  {t:"Two types of loss of consciousness (notes)",sub:"TRANSIENT with loss of postural tone, spontaneous recovery = syncope (separate lecture) · PERSISTENT altered mental status = this map"},
+  {t:"Spectrum (notes)",sub:"CONFUSION: can't process information (apathy, drowsiness) · DELIRIUM: ACUTE confusional state — disorientation, disorganised thinking, INATTENTION, purposeless motor agitation, may be aggressive (branch 13) · OBTUNDATION: reduced alertness, sleepy · STUPOR: rousable only by vigorous painful stimulus · COMA: unrousable unresponsiveness"},
+  {t:"Common clinical scenarios (notes)",sub:"Worsening stroke patient · elderly patient confused after abdominal surgery or during pneumonia · slow awakening after sedation · patient found in coma"}
+ ]},
+
+ {t:"2 · First steps — rule out the treatable (notes)",color:C.first,c:[
+  {t:"Mandatory before imaging (notes)",sub:"VITAL SIGNS (BP, HR, SpO₂, RR, temperature) · GLYCAEMIA · TOXIC causes (alcohol, drugs) · THIAMINE deficiency · HYPERCAPNIA (blood gas) · easy to overlook glucose: < 60 mg/dL agitation, tremor, confusion; < 20 mg/dL high risk of coma (notes)"},
+  {t:"ABCDE & stabilisation"+A+V,sub:"Airway (recovery position, airway adjuncts; GCS ≤ 8 is a WARNING sign — intubation decided on airway protection, aspiration, ventilation, herniation — not on the score alone)"+V+" · oxygen, cervical spine protection if trauma · IV access, bloods, ECG · treat seizures"},
+  {t:"Immediate treatments"+A+V,sub:"GLUCOSE if low (IV dextrose 10% / glucagon IM) — never delay glucose for thiamine; give in parallel · THIAMINE IV (500 mg tid if Wernicke suspected) in alcohol use/malnutrition/hyperemesis · NALOXONE 0.4 mg IV (titrate to breathing, not full arousal) for opioid toxidrome (pinpoint pupils, RR ↓) · flumazenil NOT routine (seizures in benzodiazepine dependence/TCA overdose)"},
+  {t:"Glasgow Coma Scale"+A,sub:"Eyes 1–4 · Verbal 1–5 · Motor 1–6 → 3–15 · useful for SEVERITY, trends and prognosis, not for diagnosis (notes) · the notes' clinical case gives 'GCS 10/18'"+W+" — maximum is 15 · FOUR score adds brainstem reflexes and respiration (useful in intubated patients)"}
+ ]},
+
+ {t:"3 · Pathophysiology, causes & epidemiology (notes)",color:C.cause,c:[
+  {t:"Mechanism (notes)",sub:"Anatomical or functional damage to the ASCENDING RETICULAR ACTIVATING SYSTEM (brainstem → thalamus) or to BOTH hemispheres, OR impaired O₂/substrate delivery and neuronal excitability (metabolic) · unilateral hemispheric lesion alone doesn't cause coma unless it compresses the brainstem (herniation)"+A},
+  {t:"Causes (notes)",sub:"Alcohol · drugs (opiates, sedatives, antiseizure drugs) · neurological: stroke, tumour, epilepsy, ICH/SAH, meningitis/encephalitis → CT (MRI later) · HYPOXIA (incl. CARBON MONOXIDE — think about the patient's environment) · HYPERCAPNIA · hypotension/hypertensive crisis (obtundation) · glucose disorders · electrolyte imbalance · ketoacidosis · sleep deprivation · head trauma · hypothyroidism, adrenal disorders · shock · infection"},
+  {t:"Neurological causes (notes)",sub:"Stroke (ischaemic, haemorrhagic, BASILAR occlusion) · epilepsy/status epilepticus · CNS infection · trauma · tumour/intracranial hypertension · autoimmune encephalitis · encephalomyelitis, vasculitis, connective tissue disease"},
+  {t:"Syllabus grouping",sub:"MEDICAL: drugs/toxins, sepsis, fever-related delirium, organ failure, burns · ENDOCRINE/METABOLIC: electrolytes, hyper/hypoglycaemia, nutritional (thiamine, B12), hypothyroidism · NEUROLOGICAL: stroke, cancer, non-convulsive status epilepticus, CNS infection, neurodegenerative disease"},
+  {t:"Glucose statements in notes"+W+V,sub:"Notes: 'hyperglycaemia mainly chronic; an acute increase isn't a big issue' — WRONG: acute DKA and HHS cause coma (branch 11) · notes: 'hypoglycaemia (< 70) can be due to dehydration, acidosis, electrolyte imbalance' — WRONG: hypoglycaemia causes neuroglycopenia directly; causes are insulin/sulfonylureas, alcohol, sepsis, liver failure, adrenal insufficiency, insulinoma, fluoroquinolones"+A},
+  {t:"Epidemiology of coma (notes)",sub:"~30% toxic · ~20% anoxic (e.g. after cardiac arrest) · ~25% stroke · only ~30% primarily neurological"}
+ ]},
+
+ {t:"4 · Examination: structural vs metabolic (notes)",color:C.exam,c:[
+  {t:"General examination (notes)",sub:"Vital signs → hypertensive encephalopathy, hypovolaemia, sepsis, heart failure, intoxication · temperature (hyper/hypothermia) · SWEATING (fever, hypoglycaemia) · BRUISES (trauma) · PETECHIAE (meningococcaemia, vasculitis) · jaundice (hepatic encephalopathy), needle marks, orthopaedic injuries · lungs, heart, abdomen"},
+  {t:"Breathing patterns (notes + added)",sub:"CHEYNE–STOKES: heart failure or bilateral hemispheric dysfunction (notes) · Kussmaul: metabolic acidosis (DKA, uraemia, toxins)"+A+" · central neurogenic hyperventilation, apneustic, ataxic breathing: progressively lower brainstem lesions"+A+" · slow shallow: opioids, sedatives"+A},
+  {t:"Neurological examination (notes)",sub:"Aim: STRUCTURAL vs METABOLIC/toxic · structural: asymmetric/focal signs, unreactive or unequal pupils, gaze deviation · metabolic: symmetric, pupils reactive (except some toxins), asterixis, myoclonus, tremor"+A},
+  {t:"Pupils & eye movements"+A,sub:"Unilateral fixed dilated = CN III compression (uncal herniation) · pinpoint = pons lesion or opioids · mid-fixed = midbrain · reactive pupils with absent eye movements → metabolic/toxic · oculocephalic and caloric reflexes test brainstem integrity · gaze deviation towards a hemispheric lesion (away in seizures)"},
+  {t:"Meningism (notes)",sub:"Neck stiffness, KERNIG and BRUDZINSKI signs (may be absent in deep coma, elderly, infants)"+A},
+  {t:"Herniation syndromes"+A,sub:"UNCAL: ipsilateral dilated pupil, contralateral (or false-localising ipsilateral) hemiparesis · CENTRAL: progressive rostro-caudal loss, Cushing reflex (hypertension, bradycardia, irregular breathing) · TONSILLAR: neck pain, respiratory arrest · emergency: head-up, osmotherapy, neurosurgery"}
+ ]},
+
+ {t:"5 · Investigations (notes)",color:C.inv,c:[
+  {t:"First-line imaging (notes)",sub:"Non-contrast HEAD CT = first imaging test · MRI later (not available in emergency setting per notes; better for posterior fossa, encephalitis, early ischaemia)"},
+  {t:"Laboratory (notes)",sub:"FBC, electrolytes, glucose, urea, creatinine, LFTs · ARTERIAL BLOOD GAS (acidosis, hypercapnia) · PT/aPTT · urine/serum DRUG SCREEN (opiates, alcohol, benzodiazepines, cocaine, barbiturates, amphetamines) · added: ammonia, TSH/fT4, cortisol, calcium, CK, blood cultures, CO-oximetry (carboxyhaemoglobin), serum osmolality (osmolal gap: toxic alcohols), paracetamol/salicylate levels"+A},
+  {t:"Lumbar puncture (notes)",sub:"After CT when mass effect is possible (risk of transtentorial herniation) · measure opening PRESSURE, protein, glucose (vs blood), cells, Gram stain, culture, viral PCR · CSF can be NORMAL early in viral encephalitis (notes)"},
+  {t:"EEG (notes)",sub:"Detects seizures/NON-CONVULSIVE status, toxic-metabolic encephalopathy (diffuse slowing, triphasic waves in hepatic encephalopathy) · slow EEG = post-ictal; ictal pattern = status epilepticus"},
+  {t:"Principle (notes)",sub:"Neurological causes are often treatable — speed prevents damage · tailor tests to the patient: CT/MRI are part of reasoning, not a reflex"}
+ ]},
+
+ {t:"6 · Stroke (notes)",color:C.stroke,c:[
+  {t:"Definition (notes)"+U,sub:"WHO: rapidly developing focal (or global) disturbance of cerebral function, lasting ≥ 24 h or leading to death, of vascular origin · modern (AHA/ASA 2013) tissue-based definition: infarction on imaging defines stroke even if symptoms last < 24 h"+A},
+  {t:"Clinical clues (notes)",sub:"SUDDEN onset · vascular risk factors · FOCAL signs (motor, visual, speech) · usually reaches a plateau (encephalitis keeps worsening) · confusion rarely accompanies ischaemic stroke but may be the ONLY sign of haemorrhage · coma = poor prognosis · altered arousal = red flag for BRAINSTEM stroke · strokes without focal signs are rare but possible"},
+  K("Acute ischaemic stroke — imaging & reperfusion",
+   ["Notes: start r-tPA on clinical grounds because early CT may be negative"],
+   ["NON-CONTRAST CT (or MRI) is REQUIRED before thrombolysis to EXCLUDE HAEMORRHAGE — it doesn't need to show the infarct"+W+V,"CT angiography to find a large-vessel occlusion for thrombectomy (notes) ± CT perfusion"],
+   ["IV thrombolysis (alteplase or tenecteplase) within 4.5 h of onset/last known well"+V+U,"Mechanical THROMBECTOMY for large-vessel occlusion up to 6 h, selected patients up to 24 h (imaging selection)"+V,"BP < 185/110 before lysis (hypertension map)"],
+   ["Thrombolysis CI: haemorrhage, recent major surgery/bleeding, anticoagulation with therapeutic levels, glucose < 50 mg/dL (mimic), platelets < 100 · SE: intracranial haemorrhage, orolingual angioedema (esp. with ACEi)"+A]),
+  {t:"Strokes that cause coma (notes)",sub:"MALIGNANT OEDEMA · status epilepticus secondary to stroke · haemorrhagic infarct · thalamic/midbrain infarct (uni- or bilateral) · BASILAR ARTERY OCCLUSION (fluctuating coma, cranial nerve signs, quadriparesis → urgent CTA and thrombectomy)"+A},
+  {t:"Malignant oedema (notes)"+W+V,sub:"Notes: 'acute POST-ICTAL brain swelling within 48 h' — it is POST-ISCHAEMIC swelling of a large (malignant MCA) infarct, developing over the first days (typically peaks ~2–5 days) → midline shift, herniation, coma · treatment: DECOMPRESSIVE HEMICRANIECTOMY (best within 48 h, age ≤ 60 strongest benefit); cerebellar infarct → suboccipital decompression ± EVD"+A}
+ ]},
+
+ {t:"7 · Epilepsy & status epilepticus (notes)",color:C.epi,c:[
+  {t:"Notes",sub:"Usually TRANSIENT loss of consciousness; PROLONGED with post-ictal state or status epilepticus · history: previous seizures, antiepileptic therapy · look for clonic movements (limbs, mouth, head, eyelids), head/gaze deviation · EEG: slow = post-ictal; ictal pattern = status · agitation during recovery from seizure coma is common and not worrying · seizures may be an EPIPHENOMENON (e.g. of hypoglycaemia, hyponatraemia, stroke)"},
+  {t:"Notes' treatment rule"+W+V+U,sub:"Notes: 'don't treat a single seizure, post-ictal state or uncertain status; SE can't be diagnosed without a confirmed seizure or positive EEG' — correct only partly: a single self-limited seizure with recovery doesn't need SE treatment, BUT CONVULSIVE SE is treated CLINICALLY (operational definition: seizure ≥ 5 min or recurrent seizures without recovery) — don't wait for EEG · NON-convulsive SE needs EEG to diagnose"},
+  K("Convulsive status epilepticus — treatment ladder"+A,
+   ["Seizure ≥ 5 min or repeated without regaining consciousness"],
+   ["Glucose, electrolytes (Na, Ca, Mg), AED levels, toxicology, CT; EEG if not waking"],
+   ["0–5 min: ABC, O₂, glucose, thiamine if risk"+V,"5–20 min: BENZODIAZEPINE — IV lorazepam 4 mg (repeat once) or IV diazepam 10 mg, or IM midazolam 10 mg / buccal midazolam pre-hospital"+V,"20–40 min: IV LEVETIRACETAM 60 mg/kg (max 4.5 g), FOSPHENYTOIN 20 mg PE/kg or VALPROATE 40 mg/kg (max 3 g) — equally effective (ESETT ~ 45–47% each)"+P+V,"> 40 min refractory: ICU, intubation, anaesthetic infusion (midazolam, propofol, thiopental) with continuous EEG"],
+   ["Benzos: respiratory depression · phenytoin: hypotension, arrhythmia (cardiac monitor), purple glove, CYP induction · valproate: AVOID in pregnancy/women of childbearing potential, liver disease, mitochondrial disease (hyperammonaemia, hepatotoxicity) · levetiracetam: behavioural change"]),
+  {t:"Non-convulsive SE"+A,sub:"Unexplained coma/confusion, subtle twitching, failure to wake after convulsive seizure, after cardiac arrest · only EEG can diagnose — a short negative EEG doesn't exclude it"+V}
+ ]},
+
+ {t:"8 · CNS infection (notes)",color:C.inf,c:[
+  {t:"Clues (notes)",sub:"Risk factors (immunosuppression, recent neurosurgery), recent infection, FEVER, meningeal signs (Kernig, Brudzinski), systemic signs ± focal deficit · petechial rash → meningococcus"+A},
+  {t:"Notes' sequence"+W+V,sub:"Notes: LP after CT, clotting and platelets; 'if CSF cloudy start empirical antibiotics immediately' — UNSAFE: CSF can be CLEAR in serious meningitis/encephalitis · give empirical antibiotics (± dexamethasone, ± aciclovir) AS SOON AS meningitis is suspected, after blood cultures and BEFORE CT/LP if these will cause delay"},
+  {t:"CT before LP — only if"+V,sub:"Reduced consciousness (GCS < 10), focal neurological deficit, new seizures, papilloedema, severe immunocompromise · LP deferred also for severe coagulopathy/platelets < 40 × 10⁹/L"},
+  K("Acute bacterial meningitis (ESCMID)"+A,
+   ["Fever, headache, neck stiffness, altered consciousness (≥ 2 of 4 in most); S. pneumoniae, N. meningitidis, Listeria (> 50 y, immunocompromised, pregnancy)"],
+   ["Blood cultures → (CT if indicated) → LP: turbid CSF, neutrophils, ↑ protein, CSF:blood glucose < 0.4, Gram stain, PCR"],
+   ["Ceftriaxone 2 g IV q12h (or cefotaxime) + vancomycin (penicillin-resistant pneumococcus) + AMPICILLIN/amoxicillin if Listeria risk"+V+P,"DEXAMETHASONE 10 mg IV q6h × 4 days, started with or before the first antibiotic dose (stop if not pneumococcal)"+V+P,"Chemoprophylaxis for close contacts of meningococcal disease (ciprofloxacin single dose or rifampicin)"],
+   ["Ceftriaxone: biliary sludge, C. difficile · vancomycin: nephrotoxicity, red man syndrome · dexamethasone: hyperglycaemia, GI bleeding"]),
+  K("HSV encephalitis"+A,
+   ["Fever, confusion, behaviour change, seizures, temporal lobe signs (aphasia)"],
+   ["MRI: temporal lobe changes · CSF lymphocytes ± RBC, HSV PCR (may be negative in first 72 h → repeat) · EEG periodic lateralised discharges"],
+   ["IV ACICLOVIR 10 mg/kg q8h for 14–21 days — start IMMEDIATELY on suspicion, don't wait for CT/LP"+V],
+   ["Aciclovir: crystal nephropathy (hydrate, adjust to eGFR), neurotoxicity"]),
+  {t:"CSF patterns"+A,sub:"BACTERIAL: neutrophils, very high protein, low glucose · VIRAL: lymphocytes, normal glucose, mildly ↑ protein · TB/fungal: lymphocytes, low glucose, very high protein, high opening pressure · autoimmune encephalitis (anti-NMDAR): lymphocytic pleocytosis, antibodies, psychiatric onset"}
+ ]},
+
+ {t:"9 · Head trauma & intracranial hypertension (notes)",color:C.ich,c:[
+  {t:"Head trauma (notes)",sub:"Detailed mechanism (witnesses) · CT · observe ≥ 6 h — can deteriorate rapidly · repeat GCS and focal signs frequently · EXTRADURAL haematoma: lucid interval then rapid decline (biconvex) · SUBDURAL: elderly/alcohol/anticoagulants, fluctuating confusion over days–weeks (crescent)"+A},
+  {t:"Intracranial hypertension (notes)",sub:"Blood + CSF + brain volume changes no longer compensated (Monro–Kellie) → ICP > 15–20 mmHg · triad: HEADACHE, NAUSEA/VOMITING, ALTERED CONSCIOUSNESS · ocular movement disturbance (CN VI palsy), PAPILLOEDEMA · Cushing reflex (↑BP, ↓HR, irregular breathing)"+A},
+  {t:"Causes (notes)",sub:"Haemorrhage (spontaneous or traumatic) · head trauma · tumours · ischaemic stroke (malignant oedema) · hydrocephalus · idiopathic intracranial hypertension · hypertensive/anoxic encephalopathy"},
+  {t:"Diagnosis & urgency (notes)",sub:"Emergency — invariably fatal if untreated → call the NEUROSURGEON immediately · CT shows the cause and signs (mass effect, effaced sulci, hydrocephalus); often needs repeat scans · CT doesn't measure ICP — invasive monitoring (ventricular/parenchymal) in ICU"+A},
+  {t:"Treatment"+A,sub:"Head up 30°, neck neutral, avoid hypoxia/hypotension/fever/hyponatraemia · OSMOTHERAPY: mannitol 0.25–1 g/kg (osmotic diuresis, hypotension, AKI) or HYPERTONIC saline (hypernatraemia, volume overload) · brief hyperventilation (PaCO₂ 30–35) only as a bridge · sedation · CSF drainage (EVD) for hydrocephalus · surgical evacuation/decompressive craniectomy · dexamethasone ONLY for tumour oedema (not trauma or stroke)"}
+ ]},
+
+ {t:"10 · Toxic & metabolic encephalopathies"+A,color:C.tox,c:[
+  K("Opioid toxicity",
+   ["Coma, PINPOINT pupils, respiratory depression (RR < 12), hypotension"],
+   ["Clinical; drug screen (fentanyl may be missed)"],
+   ["NALOXONE 0.4 mg IV (or 0.04 mg increments if dependent), repeat; infusion for long-acting opioids (methadone) — half-life shorter than most opioids → observe"],
+   ["Naloxone: acute withdrawal (agitation, vomiting), pulmonary oedema"]),
+  K("Wernicke encephalopathy",
+   ["Confusion + ophthalmoplegia/nystagmus + ataxia (triad complete in a minority) · alcohol, malnutrition, hyperemesis, bariatric surgery, refeeding"],
+   ["Clinical (treat on suspicion); MRI mammillary bodies/periaqueductal"],
+   ["THIAMINE 500 mg IV tid for 2–3 days then 250 mg/day; correct Mg"+V],
+   ["Untreated → Korsakoff amnesia (confabulation) · glucose before thiamine is a classic precipitant, but never delay glucose in hypoglycaemia"+V]),
+  K("Carbon monoxide poisoning (notes)",
+   ["Headache, nausea, confusion → coma; several household members affected, winter, faulty heater (notes: imagine the patient's environment) · SpO₂ falsely NORMAL"],
+   ["Carboxyhaemoglobin on CO-oximetry (blood gas) · ECG/troponin"],
+   ["100% O₂ by non-rebreather (half-life of COHb ~ 300 → ~ 75 min) · hyperbaric oxygen for coma, neurological signs, pregnancy, very high COHb (local criteria)"],
+   ["Delayed neuropsychiatric syndrome weeks later"]),
+  {t:"Hypercapnic encephalopathy",sub:"COPD exacerbation, obesity hypoventilation, neuromuscular weakness, sedatives · drowsiness, flapping tremor, headache, warm peripheries · ABG: ↑PaCO₂, acidaemia · controlled O₂ (88–92%) + NIV if pH < 7.35 and PaCO₂ > 6.5 kPa"},
+  {t:"Hepatic encephalopathy",sub:"Cirrhosis + precipitant (infection/SBP, GI bleed, constipation, hypokalaemia, sedatives, TIPS) · asterixis, fetor · treat precipitant + LACTULOSE (2–3 soft stools/day) ± RIFAXIMIN (see ascites/jaundice maps)"},
+  {t:"Other metabolic causes",sub:"UREMIA (asterixis, pericarditis → dialysis) · HYPERCALCAEMIA (saline, bisphosphonate) · HYPO/HYPERNATRAEMIA (branch 12) · MYXOEDEMA COMA (hypothermia, bradycardia, hyponatraemia → IV levothyroxine/liothyronine + hydrocortisone FIRST) · ADRENAL CRISIS (hydrocortisone 100 mg IV) · SEPSIS-associated encephalopathy · hypertensive encephalopathy/PRES (hypertension map)"},
+  {t:"Drug-induced",sub:"Benzodiazepines, alcohol, antipsychotics, anticholinergics (dry, hot, dilated pupils, retention), serotonin syndrome (clonus, hyperthermia), NMS, lithium, TCAs (wide QRS → sodium bicarbonate), salicylates, toxic alcohols (osmolal gap), antiseizure drugs (notes), sedation after surgery (notes)"}
+ ]},
+
+ {t:"11 · DKA & HHS (notes clinical case)",color:C.dka,c:[
+  {t:"Notes case",sub:"82-year-old obese man, 7 days of LEVOFLOXACIN for pneumonia, 3 days of polyuria, found confused · glucose 580 mg/dL, urine ketones +, pH 7.2, HCO₃⁻ 8, PaCO₂ 26 (respiratory compensation), creatinine 1.8, urea 180, lactate 2.4 · on enalapril, simvastatin, METFORMIN 1 g tid, aspirin → diabetic ketoacidosis coma · note: fluoroquinolones cause DYSGLYCAEMIA (hypo- and hyperglycaemia) — review in diabetics"+V+A},
+  K("Diabetic ketoacidosis (ADA/EASD/JBDS 2024)"+U,
+   ["Evolves over < 24 h: polyuria, polydipsia, weight loss → nausea, vomiting, ABDOMINAL PAIN, KUSSMAUL breathing → lethargy, focal deficits, coma (notes table) · triggers: infection, missed insulin, new diabetes, MI, SGLT2 inhibitors (euglycaemic DKA)"+A],
+   ["Glucose ≥ 200 mg/dL (or known diabetes) + β-hydroxybutyrate ≥ 3 mmol/L (or urine ketones ≥ 2+) + pH < 7.3 and/or HCO₃⁻ < 18 · raised anion gap · ECG, cultures, lipase, CXR as needed"+V+P],
+   ["FLUIDS: isotonic saline or balanced crystalloid 1–1.5 L in the first hour, then guided by status (smaller boluses in elderly/HF/CKD)"+V,"POTASSIUM: total body deficit — replace when K⁺ < 5.0–5.3; if K⁺ < 3.5 HOLD insulin and replace K first"+V+U,"INSULIN: fixed-rate IV 0.1 U/kg/h (bolus optional); continue basal insulin; add 10% dextrose when glucose < 250 mg/dL and continue insulin until ketones resolve"+V+P,"BICARBONATE only if pH < 7.0 (notes say < 6.9)"+V+U,"Treat the trigger; hourly glucose, 2-hourly K/venous gas"],
+   ["Complications: hypokalaemia, hypoglycaemia, cerebral oedema (young), hyperchloraemic acidosis, VTE · notes table uses 0.1 U/kg bolus or 0.14 U/kg/h (US regimen)"]),
+  K("Hyperglycaemic hyperosmolar state (HHS)"+A,
+   ["Older T2DM, develops over days, profound dehydration, confusion → coma, seizures, focal signs"],
+   ["Glucose ≥ 600 mg/dL + effective osmolality > 300 (or total > 320) + β-OHB < 3 mmol/L + pH ≥ 7.3 and HCO₃⁻ ≥ 15"+V+P,"Effective osmolality = 2Na + glucose/18 (no urea)"],
+   ["Fluids FIRST (aim to fall osmolality slowly, ~3–8 mOsm/kg/h); insulin 0.05 U/kg/h only once glucose stops falling with fluids (0.1 if mixed DKA/HHS)"+V,"VTE prophylaxis"],
+   ["Too-rapid correction → cerebral oedema/osmotic demyelination · high VTE risk · mortality higher than DKA"])
+ ]},
+
+ {t:"12 · Hyponatraemia & altered mental status (notes)",color:C.na,c:[
+  {t:"Notes",sub:"~20% of emergency admissions have hyponatraemia (often multi-specialty) · notes' case: 27-year-old with somnolence, headache, vomiting, fever, cough; previous traumatic brain haematoma + coma 7 months earlier, on VALPROATE, irregular periods for 4 months; Na 119, right-lung pneumonia"},
+  {t:"Q1 — is it hypotonic? (notes)",sub:"HYPOTONIC (most common) = the hyponatraemia that causes AMS: water moves INTO cells → cerebral oedema · NON-hypotonic: HYPERTONIC (hyperglycaemia draws water out → Na falsely diluted; correct Na ≈ +1.6–2.4 per 100 mg/dL glucose"+A+") · ISOTONIC (isotonic Na-free fluids, e.g. mannitol, glycine) · PSEUDOhyponatraemia (high lipids/proteins — lab artefact with indirect ISE) · note: hyperglycaemia itself can cause AMS through hyperosmolality"+A},
+  {t:"Osmolality (notes)",sub:"Measure directly (preferred) or calculate: 2[Na] + glucose (mg/dL)/18 + BUN (mg/dL)/2.8 · EFFECTIVE osmolality omits urea (urea crosses cells freely)"+V+" · formula ignores lipids/proteins"},
+  {t:"Q2 — how fast to correct? (notes)",sub:"ACUTE (< 48 h) with moderate–severe symptoms → rapid correction to prevent brain damage · CHRONIC (> 48 h) → rapid correction risks OSMOTIC DEMYELINATION · ACUTE-ON-CHRONIC → treat as acute"},
+  {t:"Severe symptoms — 3% saline"+V+P+U,sub:"European 2014: 150 mL 3% saline IV over 20 min → recheck Na → repeat up to twice more until Na rises ~5 mmol/L (notes say 2 mL/kg — that is another consensus regimen) · LIMITS: ≤ 10 mmol/L in first 24 h and ≤ 8 mmol/L each subsequent 24 h; ≤ 8 (some aim 4–6) in high-risk patients: alcohol, malnutrition, hypokalaemia, liver disease · watch for water diuresis → overcorrection (re-lower with D5W ± desmopressin)"+A},
+  {t:"Q3 — cause: pathophysiological (notes)",sub:"Excess water intake (primary polydipsia, beer potomania, psychiatric) · extrarenal Na loss (diarrhoea, sweating) · RENAL Na loss (diuretics; VOMITING — alkalosis → renal HCO₃⁻ + Na loss; primary adrenal insufficiency — aldosterone deficiency; cerebral salt wasting) · impaired water excretion (SIADH; SECONDARY adrenal insufficiency — cortisol normally suppresses ADH)"},
+  {t:"Clinical (volume) classification (notes)",sub:"HYPERvolaemic: heart failure, cirrhosis, nephrotic syndrome · HYPOvolaemic: diarrhoea, sweating, diuretics, vomiting, primary adrenal insufficiency, cerebral salt wasting · EUvolaemic: polydipsia, beer potomania, low solute intake, SIADH, secondary adrenal insufficiency, hypothyroidism"},
+  {t:"Diagnostic flowchart (notes)"+V,sub:"Exclude hyperglycaemia/pseudohyponatraemia → URINE OSMOLALITY < 100 = water excess/low solute (ADH suppressed); > 100 → URINE Na ≤ 30 = low effective arterial volume (HF, liver, nephrotic, extrarenal loss); > 30 → ECF volume: LOW (vomiting, primary adrenal insufficiency, CSW, diuretics) vs NORMAL (SIADH, hypothyroidism, secondary adrenal insufficiency)"},
+  {t:"SIADH (notes)"+V,sub:"Low plasma osmolality, urine osm > 100, urine Na > 30, clinical EUvolaemia, low uric acid · diagnosis of EXCLUSION: rule out adrenal insufficiency, hypothyroidism, diuretics, renal failure · causes: malignancy (SCLC), pulmonary infection, head trauma, ANTIEPILEPTICS (carbamazepine, valproate), SSRIs · treatment: fluid restriction, treat cause; urea/tolvaptan in selected (tolvaptan avoid in liver disease)"+A},
+  {t:"Cerebral salt wasting (notes)"+W+V,sub:"Notes: 'new emergent disease caused by ectopic secretion of BNP by the brain' — NOT established: a debated hypovolaemic renal salt-loss state after intracranial disease (natriuretic peptides and sympathetic changes may contribute) · key difference from SIADH: HYPOvolaemia → treat with saline and salt (± fludrocortisone), not fluid restriction"},
+  {t:"Case resolution (notes)",sub:"Low cortisol, LOW ACTH, low fT4/T3 with normal TSH → SECONDARY adrenal insufficiency + central hypothyroidism = post-traumatic HYPOPITUITARISM (stalk microvascular damage; appears months–1 year after moderate–severe TBI; MRI often normal; amenorrhoea was a clue) · treat: HYDROCORTISONE FIRST (stress dose), levothyroxine weeks later — thyroid hormone raises cortisol demand/clearance and can precipitate ADRENAL CRISIS"+V}
+ ]},
+
+ {t:"13 · Delirium (syllabus: fever-related delirium)"+A,color:C.del,c:[
+  {t:"Features",sub:"ACUTE onset, FLUCTUATING course, INATTENTION + disorganised thinking or altered consciousness · hyperactive (agitated), HYPOactive (often missed, worse prognosis), mixed · common in elderly, post-operative, ICU, dementia"},
+  {t:"Screening"+V,sub:"4AT or CAM (CAM-ICU in ventilated patients) — screening tools don't replace clinical assessment"},
+  {t:"Causes",sub:"Infection (UTI, pneumonia — notes' scenario), hypoxia/hypercapnia, pain, URINARY RETENTION, CONSTIPATION, drugs (anticholinergics, opioids, benzodiazepines, steroids), withdrawal (alcohol, benzodiazepines), metabolic (Na, Ca, glucose, uraemia), dehydration, sleep deprivation (notes), sensory deprivation, new environment"},
+  {t:"Management"+V,sub:"Treat the cause · NON-pharmacological first: reorientation, family, glasses/hearing aids, sleep hygiene, mobilisation, hydration, avoid restraints and catheters · antipsychotics NOT routine — only for severe distress or danger after reversible causes are addressed (low-dose haloperidol: QT prolongation, extrapyramidal effects; AVOID in Parkinson's/Lewy body dementia — use quetiapine) · benzodiazepines only for alcohol/benzodiazepine withdrawal or seizures"},
+  {t:"Alcohol withdrawal delirium"+A,sub:"Delirium tremens 48–72 h after last drink: tremor, hallucinations, autonomic hyperactivity, seizures → benzodiazepines (chlordiazepoxide/lorazepam) + thiamine IV"},
+  {t:"Delirium vs dementia"+A,sub:"Delirium: acute, fluctuating, inattention, often reversible · dementia: insidious, progressive, attention preserved early · dementia is a major risk factor for delirium"}
+ ]},
+
+ {t:"14 · Quick differentiators",color:C.diff,c:[
+  {t:"Structural vs metabolic coma",sub:"Structural: focal signs, asymmetric pupils/gaze, progressive brainstem signs → CT · metabolic/toxic: symmetric, reactive pupils, asterixis/myoclonus, fluctuating"},
+  {t:"Stroke vs encephalitis",sub:"Stroke: sudden, focal, then plateau · encephalitis: fever, behaviour change, seizures, keeps worsening → aciclovir now"},
+  {t:"Post-ictal vs status epilepticus",sub:"Post-ictal: improving, slow EEG · NCSE: not improving, subtle twitching, ictal EEG"},
+  {t:"Coma vs locked-in vs vegetative",sub:"Coma: eyes closed, unrousable · vegetative: eyes open, sleep–wake cycles, no awareness · locked-in: AWAKE and aware, vertical eye movements only (pontine lesion)"},
+  {t:"DKA vs HHS",sub:"DKA: hours, ketones ≥ 3, pH < 7.3, younger/T1DM · HHS: days, glucose ≥ 600, osmolality > 300, little ketosis, older T2DM, more dehydration"},
+  {t:"SIADH vs cerebral salt wasting",sub:"Both high urine Na after brain injury · SIADH EUvolaemic → fluid restriction · CSW HYPOvolaemic → saline/salt"},
+  {t:"Primary vs secondary adrenal insufficiency",sub:"Primary: high ACTH, pigmentation, hyperkalaemia, hypovolaemic hyponatraemia · secondary: low ACTH, no pigmentation, normal K, euvolaemic hyponatraemia (ADH)"},
+  {t:"Pinpoint pupils",sub:"Opioids · pontine haemorrhage · organophosphates (with secretions)"}
+ ]},
+
+ {t:"15 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"→ Antibiotics map: bacterial meningitis",sub:"Full empiric regimens by age/risk (vancomycin + ceftriaxone ± ampicillin), CT-before-LP sequence, dexamethasone 0.15 mg/kg q6h (continue only for pneumococcus), CSF table, IV doses — see ANTIBIOTICS map branch 4 · TB meningitis: delay ART 4–8 weeks — TUBERCULOSIS map"},
+  {t:"Glucocorticoids (6th)",sub:"Full drug topic (doses, side effects, tapering, adrenal insufficiency, GIOP, rheumatology uses) is in the separate GLUCOCORTICOIDS map"},
+  {t:"Mechanism and commonest causes of AMS (awareness/arousal)",sub:"Branches 1, 3 ✓"},
+  {t:"Most appropriate tests",sub:"Branches 2, 4, 5 ✓"},
+  {t:"Medical causes: drugs/toxins, sepsis, fever-related delirium, organ failure, burns",sub:"Branches 10, 13 ✓ (burns: AMS from hypovolaemia, sepsis, CO/cyanide inhalation — branch 10)"},
+  {t:"Endocrine/metabolic: electrolytes, hyper/hypoglycaemia, nutritional, hypothyroidism",sub:"Branches 10, 11, 12 ✓"},
+  {t:"Neurological: stroke, cancer, non-convulsive SE, CNS infection, neurodegenerative",sub:"Branches 6–9, 13 ✓"},
+  {t:"Plan treatment",sub:"Throughout ✓"},
+  {t:"Errors flagged (⚠)",sub:"TMS 'subcortical' · GCS '10/18' · acute hyperglycaemia 'not a big issue' · hypoglycaemia causes · CT not needed before r-tPA · malignant oedema 'post-ictal, 48 h' · SE treatment needs EEG · antibiotics only if CSF cloudy · cerebral salt wasting 'ectopic BNP' · 3% saline 2 mL/kg vs 150 mL · bicarbonate pH < 6.9 vs < 7.0"},
+  {t:"Sources",sub:"PubMed: <a href='https://doi.org/10.1007/s00125-024-06183-8' target='_blank'>ADA/EASD/JBDS hyperglycaemic crises consensus 2024</a> · <a href='https://doi.org/10.1530/EJE-13-1020' target='_blank'>European hyponatraemia guideline 2014</a> · <a href='https://doi.org/10.1016/j.cmi.2016.01.007' target='_blank'>ESCMID bacterial meningitis guideline 2016</a> · <a href='https://doi.org/10.1056/NEJMoa1905795' target='_blank'>ESETT, NEJM 2019</a> · VeraHealth answers 4 Dec 2026 (citing Intensive Care Med 2026 coma review, EAN/ESCMID 2026 encephalitis guidance, AHA/ASA stroke 2014, Diabetes Care 2024, JCEM 2022 hyponatraemia, CJASN 2024, levofloxacin monograph)"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

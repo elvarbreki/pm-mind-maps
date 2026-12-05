@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FUO Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:340px;max-width:340px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:30px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fever of Unknown Origin</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur symptoms / diagnosis / treatment until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. ferritin, doxycycline)">
+  <div class="legend">
+    <span><span class="pill s">S</span> symptoms</span>
+    <span><span class="pill dx">Dx</span> diagnosis</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="add">†</span> = not in your notes (standard teaching, added)</span>
+      <span><span class="upd">update</span> = changed to current guideline</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",epi:"#7a6f5a",inf:"#c2412d",infl:"#c77d0a",mal:"#8e2a6e",misc:"#2b7a8c",spec:"#4d6b2a",work:"#2f5fa8",tx:"#0f7a4a",prog:"#555b63"};
+// helper: disease card
+const D=(t,s,dx,tx,sub)=>({t,card:{s,dx,tx},sub});
+
+const DATA={t:"FUO",sub:"Fever of Unknown Origin",c:[
+ {t:"1 · Definition & classification",color:C.def,c:[
+  {t:"Classic FUO",sub:"Temp > 38.3 °C on multiple occasions",c:[
+   {t:"Duration > 3 weeks"},
+   {t:"No cause after 3 outpatient visits, 3 days in hospital, or 1 week of invasive ambulatory workup"},
+   {t:"Common causes",sub:"Infections · malignancies · collagen-vascular disease"}]},
+  {t:"Nonclassic FUO",sub:"Temp > 38.3 °C, no cause after ≥ 2 days of culture incubation",c:[
+   {t:"Nosocomial",sub:"Hospitalised ≥ 24 h, afebrile on admission; fever > 3 days; ≥ 3 days of workup",c:[
+    {t:"Common causes",sub:"C. difficile enterocolitis · drug-induced · pulmonary embolism · septic thrombophlebitis · sinusitis"}]},
+   {t:"Neutropenic (immune-deficient)",sub:"Neutrophils < 500/mm³ (or expected to fall < 500 within 1–2 days); ≥ 3 days of workup",c:[
+    {t:"Common causes",sub:"Opportunistic bacterial infections · Aspergillus, Candida · herpesviruses"}]},
+   {t:"HIV-associated",sub:"Fever > 4 weeks outpatient / > 3 days inpatient; HIV confirmed",c:[
+    {t:"Common causes",sub:"CMV · MAC · P. jirovecii pneumonia · drug-induced · Kaposi sarcoma · lymphoma"}]}]},
+  {t:"Fever vs hyperthermia",c:[
+   {t:"Fever",sub:"Hypothalamic set point is RESET upward → heat-conserving mechanisms until new level reached"},
+   {t:"Hyperthermia",sub:"Temperature rises WITHOUT resetting the set point",c:[
+    {t:"Excess heat production",sub:"Exertion · thyrotoxicosis · pheochromocytoma · cocaine · delirium tremens · malignant hyperthermia"},
+    {t:"Impaired heat dissipation",sub:"Heat stroke · autonomic dysfunction"},
+    {t:"Hypothalamic dysfunction",sub:"Neuroleptic malignant syndrome · trauma"}]}]}
+ ]},
+
+ {t:"2 · Epidemiology",color:C.epi,c:[
+  {t:"Undiagnosed FUO fell from 75% (1930s) to < 10% (1950s)"},
+  {t:"Now less common causes",sub:"Extrapulmonary TB, solid tumours, abdominal abscesses (CT finds them earlier); infective endocarditis (better culture techniques)"},
+  {t:"Now more recognised",sub:"Systemic rheumatic diseases (better immunology)"},
+  {t:"Exploratory laparotomy replaced by imaging + guided percutaneous biopsy"},
+  {t:"Cause by age",c:[
+   {t:"Children",sub:"Infections most common"},
+   {t:"Elderly",sub:"Haematologic & solid tumours first, then infections, then immunological disease"}]},
+  {t:"Key idea",sub:"Usually an atypical presentation of a COMMON disease. True FUOs are uncommon."}
+ ]},
+
+ {t:"3 · Infections",pct:"11–55%",color:C.inf,c:[
+  {t:"Common",c:[
+   D("Abscess (abdominal, pelvic, dental)",
+     ["Abdominal/pelvic discomfort, tenderness","History of surgery, trauma, diverticulosis, peritonitis, gynae procedure"],
+     ["CT or MRI"],
+     ["Drainage (CT/US-guided percutaneous or surgical) <span class=add>†</span>","Antibiotics covering likely flora (e.g. gut: Gram-neg + anaerobes) <span class=add>†</span>"]),
+   D("Infective endocarditis",
+     ["Risk factors: structural heart disease, prosthetic valve, periodontal disease, IV catheter, IV drug use","Usually new murmur","Extracardiac: splinter haemorrhages, petechiae, Roth spots, Osler nodes, Janeway lesions, arthralgia/effusion, splenomegaly"],
+     ["Serial blood cultures (3 sets)","Echocardiography — TEE more sensitive than TTE","Diagnose with the 2023 Duke-ISCVID criteria (adds PET-CT, cardiac CT, PCR; blood-culture timing rules removed) <span class=upd>update</span>"],
+     ["Prolonged IV bactericidal antibiotics (4–6 wk) guided by culture <span class=add>†</span>","Surgery for heart failure, uncontrolled infection or high embolic risk <span class=add>†</span>","Empiric antibiotics OK if culture-negative / prosthetic valve IE suspected (from notes)","Stable patients: switch to ORAL antibiotics after initial IV phase is acceptable (ESC 2023, POET trial) <span class=upd>update</span>"]),
+   D("Tuberculosis (pulmonary & disseminated)",
+     ["High-risk exposure","Cough, weight loss, fatigue","Immunosuppressants, HIV"],
+     ["Chest X-ray","PPD / IGRA","Sputum AFB smear, NAAT","Culture of gastric aspirate, sputum, CSF"],
+     ["RIPE: rifampicin + isoniazid + pyrazinamide + ethambutol × 2 months, then rifampicin + isoniazid × 4 months <span class=add>†</span>","Alternative 4-month regimen for age ≥ 12: rifapentine + moxifloxacin + isoniazid + pyrazinamide (WHO 2022) <span class=upd>update</span>","Empiric anti-TB therapy may be considered for suspected miliary TB in immunosuppressed patients who are deteriorating (from notes)"]),
+   D("Cat-scratch disease (Bartonella)",
+     ["Scratched/licked by a cat","Regional lymphadenopathy","Parinaud oculoglandular syndrome, headache"],
+     ["Culture (sometimes of node aspirate)","Antibody titres, PCR"],
+     ["Often self-limiting <span class=add>†</span>","Azithromycin for significant lymphadenopathy <span class=add>†</span>"]),
+   D("CMV infection",
+     ["Transfusion from CMV+ donor","Mono-like: fatigue, mild hepatitis, splenomegaly, adenopathy","Chorioretinitis"],
+     ["CMV IgM titres","± PCR"],
+     ["Immunocompetent: supportive <span class=add>†</span>","Immunocompromised: ganciclovir / valganciclovir <span class=add>†</span>"]),
+   D("EBV infection (mononucleosis)",
+     ["Sore throat, adenopathy, RUQ tenderness, splenomegaly, fatigue","Adolescents/young adults; may be atypical in elderly"],
+     ["Serology (heterophile antibody test in children/young adults)"],
+     ["Supportive (rest, fluids, analgesia) <span class=add>†</span>","Avoid contact sports — splenic rupture risk <span class=add>†</span>"]),
+   D("Toxoplasmosis",
+     ["Exposure to / ingestion of certain animal products (undercooked meat, cat faeces)","Lymphadenopathy <span class=add>†</span>"],
+     ["Serology"],
+     ["Immunocompetent: usually none <span class=add>†</span>","Severe/immunocompromised: pyrimethamine + sulfadiazine + folinic acid <span class=add>†</span>"]),
+   D("HIV infection",
+     ["High-risk behaviour (unprotected sex, shared needles)","Weight loss, night sweats, fatigue, adenopathy, opportunistic infections"],
+     ["HIV antibodies (ELISA, Western blot)","HIV RNA for acute infection"],
+     ["Combination antiretroviral therapy (ART) <span class=add>†</span>","Opportunistic-infection prophylaxis by CD4 count <span class=add>†</span>"]),
+   D("Lyme disease (Borrelia)",
+     ["Endemic area, tick exposure","Erythema migrans","Headache, fatigue, Bell palsy, meningitis, radiculopathy, heart block, arthritis"],
+     ["Serology"],
+     ["Doxycycline (early/localised) <span class=add>†</span>","IV ceftriaxone for severe neuro or cardiac disease <span class=add>†</span>"]),
+   D("Brucellosis",
+     ["Unpasteurised dairy / livestock contact <span class=add>†</span>","Undulant fever, sweats, arthralgia, sacroiliitis, hepatosplenomegaly <span class=add>†</span>"],
+     ["Blood cultures (prolonged), serology (listed as a 2nd-level serology in notes)"],
+     ["Doxycycline + rifampicin ≥ 6 weeks (or doxycycline + aminoglycoside) <span class=add>†</span>"]),
+   D("Q fever (Coxiella burnetii)",
+     ["Farm animals, esp. birthing products <span class=add>†</span>","Flu-like illness, pneumonia, hepatitis; chronic → culture-negative endocarditis <span class=add>†</span>"],
+     ["Serology (phase I/II antibodies) <span class=add>†</span>"],
+     ["Acute: doxycycline <span class=add>†</span>","Chronic/endocarditis: doxycycline + hydroxychloroquine for ≥ 18 months <span class=add>†</span>"]),
+   D("Complicated UTI",
+     ["Dysuria, flank pain, CVA tenderness <span class=add>†</span>"],
+     ["Urinalysis + urine culture (1st level)","Imaging if obstruction suspected <span class=add>†</span>"],
+     ["Culture-guided antibiotics <span class=add>†</span>","Relieve any obstruction / drain <span class=add>†</span>"])
+  ]},
+  {t:"Uncommon",c:[
+   D("Osteomyelitis",
+     ["Localised pain, swelling, erythema"],
+     ["X-ray","MRI (most accurate)","Indium-111 scan, bone scan"],
+     ["Prolonged antibiotics (≥ 4–6 wk) <span class=add>†</span>","Surgical debridement if needed <span class=add>†</span>"]),
+   D("Sinusitis",
+     ["Prolonged congestion, headache, facial pain","Think of it if a nasogastric tube was placed (nosocomial)"],
+     ["CT of sinuses"],
+     ["Remove NG tube if present <span class=add>†</span>","Antibiotics (e.g. amoxicillin-clavulanate) ± drainage <span class=add>†</span>"]),
+   D("Leptospirosis",
+     ["Water contaminated by rodent urine <span class=add>†</span>","Myalgia (calves), conjunctival suffusion; severe: jaundice + renal failure (Weil disease) <span class=add>†</span>"],
+     ["Serology / PCR <span class=add>†</span>"],
+     ["Mild: doxycycline <span class=add>†</span>","Severe: IV penicillin G or ceftriaxone <span class=add>†</span>"]),
+   D("Recurrent cholangitis",
+     ["Charcot triad: fever, jaundice, RUQ pain <span class=add>†</span>"],
+     ["Liver tests; ultrasound / MRCP <span class=add>†</span>"],
+     ["Antibiotics + biliary drainage (ERCP) <span class=add>†</span>"]),
+   D("Parasites — malaria",
+     ["Most common cause of fever in a returned traveller (32%)","Suspect in any fever after travel to an endemic area, up to 6–12 months after the trip","Cyclic fever, chills, anaemia, splenomegaly <span class=add>†</span>"],
+     ["Thick & thin blood smears, rapid antigen test <span class=add>†</span>"],
+     ["Uncomplicated P. falciparum: artemisinin-based combination (ACT) <span class=add>†</span>","Severe: IV artesunate <span class=add>†</span>"]),
+   D("Parasites — visceral leishmaniasis",
+     ["Fever, massive splenomegaly, pancytopenia, weight loss <span class=add>†</span>"],
+     ["Bone marrow / splenic aspirate, rK39 serology <span class=add>†</span>","Polyclonal gammopathy on SPEP"],
+     ["Liposomal amphotericin B <span class=add>†</span>"]),
+   D("Fungal — histoplasmosis, coccidioidomycosis",
+     ["Pulmonary symptoms; disseminated disease if immunocompromised <span class=add>†</span>"],
+     ["CT chest (very sensitive for fungal infection)","Antigen tests, culture <span class=add>†</span>"],
+     ["Mild–moderate: itraconazole / fluconazole <span class=add>†</span>","Severe: amphotericin B <span class=add>†</span>"])
+  ]},
+  {t:"Also in the notes",sub:"Rickettsial infections · strongyloidiasis (helminth) · nocardiosis · non-TB mycobacteria — more frequent with travel & immunomodulating drugs"}
+ ]},
+
+ {t:"4 · Inflammatory / rheumatic",pct:"12–34%",color:C.infl,c:[
+  {t:"Common",c:[
+   D("Adult-onset Still disease",
+     ["Evanescent salmon-pink rash","Arthralgia/arthritis, myalgia","Cervical adenopathy, sore throat, cough, chest pain"],
+     ["ANA, RF (negative)","Serum ferritin (very high)","X-rays of affected joints"],
+     ["NSAIDs → glucocorticoids <span class=add>†</span>","Refractory: methotrexate, IL-1 blockade (anakinra) or IL-6 blockade (tocilizumab) <span class=add>†</span>"]),
+   D("Giant cell (temporal) arteritis",
+     ["Unilateral headache, visual disturbances","Jaw claudication","Tender temporal artery","Often with polymyalgia rheumatica","Age ≥ 55; > 15% incidence in elderly FUO"],
+     ["ESR (normal ESR → high NPV)","Temporal artery biopsy","Fundoscopy: anterior ischaemic optic neuropathy"],
+     ["START high-dose glucocorticoids IMMEDIATELY on suspicion (don't wait for biopsy) — prevents permanent vision loss","Taper (vasculitis notes): 15–20 mg/day by 2–3 months, < 5–10 mg/day by 1 year; usually ≥ 2 years; rheumatology follow-up","Ultrasound (temporal + AXILLARY arteries) is now FIRST-LINE imaging (EULAR 2023); halo sign; biopsy: giant cells <span class=upd>update</span>","Tocilizumab as steroid-sparing agent <span class=add>†</span>"]),
+   D("Polyarteritis nodosa",
+     ["Fever, weight loss, myalgia, arthralgia","Purpura, livedo reticularis, skin nodules/ulcers","Haematuria, new hypertension (kidneys ~60%)","Mononeuritis multiplex, stroke","Abdominal & testicular pain, angina (coronaries ~35%)","45–65 y, M > F; HBV or HCV; SPARES THE LUNGS"],
+     ["Biopsy of involved tissue (muscle): transmural fibrinoid necrosis","Angiography: microaneurysms (renal arteries)","ANCA NEGATIVE; HBV/HCV serology"],
+     ["Glucocorticoids + cyclophosphamide","Antivirals for HBV/HCV"]),
+   D("Polymyalgia rheumatica",
+     ["Morning stiffness of shoulders, hips, neck","Malaise, fatigue, anorexia","± synovitis, bursitis, pitting oedema"],
+     ["ESR, CK (normal), ANA, RF","± MRI of extremities"],
+     ["Low-dose prednisone (~15 mg/day) — response is dramatic <span class=add>†</span>"]),
+   D("Reactive arthritis",
+     ["Recent Chlamydia, Salmonella, Yersinia, Campylobacter or Shigella infection","Asymmetric oligoarthritis, urethritis, conjunctivitis, genital ulcers"],
+     ["ANA, RF","Serology for causative pathogens"],
+     ["NSAIDs <span class=add>†</span>","Treat triggering infection (e.g. Chlamydia) <span class=add>†</span>","Chronic: intra-articular steroids, sulfasalazine <span class=add>†</span>"]),
+   D("Rheumatoid arthritis",
+     ["Symmetric peripheral polyarthritis","Prolonged morning stiffness","Rheumatoid nodules (ulna, sacrum, occiput, Achilles)"],
+     ["RF, anti-CCP, ANA","X-rays (erosions)"],
+     ["Methotrexate (first-line DMARD) <span class=add>†</span>","Short glucocorticoid bridge; biologics if inadequate response <span class=add>†</span>"]),
+   D("Systemic lupus erythematosus",
+     ["Fatigue, arthralgia, tender swollen joints","Malar rash, alopecia, Raynaud","Pleuritic chest pain, serositis, nephritis, peripheral oedema"],
+     ["Clinical criteria","ANA, anti-dsDNA","Polyclonal gammopathy; high ferritin; cytoid bodies on fundoscopy"],
+     ["Hydroxychloroquine for all patients <span class=add>†</span>","Glucocorticoids ± immunosuppressants by organ involvement <span class=add>†</span>"])
+  ]},
+  {t:"Uncommon",c:[
+   D("Takayasu arteritis",["Women 15–45 (9:1), Asian; fever, night sweats, arthralgia","'Pulseless disease': weak arm pulses, arm BP difference, carotid bruits, limb claudication, syncope, angina, visual loss, hypertension"],["↑ ESR; angiography = gold standard","≥ 3 criteria: onset ≤ 40, limb claudication, subclavian/aortic bruit, weak brachial pulse, arm BP difference > 10 mmHg, abnormal arteriography (1990 criteria — replaced by 2022 ACR/EULAR classification criteria; MRI is preferred imaging) <span class=upd>update</span>"],["Steroids ± methotrexate or cyclophosphamide","Refractory: tocilizumab or TNF inhibitors <span class=upd>update</span>","Bypass for critical stenosis; treat hypertension"]),
+   D("Gout",["Acute monoarthritis (e.g. 1st MTP) <span class=add>†</span>"],["Joint aspiration: urate crystals <span class=add>†</span>"],["Acute: NSAIDs / colchicine / steroids; long-term urate-lowering therapy <span class=add>†</span>"]),
+   D("Behçet disease",["Recurrent oral (first sign) & genital ulcers, uveitis, erythema nodosum, arthritis","Venous thrombosis, pulmonary artery aneurysms; HLA-B51; Turkey/Japan, 20–40 y"],["Positive pathergy test; autoantibodies absent","Oral ulcers ≥ 3×/year + ≥ 2 of genital ulcers, eye, skin, pathergy"],["Ulcers: topical steroids; recurrent oral ulcers: APREMILAST (EULAR 2018) <span class=upd>update</span> · arthritis: colchicine","Eye/CNS/vascular: systemic steroids + immunosuppressants"]),
+   D("ANCA vasculitides (GPA, EGPA, MPA)",["GPA: sinusitis, otitis, saddle nose → lungs (hemoptysis, cavitating nodules) + glomerulonephritis","EGPA: severe allergic asthma + eosinophilia, mononeuritis multiplex","MPA: glomerulonephritis + lung haemorrhage, NO sinus disease"],["GPA c-ANCA/PR3 · EGPA p-ANCA/MPO ~40% · MPA p-ANCA/MPO ~70%","Biopsy: granulomas in GPA/EGPA, none in MPA"],["High-dose glucocorticoids + RITUXIMAB or cyclophosphamide; taper to 5 mg/day by 4–5 months; avacopan to spare steroids; rituximab maintenance; relapsing EGPA: mepolizumab (EULAR 2022) <span class=upd>update</span>","See the Purpura & Vasculitis map"]),
+   D("Kawasaki disease (children)",["Fever ≥ 5 days + CRASH: conjunctivitis, rash, adenopathy, strawberry tongue, hand/foot changes"],["↑ ESR/CRP, thrombocytosis; echo for coronary aneurysms"],["IVIG + high-dose aspirin"])
+  ]},
+  {t:"Syllabus: vasculitis as a cause of FUO",sub:"The syllabus lists vasculitis with connective tissue disease under immunological FUO → GCA, Takayasu, PAN, ANCA vasculitides, Behçet (cards above; details in the Purpura & Vasculitis map)"}
+ ]},
+
+ {t:"5 · Malignancy",pct:"7–35%",color:C.mal,c:[
+  {t:"Red flags for malignancy",c:[
+   {t:"History",sub:"Family history · chemical/radiation exposure · smoking · weight loss > 10% in ≤ 6 months · drenching night sweats · generalised pruritus · fatigue · haemoptysis · neuro signs · rectal bleeding"},
+   {t:"Physical exam",sub:"Lymphadenopathy · splenomegaly · hepatomegaly · mucosal bleeding · petechiae"},
+   {t:"Labs",sub:"High LDH · high uric acid · very high ferritin · ESR > 100 · monoclonal gammopathy"},
+   {t:"Naproxen test",sub:"Fever resolves with naproxen → malignancy likely"}]},
+  {t:"Common",c:[
+   D("Lymphoma (Hodgkin / non-Hodgkin)",
+     ["Painless adenopathy","Weight loss, night sweats, malaise","Splenomegaly, hepatomegaly"],
+     ["Lymph node biopsy (best: posterior cervical, supraclavicular, epitrochlear; FDG-avid node)","High LDH, uric acid; cold agglutinins"],
+     ["Chemotherapy ± radiotherapy (e.g. ABVD for Hodgkin, R-CHOP for diffuse large B-cell) <span class=add>†</span>","NHL is the main cause of FUO-related death"]),
+   D("Leukaemia",
+     ["± prior myelodysplasia","Fatigue, weight loss, pallor, anorexia","Bleeding, petechiae, ecchymoses","Splenomegaly, bone pain"],
+     ["CBC (cytopenias, blasts)","Bone marrow examination"],
+     ["Induction chemotherapy, targeted agents, ± stem-cell transplant <span class=add>†</span>"]),
+   D("Myeloproliferative disorders",
+     ["Often asymptomatic; abnormal CBC found on screening"],
+     ["Tests depend on the suspected disorder","Very high ferritin; bone marrow biopsy"],
+     ["Disorder-specific: hydroxyurea, JAK inhibitors, phlebotomy (polycythaemia vera) <span class=add>†</span>"]),
+   D("Renal cell carcinoma",
+     ["Weight loss, night sweats","Flank pain, haematuria, palpable flank mass","Hypertension"],
+     ["Serum Ca (hypercalcaemia)","Urinalysis","CT of kidneys"],
+     ["Partial or radical nephrectomy <span class=add>†</span>","Advanced: immunotherapy ± tyrosine kinase inhibitor <span class=add>†</span>"]),
+   D("Melanoma",
+     ["Abnormal naevi"],
+     ["Excision biopsy"],
+     ["Wide local excision <span class=add>†</span>","Advanced: checkpoint inhibitors; BRAF/MEK inhibitors if BRAF-mutant <span class=add>†</span>"])
+  ]},
+  {t:"Uncommon",c:[
+   D("Colon adenocarcinoma",
+     ["Abdominal pain, change in bowel habit, haematochezia","Weakness, nausea, vomiting, weight loss, fatigue"],
+     ["Colonoscopy + biopsy"],
+     ["Surgical resection ± adjuvant chemotherapy (e.g. FOLFOX) <span class=add>†</span>"]),
+   D("Metastatic cancer",
+     ["Depends on site (lung: cough, dyspnoea; brain: headache, dizziness)","Often asymptomatic"],
+     ["Biopsy of suspicious mass/node","Site-specific imaging"],
+     ["According to primary tumour <span class=add>†</span>"]),
+   D("Atrial myxoma",["Embolic events, constitutional symptoms, mitral-stenosis-like murmur <span class=add>†</span>"],["Echocardiography <span class=add>†</span>"],["Surgical excision <span class=add>†</span>"]),
+   D("Multiple myeloma",["Bone pain, anaemia, renal failure, hypercalcaemia <span class=add>†</span>"],["Serum protein electrophoresis: monoclonal gammopathy"],["Proteasome inhibitor + immunomodulator + dexamethasone; autologous transplant <span class=add>†</span>"]),
+   D("Castleman disease",["Lymphadenopathy with systemic symptoms <span class=add>†</span>"],["Lymph node biopsy <span class=add>†</span>"],["Unicentric: surgery; multicentric: siltuximab (anti-IL-6) <span class=add>†</span>"])
+  ]},
+  {t:"Fever from the tumour itself",sub:"Responds to NSAIDs (basis of the naproxen test) <span class=add>†</span>"}
+ ]},
+
+ {t:"6 · Miscellaneous",pct:"2–20%",color:C.misc,c:[
+  {t:"Common",c:[
+   D("Drug fever",
+     ["Fever starts with a drug (usually within 7–10 days)","± rash; fever may be the only sign (rash/eosinophilia uncommon)","Classic culprits: piperacillin/tazobactam, teicoplanin","More common in neutropenic and hospitalised patients"],
+     ["Diagnosis by withdrawal"],
+     ["STOP the suspected drug — fever usually settles within 48–72 h <span class=add>†</span>"]),
+   D("Alcoholic cirrhosis",
+     ["Long alcohol history","Ascites, jaundice, small or enlarged liver","Gynaecomastia, Dupuytren contracture, testicular atrophy"],
+     ["PT/PTT, ALP, transaminases, albumin, bilirubin","± abdominal US and CT"],
+     ["Alcohol abstinence, nutrition <span class=add>†</span>","Manage complications (diuretics, beta-blockers); transplant if eligible <span class=add>†</span>"]),
+   D("Deep vein thrombosis / pulmonary embolism",
+     ["Leg pain, swelling, ± redness","PE: dyspnoea, pleuritic pain <span class=add>†</span>"],
+     ["Compression ultrasound","± D-dimer"],
+     ["Anticoagulation (LMWH or DOAC) <span class=add>†</span>"]),
+   {t:"Stroke · myocardial infarction",sub:"Fever from tissue necrosis / inflammation — treat the underlying event per protocol <span class=add>†</span>"}
+  ]},
+  {t:"Uncommon",c:[
+   D("Inflammatory bowel disease",
+     ["Abdominal pain, diarrhoea (± bloody), weight loss","Guaiac-positive stools","Fistulas, perianal & oral ulcers, arthralgia"],
+     ["Crohn: upper GI endoscopy + small-bowel follow-through or CT enterography","Colonoscopy (UC or Crohn colitis)"],
+     ["Aminosalicylates (UC) <span class=add>†</span>","Glucocorticoids for flares; immunomodulators / biologics (anti-TNF) for maintenance <span class=add>†</span>"]),
+   D("Factitious fever",
+     ["Dramatic, atypical presentation","Vague, inconsistent details; textbook knowledge","Compulsive lying (pseudologia fantastica)","Up to 10% of FUO cases"],
+     ["Diagnosis of exclusion; physical exam crucial"],
+     ["Non-confrontational approach, psychiatric support <span class=add>†</span>"]),
+   D("Subacute thyroiditis",["Painful thyroid, transient thyrotoxicosis <span class=add>†</span>"],["ESR high, low radioiodine uptake <span class=add>†</span>"],["NSAIDs or glucocorticoids; beta-blockers for symptoms <span class=add>†</span>"]),
+   D("Sarcoidosis",["Hilar adenopathy, cough, erythema nodosum, uveitis <span class=add>†</span>"],["CT chest; biopsy with non-caseating granulomas (liver biopsy can help)"],["Glucocorticoids if significant organ involvement <span class=add>†</span>"]),
+   D("Familial periodic fever (e.g. FMF)",["Recurrent short fever episodes with serositis <span class=add>†</span>"],["Clinical + genetic testing <span class=add>†</span>"],["Colchicine <span class=add>†</span>","Suspected autoinflammatory disease with rapid deterioration: anakinra trial — response within 48 h supports the diagnosis (from notes)"])
+  ]}
+ ]},
+
+ {t:"7 · Special settings",color:C.spec,c:[
+  {t:"Healthcare-associated FUO",c:[
+   D("Intravascular catheter infection",["Fever in a patient with a line; ± site erythema <span class=add>†</span>"],["Blood cultures (peripheral + via catheter) <span class=add>†</span>"],["Remove catheter + antibiotics <span class=add>†</span>"]),
+   D("Clostridioides difficile colitis",["Diarrhoea after antibiotics <span class=add>†</span>"],["Stool toxin / PCR <span class=add>†</span>"],["Stop the offending antibiotic; oral vancomycin or fidaxomicin <span class=add>†</span>"]),
+   {t:"Also",sub:"Drug fever · venous thromboembolism · post-surgical inflammation · occult abscess · transfusion reaction (stop transfusion †) · sinusitis (NG tube) · candidaemia if critically ill (echinocandin + remove line †)"},
+   {t:"Empiric antibiotics are justified",sub:"(from notes)"}]},
+  {t:"Immunodeficiency-associated FUO",c:[
+   {t:"Neutropenic",sub:"Empiric broad-spectrum antibiotics are justified (notes) — antipseudomonal beta-lactam <span class=add>†</span>"},
+   D("Aspergillosis / candidiasis",["Pulmonary nodules, persistent neutropenic fever <span class=add>†</span>"],["CT chest; galactomannan <span class=add>†</span>"],["Aspergillus: voriconazole · Candida: echinocandin <span class=add>†</span>"]),
+   D("Pneumocystis pneumonia (HIV)",["Subacute dyspnoea, dry cough, hypoxia <span class=add>†</span>"],["High LDH; bronchoalveolar lavage <span class=add>†</span>"],["Trimethoprim-sulfamethoxazole ± steroids if hypoxic <span class=add>†</span>"]),
+   D("MAC infection (HIV)",["Weight loss, diarrhoea, hepatosplenomegaly <span class=add>†</span>"],["Mycobacterial blood cultures <span class=add>†</span>"],["Clarithromycin/azithromycin + ethambutol <span class=add>†</span>"]),
+   D("Kaposi sarcoma (HIV)",["Violaceous skin/mucosal lesions <span class=add>†</span>"],["Biopsy <span class=add>†</span>"],["ART ± chemotherapy <span class=add>†</span>"]),
+   {t:"Immune reconstitution inflammatory syndrome (IRIS)",sub:"After starting ART — continue ART; NSAIDs/steroids <span class=add>†</span>"},
+   {t:"Also",sub:"Drug fever (more common if neutropenic) · malignancy · CMV"}]}
+ ]},
+
+ {t:"8 · Diagnostic workup",color:C.work,c:[
+  {t:"History (cornerstone)",sub:"Detailed day-by-day record",c:[
+   {t:"Fever pattern",sub:"Onset date & type (acute/gradual) · diurnal variation · response to previous treatment"},
+   {t:"Associated symptoms",sub:"Weight loss, headache, myalgia — note that weakness, myalgia, headache, abdominal discomfort and burning on urination can be caused by the fever itself. Only ½ of patients with abdominal and ¼ with CNS complaints had disease at that site"},
+   {t:"Travel",sub:"Destination, prophylaxis, outbreaks. Returned traveller: malaria 32% · respiratory 11% · hepatitis 6% · dysentery 4.5% · UTI 4% · dengue 2% · enteric fever 2%"},
+   {t:"Exposures",sub:"Pets/animals (ticks, psittacosis from parakeets) · sick contacts · sexual history · drugs · unusual diet (unpasteurised) · environment"},
+   {t:"Past history",sub:"Previous FUO · hospital stays (nosocomial, MDR organisms) · prosthetic devices (valves, ICD, joints)"}]},
+  {t:"Physical exam",sub:"Repeat it often — the most critical step",c:[
+   {t:"Every system",sub:"Neuro · head & neck · musculoskeletal · skin · fundoscopy"},
+   {t:"Look for",sub:"Lymphadenopathy · splenomegaly · hepatomegaly · mucosal bleeding · petechiae"},
+   {t:"Excludes factitious fever",sub:"(up to 10% of cases)"}]},
+  {t:"1st level",sub:"No fixed battery — staged approach",c:[
+   {t:"CBC + differential",sub:"High/low WBC → infection, inflammation, paraneoplastic; pancytopenia → myelodysplasia"},
+   {t:"Blood cultures × 3",sub:"Different sites, over several hours, BEFORE antibiotics"},
+   {t:"ESR / CRP",sub:"ESR > 100 → infection or malignancy; normal ESR → high NPV against GCA; CRP highest in bacterial infection"},
+   {t:"LDH",sub:"Malignancy; pulmonary infections (PCP)"},
+   {t:"Chemistry",sub:"Liver tests (→ hepatitis serology, liver biopsy) · electrolytes · CK/CPK"},
+   {t:"Urine",sub:"Urinalysis + culture"},
+   {t:"Infection screen",sub:"PPD / IGRA · HIV Ab + viral load if high risk · CMV IgM · heterophile Ab (young)"},
+   {t:"Autoimmune",sub:"RF · ANA"},
+   {t:"Imaging",sub:"Chest X-ray/CT · abdominal-pelvic US/CT"}]},
+  {t:"Additional labs",c:[
+   {t:"Ferritin",sub:"Very high → non-infectious: malignancy, MPD, Still, GCA, SLE"},
+   {t:"Cryoglobulins",sub:"Neoplastic, inflammatory, viral"},
+   {t:"Cold agglutinins",sub:"Mycoplasma, EBV, viral hepatitis, lymphoma, inflammatory"},
+   {t:"Uric acid",sub:"High → lymphoma (cell turnover)"},
+   {t:"Serology",sub:"EBV, CMV, Brucella, Bartonella"},
+   {t:"Serum protein electrophoresis",sub:"Monoclonal → myeloma, Waldenström · Polyclonal → HIV, malaria, SLE"}]},
+  {t:"2nd level (non-invasive)",c:[
+   {t:"CT/MRI chest & abdomen",sub:"Chest CT sensitive for fungi & TB; abdominal CT: abscess, enteritis, tumour"}]},
+  {t:"3rd level",c:[
+   {t:"FDG-PET(/CT)",sub:"For all still undiagnosed, esp. with high CRP/ESR. Sensitivity > 80%, specificity ≥ 50%, ~50% diagnostic yield"},
+   {t:"TEE",sub:"Suspected endocarditis (better than TTE)"},
+   {t:"Fundoscopy",sub:"Roth spots (IE) · AION (GCA) · cytoid bodies (SLE, Still)"}]},
+  {t:"Invasive",c:[
+   {t:"Lymph node biopsy",sub:"Most frequent invasive test. Best: posterior cervical, supra/infraclavicular, epitrochlear. Avoid anterior cervical, axillary, inguinal. Higher yield if FDG-avid"},
+   {t:"Temporal artery biopsy",sub:"Age ≥ 55"},
+   {t:"Liver biopsy",sub:"Abnormal liver tests or imaging (useful even if normal): granulomas, inflammation, malignancy; low risk"},
+   {t:"Bone marrow",sub:"Biopsy: pancytopenia/atypical cells. Culture: culture-negative IE, miliary TB, typhoid"},
+   {t:"Laparoscopy / laparotomy",sub:"Rarely — only if no other biopsy route (peritoneal carcinomatosis, TB, lymphoma)"}]},
+  {t:"Still undiagnosed",c:[
+   {t:"Naproxen test",sub:"375 mg every 12 h or 250 mg every 8 h × 3 days → fever resolves = malignancy likely"},
+   {t:"Procalcitonin",sub:"High in bacterial & fungal infection; unlike CRP, NOT raised in non-infectious inflammation"},
+   {t:"Keep going",sub:"Serial exams + chart review; advanced tests until a diagnosis or the fever resolves"},
+   {t:"Note",sub:"30–50% stay undiagnosed, but most have a good prognosis; ~50% resolve on their own"}]}
+ ]},
+
+ {t:"9 · General management",color:C.tx,c:[
+  {t:"Principles",c:[
+   {t:"Avoid antipyretics if possible",sub:"They mask the fever pattern"},
+   {t:"Avoid empiric antibiotics / steroids",sub:"Unless rapid deterioration or a life-threatening cause is suspected; they hide culture results"},
+   {t:"Once a cause is found → treat that cause",sub:"See the Tx sections in each disease"}]},
+  {t:"Antipyretics / steroids OK when",c:[
+   {t:"Infection AND lymphoma ruled out"},
+   {t:"Disabling inflammatory cause (GCA) suspected"},
+   {t:"Significant cardiovascular comorbidity",sub:"Fever raises metabolic demand"},
+   {t:"Choice: paracetamol (acetaminophen)",sub:"No effect on inflammation or platelets; no Reye syndrome risk"}]},
+  {t:"Empiric antibiotics justified in",c:[
+   {t:"Suspected miliary TB (immunosuppressed, deteriorating)"},
+   {t:"Culture-negative / prosthetic valve endocarditis"},
+   {t:"Neutropenic FUO"},{t:"Nosocomial FUO"},{t:"HIV-associated FUO"}]},
+  {t:"Persistent undiagnosed FUO",c:[
+   {t:"Specialist consult",sub:"Infectious disease, rheumatology, oncology, haematology"},
+   {t:"Anakinra trial",sub:"Suspected autoinflammatory disease + deterioration; response within 48 h supports the diagnosis"}]}
+ ]},
+
+ {t:"10 · Prognosis",color:C.prog,c:[
+  {t:"Depends on cause"},
+  {t:"~40% spontaneous remission"},
+  {t:"~7% 5-year mortality",sub:"Mostly malignancy, especially non-Hodgkin lymphoma"}
+ ]},
+
+ {t:"11 · Syllabus checklist",color:"#555b63",c:[
+  {t:"Mechanism of fever, hyperthermia, FUO definitions & algorithm",sub:"Branches 1 and 8 ✓"},
+  {t:"Infective FUO",sub:"Abscess/osteomyelitis ✓ · endocarditis, brucellosis ✓ · granulomatous (TB) ✓ · viral (CMV, HIV) ✓ · protozoa (malaria, leishmania) ✓ · spirochaetes (Lyme, leptospirosis) ✓ — branch 3"},
+  {t:"Immunological FUO",sub:"Connective tissue disease ✓ · vasculitis ✓ (added from the vasculitis notes) — branch 4"},
+  {t:"Haematological / malignant FUO",sub:"Branch 5 ✓"},
+  {t:"Exam reminder",sub:"Rank diagnoses by likelihood; order tests from least to most invasive; know the main side effects of every drug you mention"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.card){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+
+      [['s','S',n.card.s],['dx','Dx',n.card.dx],['tx','Tx',n.card.tx]].map(([k,l,a])=>
+        `<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}${n.pct?`<span class="pct">${n.pct}</span>`:''}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;
+  let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+
+// drag to pan
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ascites Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ascites</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. SAAG, SBP, TIPS)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",etio:"#c0262d",low:"#c2412d",clin:"#2f5fa8",img:"#2b7a8c",para:"#0f7a4a",fluid:"#1f8a70",tx:"#3d6b2e",ref:"#6b4fa0",comp:"#8e2a6e",drug:"#c77d0a",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"ASCITES",sub:"Abnormal fluid in the peritoneal cavity · cirrhosis ≈ 80% (notes) · first step for every new ascites = diagnostic paracentesis → SAAG + total protein + neutrophil count · PMN ≥ 250/mm³ = SBP → antibiotics now",c:[
+
+ {t:"1 · Definition & pathophysiology",color:C.def,c:[
+  {t:"Definition (notes)",sub:"Abnormal accumulation of fluid within the peritoneal cavity"},
+  {t:"Epidemiology",sub:"Cirrhosis ≈ 80% of cases (notes) · others: malignancy, heart failure, TB, nephrotic syndrome, pancreatitis · ascites = the commonest decompensating event of cirrhosis → refer for liver transplant evaluation"+A},
+  {t:"Arterial vasodilation hypothesis (notes)",sub:"Portal hypertension → splanchnic vasodilation (NO) → ↓ systemic vascular resistance & ↓ mean arterial pressure → activation of RAAS, sympathetic system, ADH → renal Na and water retention + renal vasoconstriction → hyperdynamic circulation · ascites usually appears when HVPG ≥ 12 mmHg (clinically significant portal hypertension ≥ 10)"+A},
+  {t:"High-SAAG mechanism (notes)",sub:"All causes → ↑ pressure in the portal vein → ↑ hydrostatic pressure in hepatic vessels → fluid pushed from the intravascular space into the peritoneum (transudate, low protein)"},
+  {t:"Low-SAAG mechanism (notes)"+W,sub:"Notes: 'all result in ↓ intravascular osmotic gradient' — TRUE only for hypoalbuminaemia (nephrotic, malnutrition, protein-losing enteropathy) · malignancy, TB and pancreatitis cause ascites by ↑ capillary/peritoneal PERMEABILITY, protein-rich exudation and lymphatic blockage, not by low oncotic pressure"},
+  {t:"Hyponatraemia mechanism (notes)",sub:"Splanchnic vasodilation → RAAS + non-osmotic ADH → Na retention but impaired free-water excretion → hypervolaemic hypotonic hyponatraemia"},
+  {t:"SAAG formula (notes)",sub:"SAAG = serum albumin − ascitic albumin (same-day samples) · ≥ 1.1 g/dL = portal hypertension (≈ 97% accurate) · < 1.1 g/dL = not portal hypertension · replaces the obsolete transudate/exudate terms"+V}
+ ]},
+
+ {t:"2 · Causes — HIGH SAAG ≥ 1.1 g/dL (portal hypertension)",color:C.etio,c:[
+  {t:"Classification by level (notes)",sub:"PRESINUSOIDAL: splenic/portal vein thrombosis, schistosomiasis · SINUSOIDAL: cirrhosis (alcohol, viral, MASLD), massive liver metastases · POSTSINUSOIDAL: right heart failure, constrictive pericarditis, Budd–Chiari syndrome · note: presinusoidal causes (non-cirrhotic portal vein thrombosis, schistosomiasis) rarely cause much ascites because sinusoidal pressure stays normal"+A},
+  K("Cirrhosis",
+   ["Ascites + stigmata: spider naevi, palmar erythema, jaundice, gynaecomastia, caput medusae, splenomegaly (notes)","Often peripheral oedema; low/normal JVP"],
+   ["SAAG ≥ 1.1 + ascitic protein < 2.5 g/dL (sinusoids are scarred and leak little protein)"+V,"Low platelets, ↑ INR, ↓ albumin, ↑ bilirubin · ultrasound: nodular liver, splenomegaly, collaterals; Doppler for portal vein thrombosis / HCC"],
+   ["Treat cause (abstinence, antivirals) · Na restriction + diuretics · large-volume paracentesis with albumin · refractory → TIPS / transplant (see branches 7–8)"],
+   ["Stop NSAIDs, ACE inhibitors, ARBs, aminoglycosides (notes + guideline)"+V]),
+  K("Cardiac ascites (right HF, constrictive pericarditis)",
+   ["↑ JVP, Kussmaul sign (constriction), hepatomegaly (pulsatile in tricuspid regurgitation), peripheral oedema, orthopnoea","Pericardial knock (constriction)"+A],
+   ["SAAG ≥ 1.1 + ascitic protein ≥ 2.5 g/dL (normal sinusoids leak protein)"+V,"↑ BNP/NT-proBNP · echo · cardiac MRI / CT for pericardial thickening"+A],
+   ["Treat the heart: loop diuretics, HF therapy (branch 4 of the oedema map) · constrictive pericarditis → pericardiectomy"+A]),
+  K("Budd–Chiari syndrome",
+   ["Triad: abdominal pain + ascites + hepatomegaly (caudate lobe hypertrophy — notes); acute or chronic","Risk: myeloproliferative neoplasm (JAK2), OCP, pregnancy, PNH, antiphospholipid, factor V Leiden"+A],
+   ["Doppler ultrasound of hepatic veins (first line) → CT/MRI"+A,"SAAG ≥ 1.1; protein high early (≥ 2.5), may fall later"+V,"Thrombophilia screen incl. JAK2 V617F"+A],
+   ["Anticoagulation (LMWH → warfarin/VKA) for all · treat cause · angioplasty/stent of short stenoses → TIPS → transplant (step-up approach)"+A]),
+  {t:"Liver metastases / HCC",sub:"Massive hepatic metastases → sinusoidal portal hypertension (high SAAG); peritoneal deposits → low SAAG (notes) · HCC can cause portal vein tumour thrombosis or bloody ascites"}
+ ]},
+
+ {t:"3 · Causes — LOW SAAG < 1.1 g/dL",color:C.low,c:[
+  K("Peritoneal carcinomatosis / malignant ascites",
+   ["Weight loss, Virchow node (notes), known ovarian/gastric/colorectal/pancreatic/breast cancer, lymphoma, mesothelioma","Rapid re-accumulation"],
+   ["SAAG < 1.1 + protein ≥ 2.5 · cytology positive mainly in carcinomatosis (usually negative with only liver mets or HCC)"+A,"CT abdomen/pelvis (notes) · CA-125 is raised in ascites of ANY cause → not diagnostic (notes) · ascitic CEA may help in GI cancer (notes)"],
+   ["Treat the tumour (surgery/chemo — notes) · repeated therapeutic paracentesis (no albumin needed when portal hypertension is absent) · tunnelled indwelling peritoneal catheter · diuretics only work if there is a portal-hypertensive component (massive liver mets)"+A]),
+  K("Tuberculous peritonitis",
+   ["Fever, night sweats, weight loss, abdominal pain, 'doughy' abdomen; risk: HIV, migrants, cirrhosis, dialysis"+A],
+   ["Lymphocyte-predominant exudate, SAAG < 1.1, protein ≥ 2.5 · ascitic ADA > 39–40 U/L supports (less reliable in cirrhosis)"+V,"AFB smear/culture low sensitivity (notes) · NAAT · laparoscopic peritoneal biopsy (histology + culture) = definitive"+V],
+   ["Standard TB therapy 6 months: 2 months isoniazid + rifampicin + pyrazinamide + ethambutol, then 4 months isoniazid + rifampicin (notes: anti-TB therapy)"+A],
+   ["Side effects: isoniazid — hepatitis, peripheral neuropathy (give pyridoxine) · rifampicin — hepatitis, orange body fluids, many enzyme-inducing interactions (OCP, warfarin, DOACs, antiretrovirals) · pyrazinamide — hepatitis, hyperuricaemia/gout · ethambutol — optic neuritis (check colour vision)"+A]),
+  K("Pancreatic ascites",
+   ["Chronic pancreatitis/alcohol, pseudocyst leak or duct disruption; often painless distension"+A],
+   ["Ascitic amylase very high (usually > 1000 U/L, far above serum) (notes: raised amylase)"+A,"High protein, low SAAG · CT/MRCP to locate the leak"+A],
+   ["Bowel rest/nutrition, somatostatin analogue (octreotide), paracentesis · ERCP with pancreatic duct stent · surgery if failure"+A]),
+  K("Chylous ascites (notes)",
+   ["Milky fluid; causes: malignancy (lymphoma — notes), cirrhosis, lymphatic disorders, trauma/abdominal surgery, TB, filariasis"+A],
+   ["Ascitic triglycerides > 200 mg/dL (notes)"+V,"CT for lymphoma/nodes · lymphangiography/lymphoscintigraphy for the leak"+A],
+   ["High-protein, very-low-fat diet with medium-chain triglycerides (absorbed directly into the portal vein, bypassing lymphatics) → TPN if refractory · octreotide (low-quality evidence) · lymphatic embolisation · treat cause; TIPS if cirrhosis"+V]),
+  {t:"Hypoalbuminaemia (notes)",sub:"Nephrotic syndrome (primary renal Na retention — notes), severe malnutrition, protein-losing enteropathy → SAAG < 1.1 AND protein < 2.5 · treat the cause"},
+  {t:"Other low-SAAG causes"+A,sub:"Biliary ascites (dark brown fluid, ascitic bilirubin > serum) · urinary ascites after bladder injury (ascitic creatinine > serum) · Meigs syndrome (benign ovarian fibroma + ascites + right pleural effusion; resolves after removal; CA-125 may be raised) · serositis (SLE) · bowel perforation"}
+ ]},
+
+ {t:"4 · Clinical features & grading",color:C.clin,c:[
+  {t:"Symptoms (notes)",sub:"Progressive abdominal distension, early satiety, weight gain (despite muscle loss), dyspnoea (diaphragm splinting, hydrothorax), abdominal pain (inflammation, infection), diarrhoea → malnutrition if chronic (notes)"},
+  {t:"Signs (notes)",sub:"Bulging flanks · FLANK DULLNESS needs ~1.5 L (notes) · SHIFTING DULLNESS: dull → tympanic when rolling from supine to lateral decubitus · FLUID WAVE (fluid thrill): tap one flank, the wave is felt on the other side (ask an assistant to press the midline) · everted umbilicus, hernias (umbilical, inguinal, incisional) · peripheral oedema"},
+  {t:"Signs of the cause (notes)",sub:"Liver disease: hepatomegaly/shrunken liver, jaundice, spider angiomas, palmar erythema · HF: ↑ JVP · malignancy: Virchow node, weight loss"},
+  {t:"Grading (EASL/AASLD)"+A+V,sub:"Grade 1 (mild): detected only by ultrasound · Grade 2 (moderate): moderate symmetrical distension · Grade 3 (large/tense): marked distension → grade 1 no treatment; grade 2 Na restriction + diuretics; grade 3 large-volume paracentesis first, then diuretics"},
+  {t:"Uncomplicated vs complicated"+A,sub:"Uncomplicated = no infection, no hepatorenal syndrome · complicated = SBP, HRS-AKI, refractory ascites, hyponatraemia, hepatic hydrothorax"}
+ ]},
+
+ {t:"5 · Imaging & laboratory work-up (notes)",color:C.img,c:[
+  {t:"Abdominal ultrasound = initial study of choice (notes)",sub:"Indications: suspected new ascites, look for cause (cirrhosis, malignancy), guide paracentesis · uncomplicated ascites anechoic; internal echoes, debris, septations → exudate · shows cirrhosis, HCC, Budd–Chiari, portal vein thrombosis, ovarian tumours · add Doppler for portal/hepatic veins"+A},
+  {t:"CT abdomen/pelvis (notes)",sub:"For the cause when needed: perforation (post-op/trauma), secondary peritonitis, malignancy (carcinomatosis, lymphoma, HCC, ovarian cancer, mesothelioma) · simple ascites isodense (near water); inflammatory/haemorrhagic hyperdense"},
+  {t:"Blood tests (notes)",sub:"CBC: anaemia (macro- or microcytic), low platelets (splenomegaly), leucocytosis (infection) · coagulation: ↓ platelets + coagulopathy = advanced liver disease · LFTs, serum albumin (for SAAG) · renal function: AKI common in decompensated cirrhosis · electrolytes: hypervolaemic hyponatraemia · tests for the cause (viral serology, ferritin, autoantibodies, BNP, urine protein)"+A},
+  {t:"Choosing wisely",sub:"Order tests by pretest probability (notes) · least → most invasive: examination → ultrasound → diagnostic paracentesis → CT → laparoscopy/biopsy"+A}
+ ]},
+
+ {t:"6 · Diagnostic paracentesis",color:C.para,c:[
+  {t:"Indications (notes)",sub:"ALL new-onset ascites · suspected SBP: fever, abdominal pain, worsening encephalopathy or renal function, leucocytosis · EVERY hospital admission of a patient with cirrhosis and ascites (occult SBP in ~15%; immune dysfunction hides the signs; delay ↑ mortality) · add: GI bleeding, shock"+A},
+  {t:"Technique"+A+V,sub:"Ultrasound-guided (notes) · left lower quadrant, ~3 cm (2 fingerbreadths) medial and cranial to the anterior superior iliac spine, lateral to the rectus sheath (avoids the inferior epigastric artery), away from scars, collaterals and infected skin · inoculate blood-culture bottles at the bedside (aerobic + anaerobic, ≥ 10 mL each) — higher culture yield (notes)"},
+  {t:"Coagulopathy is NOT a contraindication"+A+V,sub:"Raised INR or low platelets alone → no routine FFP or platelets · avoid in DIC, clinically evident hyperfibrinolysis, active bleeding · major bleeding is rare"},
+  {t:"Complications"+A,sub:"Persistent leak at the puncture site, abdominal wall haematoma, bowel perforation (rare), infection · after large volumes: post-paracentesis circulatory dysfunction (see branch 8)"}
+ ]},
+
+ {t:"7 · Ascitic fluid analysis",color:C.fluid,c:[
+  {t:"Gross appearance (notes)",sub:"Clear/straw-yellow: uncomplicated · cloudy/turbid: infection or malignancy · bloody: trauma, malignancy, HCC, traumatic tap · milky: chylous · dark brown: biliary leak (gallbladder perforation) · pink when RBC > ~10 000/mm³; BLOODY ascites when RBC > 50 000/mm³ (notes)"+A},
+  {t:"Cell count & differential (notes)",sub:"PMN ≥ 250/mm³ = SBP (regardless of culture) · higher counts in secondary peritonitis · bloody tap: subtract 1 PMN per 250 RBC"+A+" · lymphocyte predominance → TB, malignancy, chylous"+A},
+  {t:"SAAG + total protein matrix"+A+V,sub:"SAAG ≥ 1.1 & protein < 2.5 g/dL → cirrhosis, (late Budd–Chiari, massive liver mets) · SAAG ≥ 1.1 & protein ≥ 2.5 → cardiac ascites, constrictive pericarditis, early Budd–Chiari · SAAG < 1.1 & protein ≥ 2.5 → carcinomatosis, TB, pancreatitis · SAAG < 1.1 & protein < 2.5 → nephrotic syndrome"},
+  {t:"Total protein — 2 uses (notes)",sub:"(1) Cirrhosis vs cardiac in high-SAAG ascites · (2) SBP (usually ≤ 1 g/dL) vs secondary peritonitis (usually > 1 g/dL) · low protein < 1.5 g/dL = ↑ SBP risk (low opsonic activity) → prophylaxis criteria"+A},
+  {t:"Suspected infection (notes)",sub:"Culture in blood-culture bottles + Gram stain · LDH, glucose, CEA, ALP to separate SBP from secondary peritonitis (notes write 'secondary spontaneous peritonitis'"+W+" — it should be secondary BACTERIAL peritonitis) · AFB smear/mycobacterial culture only if TB is suspected (low sensitivity)"},
+  {t:"Suspected malignancy (notes)",sub:"Cytology · tumour markers NOT routinely recommended · CA-125 raised in most ascites of any cause · CEA may help in gastric/intestinal cancer"},
+  {t:"Other targeted tests (notes)",sub:"Triglycerides > 200 mg/dL → chylous · amylase ↑ → pancreatic ascites or bowel perforation · bilirubin (> serum → biliary leak)"+A+" · creatinine (> serum → urinary leak)"+A+" · ADA (TB)"+A}
+ ]},
+
+ {t:"8 · Treatment of cirrhotic ascites",color:C.tx,c:[
+  {t:"Approach (notes)",sub:"ALL: identify and treat the cause · therapeutic paracentesis for tense/large ascites · CIRRHOSIS: treat liver disease, avoid NSAIDs and ACE inhibitors, Na restriction + diuretics = mainstay, consider transplant · NON-CIRRHOTIC: treat cause (surgery/chemo for cancer, HF treatment, anti-TB therapy)"},
+  {t:"Sodium & fluid restriction (notes)",sub:"Na 2 g/day = 88 mEq/day = 5 g salt (notes; AASLD ≈ 90 mmol/day; EASL 80–120 mmol/day = 4.6–6.9 g salt)"+V+" · avoid very strict restriction (worsens malnutrition)"+A+" · fluid restriction 1–1.5 L/day ONLY if Na < 125 mmol/L (notes)"+V},
+  {t:"Diuretic regimen"+V+U,sub:"Notes: spironolactone alone for new, mild or moderate ascites and outpatients; spironolactone + furosemide for recurrent gross ascites or faster response (inpatients) · this is the EASL approach; AASLD allows starting both together · doses: spironolactone 100 mg/day, ↑ by 100 mg every ~72 h to max 400 mg · furosemide 40 mg/day, ↑ by 40 mg to max 160 mg · keep the 100:40 ratio"},
+  {t:"Monitoring"+A+V,sub:"Max weight loss 0.5 kg/day without peripheral oedema, 1 kg/day with oedema · check creatinine, Na, K regularly · once controlled, taper to the lowest effective dose"},
+  {t:"When to stop / reduce diuretics"+A+V,sub:"Na < 125 mmol/L · AKI · overt or worsening hepatic encephalopathy · K > 6 (stop spironolactone) or K < 3 (stop furosemide) · incapacitating muscle cramps · gynaecomastia → switch to amiloride (or eplerenone)"},
+  {t:"Muscle cramps"+A,sub:"Reduce or stop diuretics, correct electrolytes; options in guidelines: albumin infusion, baclofen"},
+  {t:"Drugs to avoid (notes)",sub:"NSAIDs (Na retention, AKI, bleeding) · ACE inhibitors / ARBs (hypotension, AKI) · aminoglycosides (nephrotoxic)"+A+" · iodinated contrast with care"+A+V},
+  {t:"Non-selective β-blockers"+A,sub:"Keep for varices but reduce/stop if systolic BP < 90 mmHg, Na < 130 mmol/L or AKI (EASL 2018) · carvedilol at low dose"},
+  {t:"Long-term albumin"+A+P+V,sub:"ANSWER trial: 40 g twice weekly for 2 weeks, then 40 g weekly → 18-month survival 77% vs 66% · open-label; not a universal standard — selected patients with persistent uncomplicated ascites"},
+  {t:"Liver transplant",sub:"Definitive treatment for cirrhotic ascites (notes) · refer at first decompensation"+A}
+ ]},
+
+ {t:"9 · Therapeutic paracentesis & refractory ascites",color:C.ref,c:[
+  {t:"Indications (notes)",sub:"Tense/large ascites (first line) · refractory ascites (repeat every ~2 weeks) · malignancy-related ascites · contraindications to diuretics"},
+  {t:"Large-volume paracentesis (LVP)",sub:"Ultrasound-guided (notes) · no predetermined volume limit is usually needed (notes) · > 5 L without volume expansion → post-paracentesis circulatory dysfunction (PICD) and hepatic encephalopathy (notes) · > 8 L in one session may ↑ PICD risk (notes)"},
+  {t:"Albumin replacement (notes + guideline)"+V,sub:"If > 5 L removed: 20% albumin 6–8 g per litre removed (commonly 8 g/L) · < 5 L: albumin not required · saline/synthetic colloids are less effective"},
+  {t:"PICD"+A,sub:"After LVP without albumin: ↓ effective arterial volume → RAAS activation → hyponatraemia, AKI/HRS, rapid re-accumulation, ↓ survival"},
+  {t:"Refractory ascites (notes)",sub:"Does not respond to, or recurs early after paracentesis despite, Na restriction + maximal diuretics · DIURETIC-RESISTANT: no response to max doses · DIURETIC-INTRACTABLE: complications (AKI, HE, hyponatraemia, K disturbance) prevent effective doses"+V+" · ICA criteria: ≥ 1 week intensive therapy, weight loss < 0.8 kg over 4 days, recurrence within 4 weeks"+A},
+  {t:"Steps (notes)",sub:"Rule out transient refractoriness (NSAIDs, non-adherence, high Na intake, infection) → optimise drugs and diet → repeat LVP + albumin → invasive options: TIPS, transplant"},
+  {t:"TIPS"+U+V,sub:"Covered stent, consider for recurrent or refractory ascites · reduces paracentesis need; may improve survival in selected patients · classic cautions (EASL 2018): bilirubin > 3 mg/dL, platelets < 75 000/µL · EASL 2025 TIPS guidance: individualised selection (bilirubin, MELD, Child-Pugh, renal function, age, cardiac function) · contraindications: severe HF or pulmonary hypertension, recurrent/uncontrolled hepatic encephalopathy, uncontrolled sepsis, biliary obstruction · complications: hepatic encephalopathy (common), shunt dysfunction, cardiac decompensation, liver failure"},
+  {t:"Other options",sub:"Liver transplant (significant liver dysfunction and/or failed TIPS — notes) · automated low-flow pump (alfapump: peritoneum → bladder) in selected non-TIPS candidates"+A},
+  {t:"Peritoneovenous shunt"+W,sub:"Notes list it as an advanced option — it is now essentially obsolete (DIC, infection, shunt occlusion, heart failure, no survival benefit) · exceptional palliative use only"+V},
+  {t:"Midodrine"+A+V,sub:"Not routine for refractory ascites (MACHT trial: no benefit in transplant-listed patients) · may be considered selectively in hypotensive patients · never replaces albumin after LVP"}
+ ]},
+
+ {t:"10 · Complications",color:C.comp,c:[
+  K("Spontaneous bacterial peritonitis (SBP)",
+   ["Infection of ascitic fluid with no intra-abdominal source (notes) · fever, abdominal pain/tenderness, altered mental status (notes), AKI, ileus — may be ASYMPTOMATIC","Usually monomicrobial gut Gram-negatives (E. coli, Klebsiella), streptococci"+A],
+   ["Ascitic PMN ≥ 250/mm³ (notes) regardless of culture · culture in blood-culture bottles · protein usually ≤ 1 g/dL (notes)"+V],
+   ["Start antibiotics immediately: community-acquired → cefotaxime 2 g IV q8h (or another 3rd-gen cephalosporin), 5–7 days · nosocomial/resistant → piperacillin-tazobactam or carbapenem by local resistance"+V,"IV albumin 1.5 g/kg day 1 + 1 g/kg day 3 if creatinine > 1 mg/dL, BUN > 30 mg/dL or bilirubin > 4 mg/dL (↓ HRS and death)"+V,"Repeat paracentesis at 48 h selectively (poor response, nosocomial, suspected secondary peritonitis): PMN should fall ≥ 25%"+V+U,"Stop diuretics/NSAIDs, avoid LVP during infection"+A],
+   ["After SBP: long-term secondary prophylaxis + transplant referral"+A]),
+  {t:"SBP prophylaxis"+V,sub:"Acute GI bleeding: ceftriaxone 1 g/day up to 7 days · secondary (after an episode): norfloxacin 400 mg/day or ciprofloxacin 500 mg/day (or TMP-SMX) long-term · primary: ascitic protein < 1.5 g/dL PLUS advanced liver/renal dysfunction (e.g. creatinine ≥ 1.2 mg/dL, BUN ≥ 25, Na ≤ 130, or Child-Pugh ≥ 9 with bilirubin ≥ 3) — low protein alone is not enough"},
+  K("Secondary bacterial peritonitis",
+   ["Perforation or intra-abdominal source (appendicitis, diverticulitis, pancreatitis, trauma/surgery — notes); polymicrobial aerobic + anaerobic"],
+   ["Runyon: ≥ 2 of 3 → total protein > 1 g/dL, glucose < 50 mg/dL, LDH > serum upper limit of normal"+V,"Supportive: CEA > 5 ng/mL, ALP > 240 U/L, multiple organisms on Gram stain, very high PMN, no fall at 48 h"+V,"Urgent CT abdomen (notes)"],
+   ["Broad-spectrum antibiotics covering anaerobes (e.g. piperacillin-tazobactam, or cephalosporin + metronidazole) + urgent surgical review/source control"+A]),
+  K("Hepatorenal syndrome – AKI (HRS-AKI)",
+   ["Cirrhosis + ascites with functional kidney failure from intense renal vasoconstriction · oliguria; triggers: SBP, GI bleed, LVP without albumin, over-diuresis"+A],
+   ["AKI: creatinine ↑ ≥ 0.3 mg/dL in 48 h or ≥ 50% in 7 days · no improvement after stopping diuretics + albumin 1 g/kg/day (max 100 g) for 2 days · no shock, no recent nephrotoxins, no structural kidney disease (proteinuria > 500 mg/day, haematuria, abnormal ultrasound)"+V+U,"Current trend: treat earlier rather than always waiting 48 h"+V],
+   ["Terlipressin + albumin (20–40 g/day) first line: terlipressin 1 mg IV q4–6h (or 2 mg/day infusion), ↑ to max 12 mg/day if creatinine falls < 25%"+A,"Noradrenaline + albumin = alternative (ICU, shock)"+V,"Definitive: liver transplant (± combined kidney); TIPS in selected"+A],
+   ["Terlipressin: CONFIRM trial — reversal 32% vs 17% but respiratory failure more frequent → contraindicated with SpO₂ < 90%/hypoxaemia; caution in ACLF grade 3 or creatinine ≥ 5 mg/dL · side effects: ischaemia (cardiac, gut, digital, skin), abdominal pain, diarrhoea, hyponatraemia, pulmonary oedema"+P+V]),
+  {t:"Hyponatraemia"+A,sub:"Hypervolaemic dilutional (notes mechanism) · Na < 125: fluid restriction, stop diuretics · albumin may help · hypertonic saline only if severe symptoms · correct slowly (≤ 8 mmol/L/24 h; high osmotic demyelination risk in cirrhosis) · tolvaptan: avoid in liver disease (hepatotoxicity)"},
+  {t:"Hepatic hydrothorax"+A+V,sub:"Ascites crossing diaphragmatic defects → pleural effusion, usually RIGHT-sided, transudate, without heart/lung disease · treat like ascites (Na restriction, diuretics) · therapeutic thoracentesis for dyspnoea · AVOID chest drains (protein/fluid loss, infection, AKI, death) · refractory → TIPS / transplant · infected = spontaneous bacterial empyema"},
+  {t:"Abdominal wall hernias (notes)",sub:"Especially umbilical, from chronically raised intra-abdominal pressure · risk of incarceration and rupture with fluid leak (Flood syndrome — emergency)"+A+" · elective repair once ascites is controlled"+A},
+  {t:"Other (notes: complications of cirrhosis)",sub:"Hepatic encephalopathy, variceal bleeding, malnutrition/sarcopenia, ACLF"+A}
+ ]},
+
+ {t:"11 · Drugs & side effects (oral exam)",color:C.drug,c:[
+  {t:"Spironolactone"+A,sub:"Aldosterone antagonist · 100 → 400 mg · SE: hyperkalaemia, painful gynaecomastia, hyponatraemia, AKI, menstrual irregularity, metabolic acidosis · alternatives: amiloride 5–40 mg (less effective; hyperkalaemia) or eplerenone (less gynaecomastia)"},
+  {t:"Furosemide"+A,sub:"Loop diuretic · 40 → 160 mg · SE: hypokalaemia, hyponatraemia, hypomagnesaemia, metabolic alkalosis, AKI/volume depletion, cramps, hepatic encephalopathy, ototoxicity (high dose/fast IV), gout"},
+  {t:"Human albumin 20%"+A,sub:"LVP (8 g/L), SBP (1.5 + 1 g/kg), HRS (1 g/kg then 20–40 g/day) · SE: volume overload/pulmonary oedema (watch in HF), allergic reactions, cost"},
+  {t:"Terlipressin"+A,sub:"Vasopressin analogue (V1) · SE: ischaemia (myocardial, mesenteric, digital), respiratory failure/pulmonary oedema, hyponatraemia, abdominal cramps, diarrhoea, bradycardia · avoid in hypoxaemia, ischaemic heart/peripheral disease"},
+  {t:"Cefotaxime / ceftriaxone"+A,sub:"SE: allergy (cross-reactivity with penicillin is low), C. difficile, ceftriaxone biliary sludge/pseudolithiasis, rarely haemolysis"},
+  {t:"Fluoroquinolones (norfloxacin, ciprofloxacin)"+A,sub:"SE: tendinopathy/rupture, QT prolongation, C. difficile, CNS effects/seizures, aortic aneurysm risk, resistance selection · TMP-SMX alternative: hyperkalaemia, rash (SJS), marrow suppression"},
+  {t:"Octreotide"+A,sub:"Somatostatin analogue (chylous, pancreatic ascites) · SE: gallstones, nausea/diarrhoea, hypo- or hyperglycaemia, bradycardia"},
+  {t:"Midodrine"+A,sub:"α1-agonist · SE: supine hypertension, urinary retention, piloerection/scalp itch, reflex bradycardia"},
+  {t:"Anti-TB drugs",sub:"See TB card (branch 3)"}
+ ]},
+
+ {t:"12 · Quick differentiators",color:C.diff,c:[
+  {t:"Cirrhosis vs cardiac ascites",sub:"Both SAAG ≥ 1.1 · cirrhosis: protein < 2.5, normal/low JVP, stigmata · cardiac: protein ≥ 2.5, ↑ JVP, Kussmaul sign, ↑ BNP"},
+  {t:"SBP vs secondary peritonitis",sub:"SBP: monomicrobial, protein ≤ 1 g/dL, glucose normal, responds to antibiotics · secondary: ≥ 2 Runyon criteria, polymicrobial, no PMN fall at 48 h → CT + surgery"},
+  {t:"Malignant vs TB ascites",sub:"Both low SAAG, high protein, often lymphocytic · TB: fever, ADA > 39, granulomas on biopsy · malignancy: positive cytology (carcinomatosis), known primary, CT deposits"},
+  {t:"Milky vs dark brown vs bloody",sub:"Milky = chylous (TG > 200) · dark brown = bile leak · bloody = malignancy/HCC/trauma (RBC > 50 000)"},
+  {t:"Diuretic-resistant vs diuretic-intractable",sub:"Resistant = no response to max doses · intractable = side effects prevent adequate doses"},
+  {t:"HRS-AKI vs pre-renal AKI vs ATN",sub:"Pre-renal improves with albumin + diuretic withdrawal · HRS: no response, bland urine, no shock · ATN: muddy brown casts, urine Na high (FENa > 2%), often after shock/nephrotoxins"+A}
+ ]},
+
+ {t:"13 · Syllabus link & sources",color:C.syl,c:[
+  {t:"Syllabus fit",sub:"The 5th- and 6th-year syllabi have no separate 'ascites' lecture · it links to Oedema (causes, investigations, treatment), Jaundice (liver disease), Abdominal pain (peritonitis) and 6th-year Antibiotics / Chronic hepatitis / Solid organ transplantation"},
+  {t:"Exam format reminders",sub:"Rank diagnoses by likelihood (SAAG + protein + PMN) · tests from least to most invasive (examination → ultrasound → paracentesis → CT → laparoscopy) · know side effects of every drug you name (branch 11)"},
+  {t:"Errors flagged in the notes (⚠)",sub:"Low-SAAG mechanism oversimplified · 'secondary spontaneous peritonitis' → secondary bacterial peritonitis · peritoneovenous shunts presented as a current option"},
+  {t:"Sources for updates",sub:"PubMed: <a href='https://doi.org/10.1016/j.jhep.2018.03.024' target='_blank'>EASL decompensated cirrhosis CPG, J Hepatol 2018</a> · <a href='https://doi.org/10.1016/S0140-6736(18)30840-7' target='_blank'>ANSWER, Lancet 2018</a> · <a href='https://doi.org/10.1056/NEJMoa2008290' target='_blank'>CONFIRM, NEJM 2021</a> · <a href='https://doi.org/10.1016/j.jhep.2025.04.011' target='_blank'>Albumin in HRS-AKI, J Hepatol 2025</a> · VeraHealth answers 2 Dec 2026 (citing AASLD 2021 ascites/SBP/HRS guidance, BSG/BASL Gut 2020, EASL 2025 TIPS guidance, MACHT, AASLD 2024 HRS)"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

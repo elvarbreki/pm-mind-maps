@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dysphagia Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dysphagia</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. achalasia, EoE, FLOT)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={anat:"#5b4bc4",def:"#2f5fa8",oro:"#c0262d",hn:"#a83279",oes:"#2b7a8c",str:"#1f8a70",mot:"#0f7a4a",ca:"#c2412d",catx:"#8e2a6e",ben:"#6b4fa0",inv:"#c77d0a",mgmt:"#3d6b2e",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"DYSPHAGIA",sub:"Difficulty swallowing — first decide OROPHARYNGEAL (can't start the swallow: cough, choking, nasal regurgitation) vs OESOPHAGEAL (food sticks after swallowing) · oesophageal: solids only = mechanical, solids + liquids from onset = motility · progressive + weight loss = cancer until proven otherwise · notes are the ENT/head-and-neck lecture — oesophageal causes, cancer staging and surgery added from the syllabus",c:[
+
+ {t:"1 · Anatomy & swallowing physiology (notes)",color:C.anat,c:[
+  {t:"Pharynx — 3 subsites (notes)",sub:"NASOPHARYNX: posterior nasal apertures → nasopharyngeal isthmus · OROPHARYNX: isthmus → upper border of epiglottis (tonsils, base of tongue, soft palate, posterior wall to hyoid) · LARYNGOPHARYNX/HYPOPHARYNX: epiglottis/hyoid → lower border of cricoid (piriform fossae, posterior wall, postcricoid region) · posterior wall = superior, middle, inferior constrictor muscles"},
+  {t:"Swallowing (notes)",sub:"Moves food/liquid mouth → pharynx → oesophagus → stomach · needs saliva and mucus (too much or too little → dysfunction) · series of voluntary + involuntary neuromuscular contractions"},
+  {t:"1 ORAL phase (voluntary)",sub:"Bolus formed; tongue arches and pushes it back into the oropharynx"},
+  {t:"2 PHARYNGEAL phase (involuntary)",sub:"Soft palate rises (closes nasopharynx) · pharyngeal mechanoreceptors inhibit breathing · larynx rises, glottis closes, epiglottis seals the larynx · pharyngeal contraction waves → bolus to the relaxed upper oesophageal sphincter (UES = cricopharyngeus)"},
+  {t:"3 OESOPHAGEAL phase (involuntary)",sub:"UES relaxes then closes behind the bolus; glottis opens, breathing resumes · peristalsis moves the bolus · LES relaxes via inhibitory neurons releasing VIP (notes) AND nitric oxide"+V+" → bolus enters stomach · loss of these inhibitory neurons = achalasia"+A}
+ ]},
+
+ {t:"2 · Definition & differential",color:C.def,c:[
+  {t:"Dysphagia (notes)",sub:"Difficulty swallowing; sensation of obstruction to the bolus through oropharynx/oesophagus · notes: 'perceived 15 seconds after the bolus has left the mouth'"+W+" — no validated 15-s rule: OROPHARYNGEAL symptoms occur immediately (≈ within 1 s of starting the swallow); OESOPHAGEAL a few seconds after swallowing"+V+" · patients localise poorly: distal obstruction often felt in the neck"+V},
+  {t:"Odynophagia (notes)",sub:"PAIN on swallowing · think infective oesophagitis (Candida, HSV, CMV — immunosuppressed), pill oesophagitis (doxycycline, NSAIDs, bisphosphonates, KCl), caustic injury, ulcerated cancer, acute tonsillitis/peritonsillar abscess"+A},
+  {t:"Globus pharyngeus (notes)",sub:"Lump/tightness in the throat WITHOUT obstruction → no weight loss, often relieved by eating, constant urge to swallow · causes: laryngopharyngeal reflux, oesophageal dysmotility, psychogenic · diagnosis of exclusion (nasolaryngoscopy normal)"+A},
+  {t:"Two types (notes)",sub:"Abnormality of one of the 3 phases → OROPHARYNGEAL (transfer) dysphagia or OESOPHAGEAL (transit) dysphagia"},
+  {t:"Red flags"+A,sub:"Progressive dysphagia · weight loss · age > 55 with new dysphagia · GI bleeding/iron-deficiency anaemia · odynophagia · hoarseness, neck mass, referred otalgia · aspiration pneumonia · food impaction → urgent endoscopy (or nasolaryngoscopy for upper symptoms)"}
+ ]},
+
+ {t:"3 · Oropharyngeal dysphagia — signs & causes",color:C.oro,c:[
+  {t:"Definition & signs (notes)",sub:"Difficulty STARTING the swallow · ORAL dysfunction: drooling, sialorrhoea, xerostomia · PHARYNGEAL dysfunction: coughing, choking, regurgitation (nasal), wet/gurgly voice"+A+", recurrent aspiration pneumonia"+A},
+  {t:"Xerostomia (notes)",sub:"Physiological (age), radiotherapy, salivary gland trauma, DRUGS (anticholinergics, TCAs, antihistamines, diuretics), Sjögren's, systemic (diabetes; notes also list hyperparathyroidism)"},
+  {t:"NEUROLOGICAL causes (commonest)"+A,sub:"STROKE (screen swallow before oral intake), Parkinson's, MND/ALS (bulbar palsy), multiple sclerosis, MYASTHENIA GRAVIS (fatigable, ptosis — anti-AChR, pyridostigmine), myositis/inclusion-body myositis, oculopharyngeal muscular dystrophy, dementia · post-viral vocal cord paralysis (notes) · post-surgical (notes: neck surgery, recurrent laryngeal nerve)"},
+  K("Acute epiglottitis (notes)",
+   ["Sore throat, odynophagia, DROOLING, muffled voice, stridor, tripod position, choking (notes) · adults more often now (Hib vaccine); streptococci, staph, H. influenzae"+A],
+   ["Do NOT examine the throat with a tongue depressor if airway threatened · flexible nasolaryngoscopy in a setting ready to secure the airway · lateral neck X-ray 'thumb sign' (notes image: enlarged epiglottis)"+A],
+   ["AIRWAY first (ENT + anaesthesia; intubation/surgical airway) · IV ceftriaxone (± vancomycin if MRSA risk) · ± dexamethasone"+A]),
+  {t:"Lingual thyroid (notes)",sub:"Ectopic thyroid tissue at the base of tongue (failed descent) → dysphagia, dysphonia, obstruction · may be the ONLY functioning thyroid (check thyroid scan/TSH before removal)"+A+" · treatment: trans-oral robotic surgery (da Vinci — notes) or levothyroxine suppression/RAI"+A},
+  {t:"Structural (upper)"+A,sub:"Head and neck cancer (branch 4) · ZENKER diverticulum (branch 10) · cricopharyngeal bar · cervical osteophytes (DISH) · post-radiotherapy fibrosis · peritonsillar abscess"},
+  {t:"Goitre (notes)"+W+V,sub:"Notes list 'thyrotoxicosis: goitre compresses trachea and oesophagus' under OROPHARYNGEAL causes — a large goitre/thyroid mass causes MECHANICAL compression of the cervical OESOPHAGUS (oesophageal-type dysphagia) ± tracheal compression (stridor); thyrotoxicosis itself isn't the mechanism · Pemberton sign; CT neck; thyroidectomy if compressive"+A}
+ ]},
+
+ {t:"4 · Oropharyngeal & hypopharyngeal cancer (notes)",color:C.hn,c:[
+  {t:"Sites (notes)"+W+V,sub:"Notes: 'most head and neck cancers arise from base of tongue and tonsils' — overall H&N cancers arise from oral cavity, larynx, pharynx, salivary glands etc.; it is OROPHARYNGEAL cancers that mostly arise from the TONSILS and BASE OF TONGUE · histology: squamous cell carcinoma (most common)"},
+  {t:"Risk factors"+A,sub:"Smoking + alcohol (synergistic) · HPV-16 (oropharynx; younger, non-smokers) · betel nut · EBV (nasopharynx) · Plummer–Vinson (postcricoid)"},
+  {t:"Presentation (notes)",sub:"Progressive dysphagia · weight loss · DYSPHONIA (laryngeal/vocal cord involvement) · ASPIRATION (loss of supraglottic sensation → no protective cough) · REFERRED OTALGIA (CN IX/X) · NECK METASTASIS — an adult neck mass = H&N cancer until proven otherwise · airway compromise late (sequence: dysphagia → dysphonia → dyspnoea)"},
+  {t:"Diagnosis (notes)",sub:"NASOPHARYNGOLARYNGOSCOPY examines nasopharynx, oropharynx and hypopharynx in one test (notes) · biopsy (panendoscopy under GA)"+A+" · neck node: ultrasound-guided FNA/core (not excision first)"+A+" · p16 immunohistochemistry (HPV surrogate) in oropharyngeal SCC"+V+" · CT/MRI neck, CT chest or PET-CT for staging"+A},
+  {t:"Prognosis & treatment"+A+V,sub:"HPV/p16-positive oropharyngeal SCC: better response and survival (separate TNM staging) — still depends on stage and smoking · early: single modality (transoral robotic/laser surgery or radiotherapy) · advanced: surgery + adjuvant (chemo)radiotherapy or definitive chemoradiotherapy (cisplatin: nephrotoxicity, ototoxicity, neuropathy; radiotherapy: mucositis, xerostomia, dysphagia, osteoradionecrosis) · cetuximab, immunotherapy for recurrent/metastatic"}
+ ]},
+
+ {t:"5 · Oesophageal dysphagia — mechanisms & clinical approach",color:C.oes,c:[
+  {t:"Mechanisms (notes)",sub:"Most likely causes: oesophageal disorders, especially MASSES or GERD (notes) · 1 STRUCTURAL abnormality · 2 ↓ MOTILITY/contraction · 3 inadequate LES OPENING (achalasia) · 4 excessive LES opening → reflux (GERD → oesophagitis, stricture)"},
+  {t:"Key history questions"+A,sub:"SOLIDS ONLY → mechanical obstruction (stricture, ring, web, EoE, cancer) · SOLIDS + LIQUIDS from the start → motility disorder (achalasia, spasm, scleroderma) · INTERMITTENT, non-progressive → ring (Schatzki), web, EoE · PROGRESSIVE → peptic stricture (long reflux history, no weight loss) or CANCER (weeks–months, weight loss, older) · heartburn → GERD/peptic stricture; atopy, young man, food impaction → EoE; Raynaud/sclerodactyly → scleroderma; regurgitation of undigested food, halitosis → Zenker or achalasia"},
+  {t:"Examination"+A,sub:"Weight/BMI, nutrition · neck masses, lymph nodes (Virchow), thyroid · signs of systemic sclerosis · neurological exam (bulbar signs) · watch a water swallow"}
+ ]},
+
+ {t:"6 · Structural (mechanical) oesophageal causes"+A,color:C.str,c:[
+  K("Peptic stricture / GERD",
+   ["Long history of heartburn; slowly progressive solid dysphagia, little weight loss · distal oesophagus"],
+   ["OGD + biopsy (exclude cancer/Barrett)"],
+   ["High-dose PPI long-term + endoscopic balloon/bougie dilation (repeat as needed) · antireflux surgery for selected patients (branch 10)"],
+   ["PPI side effects: C. difficile, hypomagnesaemia, B12/iron deficiency, fractures, pneumonia, interstitial nephritis"]),
+  K("Eosinophilic oesophagitis (EoE)",
+   ["Young atopic man, intermittent solid dysphagia, FOOD BOLUS IMPACTION, heartburn not responding to PPI"],
+   ["OGD: rings ('trachealisation'), furrows, exudates — mucosa can look normal · ≥ 15 eosinophils/hpf; take ≥ 6 biopsies from ≥ 2 levels"+V],
+   ["First-line options (shared decision): PPI, swallowed topical steroid (budesonide orodispersible/viscous, fluticasone), empiric elimination diet · dupilumab if refractory/severe · dilation for strictures (treats fibrosis, not inflammation) · reassess histology at 8–12 weeks"+V],
+   ["Topical steroids: oral/oesophageal candidiasis · dupilumab: conjunctivitis, injection-site reactions"]),
+  K("Schatzki ring & oesophageal webs",
+   ["Schatzki: lower oesophageal mucosal ring → intermittent 'steakhouse' dysphagia · PLUMMER–VINSON: post-cricoid web + iron-deficiency anaemia + glossitis/koilonychia (middle-aged women) — premalignant (SCC)"],
+   ["Barium swallow or OGD"],
+   ["Endoscopic dilation (± PPI for Schatzki) · Plummer–Vinson: iron replacement + dilation + surveillance"]),
+  K("Food bolus impaction & foreign bodies",
+   ["Sudden dysphagia after eating (meat), unable to swallow saliva, drooling, chest discomfort · often an underlying EoE, ring or stricture"],
+   ["Clinical; CT if perforation suspected (avoid barium)"],
+   ["EMERGENT endoscopy (< 6 h) if complete obstruction/can't handle saliva, BUTTON BATTERY or SHARP object; otherwise urgent (< 24 h) · take biopsies for EoE at index endoscopy · never blind pushing"+V]),
+  {t:"Oesophagitis (odynophagia)",sub:"INFECTIVE: Candida (white plaques; fluconazole), HSV (small punched-out ulcers; aciclovir), CMV (large linear ulcers; ganciclovir) — immunosuppressed · PILL: doxycycline, NSAIDs, bisphosphonates, KCl, iron (take with water, upright) · CAUSTIC ingestion (alkali worse): no emesis/NG, early endoscopy within 24 h for grading; late strictures and SCC risk · radiation oesophagitis"},
+  {t:"Extrinsic compression",sub:"Large goitre · mediastinal lymph nodes/lung cancer · enlarged left atrium (mitral stenosis) · aortic aneurysm · aberrant right subclavian artery (dysphagia lusoria) · CT chest"},
+  {t:"Oesophageal cancer",sub:"See branches 8–9"}
+ ]},
+
+ {t:"7 · Motility disorders (Chicago v4.0)"+A,color:C.mot,c:[
+  K("Achalasia",
+   ["Loss of inhibitory (NO/VIP) myenteric neurons → LES fails to relax + aperistalsis · dysphagia to SOLIDS AND LIQUIDS, regurgitation of undigested food, chest pain, weight loss, nocturnal cough/aspiration"],
+   ["OGD first (exclude PSEUDOACHALASIA — cancer at GOJ: older, rapid weight loss, short history → CT/EUS)"+V,"Barium swallow: dilated oesophagus, 'bird's beak' · timed barium oesophagram"+A,"HIGH-RESOLUTION MANOMETRY = diagnostic: raised integrated relaxation pressure (IRP) + absent peristalsis · TYPE I: no contractility · TYPE II: panoesophageal pressurisation (best prognosis) · TYPE III: premature/spastic contractions in ≥ 20% of swallows (NOT simply 100% failed peristalsis)"+V+P],
+   ["Types I/II: pneumatic dilation, laparoscopic HELLER MYOTOMY + partial fundoplication, or POEM · TYPE III: POEM preferred (longer myotomy) · botulinum toxin injection if unfit for definitive therapy (repeat every 6–12 months) · CCB/nitrates rarely (hypotension, headache)"+V],
+   ["Complications: aspiration, megaoesophagus, increased SCC risk · POEM/dilation: reflux (POEM most), perforation (dilation)"]),
+  {t:"Spastic disorders",sub:"DISTAL OESOPHAGEAL SPASM (premature contractions) and HYPERCONTRACTILE (jackhammer) oesophagus: intermittent dysphagia + chest pain (mimics angina — exclude cardiac first) · 'corkscrew' on barium · treat reflux, smooth-muscle relaxants (nitrates, CCB), low-dose TCA, botox, POEM if severe"},
+  {t:"Systemic sclerosis (scleroderma)",sub:"Smooth-muscle atrophy/fibrosis → ABSENT contractility in distal oesophagus + LOW LES pressure → severe GERD, strictures, Barrett · CREST features (Raynaud, sclerodactyly, telangiectasia) · treat with high-dose PPI, prokinetics"},
+  {t:"Other HRM diagnoses",sub:"EGJ outflow obstruction (must be supported by symptoms + barium/FLIP; often drugs like opioids) · ineffective oesophageal motility · absent contractility"+P}
+ ]},
+
+ {t:"8 · Oesophageal cancer — types, presentation, staging (syllabus)"+A,color:C.ca,c:[
+  {t:"Two histologies"+V,sub:"SQUAMOUS CELL CARCINOMA: upper/mid oesophagus; smoking + alcohol, hot drinks, achalasia, caustic injury, Plummer–Vinson, tylosis, HPV/diet in high-incidence regions; check for synchronous head-and-neck cancer · ADENOCARCINOMA: distal oesophagus/GOJ; GERD → BARRETT'S, obesity, male sex, smoking; commonest type in Western countries"},
+  {t:"Presentation",sub:"Progressive dysphagia (solids → liquids), weight loss, odynophagia, regurgitation, iron-deficiency anaemia/GI bleeding · late: hoarseness (recurrent laryngeal nerve), cough on swallowing (tracheo-oesophageal fistula), Virchow node, hiccups · often presents late"},
+  {t:"Diagnosis",sub:"OGD + multiple biopsies (histology) · biomarkers in advanced disease: HER2 (adenocarcinoma), PD-L1 (CPS), MMR/MSI"+V},
+  {t:"Staging work-up"+V,sub:"Contrast CT chest/abdomen (± pelvis) → FDG PET-CT for occult distant metastases in potentially curable patients → EUS for T and N (less accurate in T1 — endoscopic resection stages T1 better) · STAGING LAPAROSCOPY + peritoneal washings for locally advanced GOJ adenocarcinoma involving the cardia · BRONCHOSCOPY if tumour at/above the carina · Siewert classification of GOJ tumours (type III treated as gastric cancer)"},
+  {t:"TNM essentials",sub:"T1a mucosa (lamina propria/muscularis mucosae) · T1b submucosa · T2 muscularis propria · T3 adventitia · T4 adjacent structures (4a resectable: pleura, pericardium, diaphragm; 4b unresectable: aorta, vertebra, trachea) · N by number of regional nodes · M1 distant (incl. non-regional nodes)"},
+  {t:"Barrett's oesophagus"+V,sub:"Intestinal metaplasia from chronic reflux → adenocarcinoma risk · NON-dysplastic: surveillance endoscopy by length; NO routine ablation · confirmed low-grade dysplasia: radiofrequency ablation (after expert pathology) · high-grade dysplasia/intramucosal cancer: endoscopic resection of visible lesions + ablation of the rest"}
+ ]},
+
+ {t:"9 · Oesophageal cancer — treatment & surgery (syllabus)"+A,color:C.catx,c:[
+  {t:"Stage-based approach"+V+U,sub:"T1a, well/moderately differentiated, no lymphovascular invasion → ENDOSCOPIC RESECTION (EMR/ESD) · low-risk T1b (≤ 500 µm submucosal, no LVI) → endoscopic resection in expert centres; deeper/risk features → oesophagectomy · cT2N0: individualised (MDT) · LOCALLY ADVANCED (cT2–T4a and/or N+) → multimodal therapy (below)"},
+  {t:"Adenocarcinoma (locally advanced)"+V+P+U,sub:"Perioperative FLOT chemotherapy + surgery now preferred for fit patients (ESOPEC 2025: median OS 66 vs 37 months vs CROSS) · CROSS chemoradiotherapy → surgery → adjuvant nivolumab remains an option when FLOT unsuitable · FLOT SE: neutropenia/febrile neutropenia, oxaliplatin neuropathy (cold-induced), diarrhoea, mucositis, docetaxel fluid retention"},
+  {t:"Squamous cell carcinoma"+V+P,sub:"Neoadjuvant chemoradiotherapy (CROSS: carboplatin + paclitaxel + 41.4 Gy, then surgery) — improved survival vs surgery alone, highest pathological complete response in SCC · DEFINITIVE chemoradiotherapy for cervical oesophagus (avoids laryngectomy), inoperable patients or those declining surgery, with surveillance ± salvage surgery · CROSS SE: myelosuppression, neuropathy (paclitaxel), oesophagitis"},
+  {t:"Adjuvant nivolumab"+V+P,sub:"CheckMate 577: after neoadjuvant chemoradiotherapy + R0 resection with RESIDUAL disease (≥ ypT1 or ypN1), SCC or adenocarcinoma → nivolumab 1 year doubled disease-free survival (22.4 vs 11.0 months) · immune side effects: pneumonitis, colitis, hepatitis, thyroiditis, adrenal insufficiency, rash"},
+  {t:"Oesophagectomy techniques"+V,sub:"IVOR LEWIS: abdomen + RIGHT THORACOTOMY, intrathoracic anastomosis (mid/distal tumours) · McKEOWN (3-stage): abdomen + chest + neck, CERVICAL anastomosis (more proximal tumours) · TRANSHIATAL: abdomen + neck, no thoracotomy (less lymphadenectomy) · minimally invasive/robotic increasingly used · stomach is the usual conduit (gastric pull-up)"},
+  {t:"Complications of oesophagectomy"+V,sub:"Anastomotic LEAK (mediastinitis), conduit ischaemia, PNEUMONIA/respiratory failure, atrial fibrillation, CHYLOTHORAX (thoracic duct), RECURRENT LARYNGEAL NERVE palsy (hoarseness, aspiration), anastomotic stricture, delayed gastric emptying, dumping · ERAS and high-volume centres reduce mortality"},
+  {t:"Palliation & metastatic disease"+V,sub:"MALIGNANT DYSPHAGIA: self-expanding metal STENT (fast relief, short life expectancy; risks migration, reflux, pain, bleeding) or brachytherapy/radiotherapy (more durable) · nutrition (feeding tube) · first-line systemic: platinum + fluoropyrimidine + immunotherapy by PD-L1 (nivolumab CPS ≥ 5 / pembrolizumab CPS ≥ 10 in adenocarcinoma) · HER2+ GOJ adenocarcinoma: trastuzumab (cardiotoxicity — monitor LVEF)"}
+ ]},
+
+ {t:"10 · Benign oesophageal lesions — surgical approach (syllabus)"+A,color:C.ben,c:[
+  K("Zenker (pharyngeal pouch) diverticulum",
+   ["Pulsion diverticulum through KILLIAN'S DEHISCENCE (between thyropharyngeus and cricopharyngeus) · elderly: cervical dysphagia, gurgling, HALITOSIS, regurgitation of undigested food, cough, aspiration"],
+   ["BARIUM SWALLOW (diagnostic) · avoid blind NG tube; careful endoscopy (perforation risk)"+V],
+   ["Treat the cricopharyngeus: flexible endoscopic septotomy, rigid endoscopic stapling/laser, Z-POEM, or open diverticulectomy + CRICOPHARYNGEAL MYOTOMY"+V]),
+  {t:"Epiphrenic & mid-oesophageal diverticula",sub:"Epiphrenic: pulsion, distal, usually from a motility disorder (achalasia) → myotomy ± diverticulectomy if symptomatic · mid-oesophageal: traction (TB/histoplasmosis nodes), usually asymptomatic"},
+  {t:"Leiomyoma",sub:"Commonest benign oesophageal tumour; submucosal smooth-muscle tumour, mid/distal · EUS (hypoechoic, muscularis propria); avoid biopsy if surgery planned · symptomatic or > 5 cm → thoracoscopic ENUCLEATION · GIST is rarer in the oesophagus (resect)"},
+  {t:"Hiatal hernia & GERD surgery",sub:"Sliding (type I) vs para-oesophageal (II–IV: risk of volvulus/strangulation → repair) · antireflux surgery for PPI-refractory/intolerant proven GERD or large hernia: laparoscopic NISSEN (360°) or partial (Toupet 270°, Dor) fundoplication · side effects: dysphagia, gas-bloat, inability to belch"},
+  {t:"Achalasia surgery",sub:"Laparoscopic Heller myotomy + partial fundoplication (Dor/Toupet) to prevent reflux · POEM: endoscopic myotomy, more reflux · end-stage megaoesophagus: oesophagectomy"},
+  {t:"Perforation (Boerhaave / iatrogenic)",sub:"Chest/epigastric pain after vomiting or endoscopy, surgical emphysema → CT with water-soluble oral contrast · NBM, broad-spectrum antibiotics + antifungal, PPI, drainage; stent/clips or surgical repair depending on site and contamination"}
+ ]},
+
+ {t:"11 · Investigations (least → most invasive)",color:C.inv,c:[
+  {t:"Bedside"+A,sub:"Water swallow test / formal swallow screen (stroke) · weight, nutrition, bloods: FBC (iron deficiency), ferritin, TSH, CK/AChR antibodies if neuromuscular suspected"},
+  {t:"Suspected OROPHARYNGEAL"+V,sub:"Flexible NASOPHARYNGOLARYNGOSCOPY (notes — sees naso-, oro- and hypopharynx in one test) · FEES (fibre-optic endoscopic evaluation of swallowing: secretions, residue, aspiration, no radiation) or VIDEOFLUOROSCOPY (modified barium swallow: oral + pharyngeal + upper oesophageal transit, silent aspiration) · CT/MRI neck if mass · neurology work-up"},
+  {t:"Suspected OESOPHAGEAL"+V,sub:"OGD + biopsies FIRST (cancer, stricture, EoE — biopsy even if normal mucosa; therapeutic dilation) · BARIUM SWALLOW as adjunct: Zenker, rings/webs, complex strictures, suspected achalasia (bird's beak), or if endoscopy not possible · HIGH-RESOLUTION MANOMETRY when OGD is normal → motility disorder (Chicago v4.0) · timed barium oesophagram/FLIP supportive · pH-impedance for reflux"+P},
+  {t:"Cancer staging",sub:"CT chest/abdomen → PET-CT → EUS → staging laparoscopy/bronchoscopy as indicated (branch 8)"}
+ ]},
+
+ {t:"12 · General management, aspiration & nutrition"+A,color:C.mgmt,c:[
+  {t:"Oropharyngeal dysphagia",sub:"Speech and language therapist assessment · posture (chin tuck), swallowing exercises · texture-modified diet + thickened fluids · treat the cause (pyridostigmine in myasthenia — SE: cramps, diarrhoea, salivation; levodopa optimisation in PD) · oral hygiene to reduce aspiration pneumonia"},
+  {t:"Nutrition",sub:"Screen for malnutrition · NG tube short term; PEG/RIG if > 4 weeks expected (stroke after 2–4 weeks, MND early before respiratory decline) · refeeding risk in severe weight loss (thiamine first, phosphate)"},
+  {t:"Aspiration pneumonia",sub:"Right lower lobe (upright) · antibiotics as for pneumonia; prevent with swallow assessment, upright feeding, oral care"},
+  {t:"Drugs to know (side effects)",sub:"PPIs (C. difficile, ↓Mg, ↓B12, fractures) · topical budesonide (candidiasis) · dupilumab (conjunctivitis) · botulinum toxin (chest pain, reflux, transient effect) · nitrates/nifedipine (headache, hypotension) · chemotherapy and nivolumab (branch 9) · pyridostigmine (cholinergic effects)"}
+ ]},
+
+ {t:"13 · Quick differentiators",color:C.diff,c:[
+  {t:"Oropharyngeal vs oesophageal",sub:"Oropharyngeal: can't initiate, cough/choke/nasal regurgitation within ~1 s, neuro signs → FEES/videofluoroscopy · oesophageal: food sticks seconds later, points to chest/neck → OGD"},
+  {t:"Dysphagia vs globus vs odynophagia",sub:"Globus: lump sensation, no obstruction, no weight loss, better with eating · odynophagia: pain — infection, pills, caustics, ulcerated tumour"},
+  {t:"Solids only vs solids + liquids",sub:"Solids only = mechanical (progressive: stricture/cancer; intermittent: ring/web/EoE) · solids + liquids from onset = motility (achalasia, spasm, scleroderma)"},
+  {t:"Achalasia vs pseudoachalasia",sub:"Same manometry/barium picture · pseudoachalasia: older, short history, rapid weight loss, resistance at the GOJ → CT/EUS for cancer"},
+  {t:"Achalasia vs scleroderma",sub:"Achalasia: LES high, fails to relax, little reflux · scleroderma: LES LOW and weak, severe reflux, Raynaud"},
+  {t:"SCC vs adenocarcinoma",sub:"SCC: upper/mid, smoking + alcohol, caustic, achalasia, Plummer–Vinson · adenocarcinoma: distal/GOJ, reflux, Barrett, obesity"},
+  {t:"Peptic stricture vs cancer",sub:"Stricture: years of heartburn, slow, little weight loss · cancer: weeks–months, rapid progression, weight loss, anaemia · biopsy every stricture"}
+ ]},
+
+ {t:"14 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"Definition (oropharyngeal and oesophageal)",sub:"Branches 2, 3, 5 ✓"},
+  {t:"Pathophysiology",sub:"Branches 1, 5, 7 ✓"},
+  {t:"Commonest and most relevant causes",sub:"Branches 3, 4, 6, 7, 8 ✓ (oesophageal causes added — notes cover only the ENT side)"},
+  {t:"Surgical approach to benign oesophageal lesions and oesophageal cancer (incl. staging)",sub:"Branches 8, 9, 10 ✓ (not in notes — added)"},
+  {t:"Differential diagnosis, investigations, treatment",sub:"Branches 11–13 ✓"},
+  {t:"Errors flagged (⚠)",sub:"'Perceived 15 s after' timing · goitre/thyrotoxicosis classed as oropharyngeal · 'most head and neck cancers arise from base of tongue and tonsils' (true for oropharyngeal cancers, not all H&N cancers)"},
+  {t:"Sources",sub:"PubMed: <a href='https://doi.org/10.1111/nmo.14058' target='_blank'>Chicago Classification v4.0 (2021)</a> · <a href='https://doi.org/10.1056/NEJMoa1112088' target='_blank'>CROSS, NEJM 2012</a> · <a href='https://doi.org/10.1056/NEJMoa2409408' target='_blank'>ESOPEC, NEJM 2025</a> · <a href='https://doi.org/10.1056/NEJMoa2032125' target='_blank'>CheckMate 577, NEJM 2021</a> · VeraHealth answers 3 Dec 2026 (citing UEG/ESNM 2025 dysphagia, ACG 2020 achalasia, ACG 2025 EoE, ESGE foreign body, ESMO 2025 oesophageal cancer update, NCCN 2023, BSG Barrett 2024)"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

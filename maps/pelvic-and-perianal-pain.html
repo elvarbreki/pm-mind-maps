@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pelvic & Perianal Pain Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pelvic & Perianal Pain</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. fissure, torsion, PID)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",proc:"#2f5fa8",anal:"#c2412d",scr:"#8e2a6e",appr:"#2b7a8c",life:"#c0262d",oth:"#c77d0a",chr:"#0f7a4a",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"PELVIC & PERIANAL PAIN",sub:"Anal/perianal · acute scrotal · acute pelvic pain in women · chronic pelvic pain syndromes. First rule out what kills or destroys an organ (ectopic, torsion, Fournier, AAA), then exclude pregnancy, then find the cause",c:[
+
+ {t:"1 · Anatomy & mechanisms (syllabus)"+A,color:C.def,c:[
+  {t:"Dentate (pectinate) line",sub:"ABOVE: visceral innervation (autonomic) → internal haemorrhoids, rectal lesions are PAINLESS (bleeding, prolapse) · BELOW: somatic (inferior rectal branch of pudendal, S2–S4) → fissure, thrombosed external haemorrhoid, abscess, cancer of the anal margin are very PAINFUL"},
+  {t:"Anal canal & sphincters",sub:"Internal sphincter = smooth muscle, involuntary, gives ~70% of resting tone (spasm in fissure) · external sphincter + puborectalis = striated, voluntary (pudendal n.) · anal glands open at the dentate line → origin of abscess and fistula (cryptoglandular theory)"},
+  {t:"Pelvic floor",sub:"Levator ani (pubococcygeus, puborectalis, iliococcygeus) + coccygeus · supplied by S3–S4 and pudendal n. · spasm → levator ani syndrome, proctalgia fugax, chronic pelvic pain"},
+  {t:"Pudendal nerve (S2–S4)",sub:"Runs through Alcock's canal → perineum, anus, external genitalia · compression/stretch (cycling, childbirth, chronic straining) → pudendal neuralgia, incontinence"},
+  {t:"Visceral vs somatic pelvic pain",sub:"Visceral (uterus, adnexa, bladder, rectum): dull, poorly localised, midline, nausea; via T10–L1 (sympathetic) and S2–S4 (parasympathetic) · parietal peritoneum/skin: sharp, well localised"},
+  {t:"Referred patterns",sub:"Testis (T10–T11) → periumbilical pain in torsion (examine the scrotum in every boy with abdominal pain!) · ureteral stone → groin, testis/labia · cul-de-sac blood/fluid or rectovaginal endometriosis → rectum (urge to defecate) · ovary → medial thigh (obturator n.) · uterus → low back/sacrum"}
+ ]},
+
+ {t:"2 · Proctology approach (notes)",color:C.proc,c:[
+  {t:"Principles",sub:"Patients are embarrassed and often say 'I have haemorrhoids' → never take it for granted · most diagnoses are made by HISTORY + EXAMINATION · bloody stool + haemorrhoids found → still exclude other causes (cancer!)"},
+  {t:"History for acute anal pain",c:[
+   {t:"Onset",sub:"After a hard bowel movement → fissure · gradual over hours → thrombosed external haemorrhoid or abscess · at night, sudden, seconds–minutes → proctalgia fugax"},
+   {t:"Character",sub:"Sharp, knife-like, during and after defecation (lasting hours) → fissure · dull, constant, throbbing → thrombosed haemorrhoid or abscess"},
+   {t:"Lump vs swelling",sub:"Tender blue lump → thrombosed external haemorrhoid · tender, red, indurated, fluctuant swelling ± fever → abscess"},
+   {t:"Bleeding",sub:"Bright red on paper or dripping → fissure, internal haemorrhoids · a few drops look dramatic: check Hb · blood mixed with stool / dark → think proximal (colonoscopy)"},
+   {t:"Red flags",sub:"Age > 50, weight loss, change in bowel habit, family history of CRC or IBD, recurrent abdominal pain/diarrhoea (IBD), no recent colonoscopy"}]},
+  {t:"Examination",c:[
+   {t:"Position",sub:"Prone jack-knife = best view, aligns examiner and patient laterality · left lateral decubitus (Sims) = acceptable alternative"},
+   {t:"Inspection",sub:"Separate buttocks · anal lesion = not completely visible on separation · perianal lesion = fully visible AND within 5 cm of the anal verge · > 5 cm = skin lesion unrelated to anorectal disease"},
+   {t:"Digital rectal exam",sub:"Mass in anal canal/low rectum, stricture (Crohn, surgery), sphincter tone and pelvic floor function · can't be replaced by anoscopy (distal lesions missed) · DEFER if fissure suspected (point tenderness at the tip of the finger) → re-examine in 4–8 weeks"},
+   {t:"DRE findings",sub:"Tender blue lump → thrombosed external haemorrhoid · tender indurated fluctuant swelling → abscess · small tag in anterior/posterior midline (sentinel pile) → chronic fissure"},
+   {t:"Anoscopy / rigid proctoscopy",sub:"Anoscopy → condylomata, anal neoplasm, internal haemorrhoids, fissure · rigid proctoscopy → rectal neoplasm location, proctitis · defer if fissure"},
+   {t:"Endoscopy",sub:"The exam is not complete without it · any anal bleeding → discuss and document endoscopy · colonoscopy preferred (polyps, cancer anywhere) · sigmoidoscopy enough if recent colonoscopy or complaint isolated to pelvis"}]},
+  {t:"Indications for colonoscopy (notes)",sub:"Family history of colon cancer · age > 50 (screening now starts at 45 in US guidelines" +U+") · blood in stool WITHOUT typical perianal symptoms (pain, itch), possibly after a surveillance period · + iron-deficiency anaemia, weight loss, change in bowel habit"+A},
+  {t:"Classification of perianal pain",c:[
+   {t:"Generalised perianal",sub:"Pruritus ani (hypersensitive cutaneous nociceptors; skin often normal) → less likely neoplastic than localised pain"},
+   {t:"Localised perianal",sub:"Skin trauma · thrombosed external haemorrhoid · perianal abscess · perianal neoplasm · (condylomata do NOT cause discomfort)"},
+   {t:"Anal canal",sub:"Fissure · anal cancer (can mimic fissure → DRE is mandatory, though not necessarily at the first visit) · STI ulcers · internal haemorrhoids generally do NOT hurt"}]},
+  {t:"Other complaints",c:[
+   {t:"Bleeding",sub:"Fissure, internal haemorrhoids, anal neoplasm · external haemorrhoids bleed only when thrombosed and extruding clot"},
+   {t:"Prolapse ('lump')",sub:"Patient strains on a commode in clinic · rectal prolapse = CONCENTRIC folds, full circumference · haemorrhoids = radial 'clusters' in quadrants, may look squamous/verrucous if chronic · young nulliparous women with chronic straining → stretch pudendal neuropathy"},
+   {t:"Pruritus",sub:"Often idiopathic, circumferential, skin normal · secondary: poor or excessive hygiene, leakage, fistula, haemorrhoids, dermatitis (contact, psoriasis, lichen sclerosus), fungal, pinworm, diabetes"+A},
+   {t:"Drainage",sub:"Fistula (pus/serosanguinous) · faecal incontinence (mucoid) · pilonidal (from the gluteal cleft, not perianal) · hidradenitis (purulent/bloody) · infected sebaceous cyst (central punctum)"}]}
+ ]},
+
+ {t:"3 · Anal & perianal causes",color:C.anal,c:[
+  K("Anal fissure",
+   ["Linear tear of anoderm distal to dentate line","90% POSTERIOR midline (10% anterior, more in women post-partum)","Tearing pain during and for hours after defecation, bright red blood on paper","Chronic (> 6–8 wk): sentinel pile, hypertrophied papilla, visible internal sphincter fibres"],
+   ["Clinical: gentle buttock separation is enough","Avoid DRE/anoscopy in the acute phase","LATERAL or multiple fissures → Crohn, TB, HIV, syphilis, herpes, anal cancer → EUA + biopsy"+A],
+   ["1st (acute and chronic): fibre + fluids, sitz baths, topical lidocaine"+A+V,"Chronic: topical diltiazem 2% bid × 6–8 wk first (or nifedipine 0.2–0.5%); GTN 0.2% bid is the alternative (equal healing, more headaches)"+A+U+V,"2nd: botulinum toxin A into the internal sphincter, usually 20–40 U divided both sides (no standard dose; healing ≈ 60–80%, no permanent incontinence)"+A+V,"Definitive: lateral internal sphincterotomy (healing ≈ 94–98%) — for refractory chronic fissure, or even first-line in healthy low-incontinence-risk patients wanting rapid cure; if incontinence risk → advancement flap / V-Y anoplasty"+A+V],
+   ["GTN: headache (up to 30%), hypotension; CI with PDE-5 inhibitors (sildenafil)","LIS: risk of minor incontinence → avoid/limit in women post-partum, elderly, low pressures, IBD"]),
+  K("Thrombosed external haemorrhoid",
+   ["Acute painful bluish perianal lump below dentate line","Pain peaks 48–72 h, then resolves over 7–10 days","May ulcerate and bleed (extruding clot)"],
+   ["Inspection: tender blue lump, covered by skin (anoderm)"],
+   ["< 72 h with severe pain: EXCISION under local anaesthesia (not incision — less recurrence)"+A+V,"> 72 h / improving: conservative — stool softeners, sitz baths, topical analgesics/nifedipine-lidocaine, oral analgesics"+A+V],
+   ["Simple incision and clot evacuation → higher recurrence/rebleed"]),
+  K("Internal haemorrhoids (Goligher grades)",
+   ["PAINLESS bright red bleeding (dripping, on paper) ± prolapse, mucus, itch","Pain suggests another cause (fissure, thrombosis, strangulated prolapse)"],
+   ["Grade I: bleed, no prolapse · II: prolapse, reduce spontaneously · III: need manual reduction · IV: irreducible","Anoscopy · colonoscopy if bleeding without typical features, > 45–50 y, FH, anaemia"],
+   ["All grades: fibre 25–35 g/day + water, avoid straining; flavonoids (diosmin) for acute symptoms"+A+V,"I–II (and selected III): office rubber band ligation (best office procedure); sclerotherapy, infrared coagulation"+A+V,"III–IV or failed banding: excisional haemorrhoidectomy (Milligan–Morgan/Ferguson) — lowest recurrence, most pain; alternatives: Doppler-guided ligation (HAL/THD), stapled haemorrhoidopexy"+A+V,"Strangulated/thrombosed grade IV: urgent excision"+A],
+   ["Banding CI: anticoagulation (relative) → delayed bleeding day 5–10; immunosuppression (pelvic sepsis: pain + fever + urinary retention after banding = emergency)","Pregnancy: conservative"]),
+  K("Anorectal abscess",
+   ["Gradual dull throbbing pain, worse sitting/defecation","Fever, malaise","Perianal: red tender fluctuant swelling · deep (ischiorectal, intersphincteric, supralevator): severe pain with little to see → DRE tender mass, urinary retention"],
+   ["Clinical (perianal)","CT or MRI pelvis (or EUA) for deep/supralevator, recurrent or atypical abscess, immunocompromised"+A],
+   ["PROMPT incision & drainage (don't wait for fluctuation) — cure ≈ treatment"+A+V,"Antibiotics only if: sepsis/fever, extensive cellulitis, immunosuppression or poorly controlled diabetes, deep/supralevator/recurrent or incompletely drained, Crohn (e.g. amoxicillin–clavulanate 875/125 mg bid or ciprofloxacin + metronidazole × 5–7 d) — routine antibiotics don't prevent fistula"+A+V,"Packing of cavity not needed routinely"+A],
+   ["≈ 30–50% develop a fistula afterwards","Diabetic/immunocompromised: risk of Fournier → drain early, broad antibiotics"]),
+  K("Anal fistula (fistula-in-ano)",
+   ["Chronic intermittent discharge (pus, blood) from external opening, itching, recurrent abscesses","Usually after an abscess"],
+   ["Goodsall rule: posterior external opening → curved track to posterior midline; anterior → straight radial track (exception: > 3 cm from verge)"+A,"Parks classification: intersphincteric (most common), trans-, supra-, extrasphincteric"+A,"Imaging of choice: pelvic MRI (or endoanal US) for complex/recurrent/Crohn"+A+V,"EUA with probe"],
+   ["Simple low (little sphincter): fistulotomy (laying open) — highest cure"+A+V,"Complex (> 30% external sphincter, anterior in women, Crohn, recurrent): sphincter-sparing — loose draining seton first, then LIFT, endorectal advancement flap; fibrin glue/plug lower success"+A+V],
+   ["Fistulotomy across too much sphincter → incontinence","Multiple/complex → think Crohn"]),
+  K("Perianal Crohn disease"+A,
+   ["Multiple, complex fistulas, abscesses, skin tags, fissures off-midline, strictures"],
+   ["Pelvic MRI + EUA (gold standard combination), colonoscopy"],
+   ["Drain sepsis first: EUA, drain abscess, place loose seton"+V,"Then anti-TNF (infliximab best evidence; adalimumab) + short antibiotic course (ciprofloxacin/metronidazole); lower-certainty alternatives ustekinumab, vedolizumab, upadacitinib (ACG 2025)"+V,"Darvadstrocel (stem cells): EU marketing authorisation withdrawn (2024) after negative ADMIRE-CD II → not routinely available"+U+V],
+   ["Fistulotomy only for simple low fistulas; avoid aggressive surgery","Screen TB/HBV before anti-TNF"]),
+  K("Pilonidal disease"+A,
+   ["Young hairy men, sitting jobs","Pain, swelling, discharge in the natal (gluteal) cleft — not perianal","Midline pits"],
+   ["Clinical"],
+   ["Acute abscess: incision & drainage (off-midline)"+V,"Chronic: excision with off-midline closure (Karydakis, Limberg/Bascom cleft lift) preferred over midline closure; minimally invasive (pit-picking, EPSiT, laser) options"+V,"Hair removal (laser) may reduce recurrence"+A+" · asymptomatic pits: no treatment"+V],
+   ["Midline primary closure → high recurrence/wound failure"]),
+  K("Hidradenitis suppurativa"+A,
+   ["Recurrent painful nodules, abscesses, sinus tracts, scarring in axillae, groin, perianal/perineum","Smoking, obesity"],
+   ["Clinical · Hurley stage I (nodules) – II (tracts, separated) – III (diffuse interconnected tracts)"],
+   ["Mild: topical clindamycin, oral tetracyclines; stop smoking, lose weight"+V,"Moderate–severe (Hurley II–III): approved biologics — adalimumab (160 mg d1, 80 mg d15, then 40 mg weekly), secukinumab 300 mg, bimekizumab 320 mg (IL-17A/F, approved 2024); screen TB/HBV"+U+V,"Surgery: deroofing, wide excision for Hurley III"+V],
+   ["Perianal HS vs Crohn fistulas: can coexist"]),
+  K("Proctalgia fugax"+A,
+   ["Sudden severe rectal pain lasting seconds to < 30 min, often at night, then complete relief","Weeks/months between attacks"],
+   ["Rome IV clinical diagnosis; normal exam; exclude organic causes"],
+   ["Reassurance, warm bath"+V,"Frequent attacks: inhaled salbutamol 200 µg at onset (limited evidence); topical GTN 0.2%; pelvic floor relaxation"+V],
+   []),
+  K("Levator ani syndrome (chronic proctalgia)"+A,
+   ["Dull aching/pressure in the rectum ≥ 30 min, worse sitting","Tender levator on posterior traction during DRE"],
+   ["Rome IV: chronic/recurrent pain ≥ 3 months + tenderness on traction of puborectalis; exclude other causes"],
+   ["Pelvic floor physiotherapy with biofeedback first; 2nd: electrogalvanic stimulation, trigger-point injection, botulinum toxin"+V,"Sitz baths, levator massage; amitriptyline"+V],
+   []),
+  K("Anal cancer"+A,
+   ["Bleeding, pain, mass, pruritus, discharge — mimics fissure/haemorrhoids","Inguinal nodes (below dentate line)"],
+   ["DRE + anoscopy + biopsy (EUA) · MRI pelvis, CT chest/abdomen or PET-CT, HIV test","Mostly squamous cell carcinoma, HPV 16/18"],
+   ["First line: chemoradiation (Nigro: mitomycin C + 5-FU or capecitabine, RT > 50 Gy) — sphincter preserving · metastatic: carboplatin + paclitaxel"+V,"Salvage abdominoperineal resection for persistent/recurrent disease"+V,"Small anal margin tumours: local excision"],
+   ["High risk: HIV (esp. MSM), transplant, HPV, smoking → screen with anal cytology/HPV ± high-resolution anoscopy; ANCHOR trial (NEJM 2022): treating HSIL cut progression to cancer by ~57% · HIV: start DARE/screening ≈ 35 y in MSM/transgender women, ≈ 45 y others"+U+V]),
+  K("Sexually transmitted proctitis / anal ulcers"+A,
+   ["Tenesmus, discharge, bleeding, pain · painful ulcers (HSV), painless chancre (syphilis)","MSM, receptive anal sex"],
+   ["NAAT rectal swab (gonorrhoea, chlamydia ± LGV), HSV PCR, syphilis serology, HIV"],
+   ["Empirical: ceftriaxone 500 mg IM single dose + doxycycline 100 mg bid × 7 days (21 days if LGV)"+V,"HSV: aciclovir/valaciclovir"],
+   []),
+  K("Rectal prolapse"+A,
+   ["Protrusion with defecation, mucus, incontinence or obstructed defecation","Elderly women, chronic straining"],
+   ["Concentric mucosal rings on straining (vs radial haemorrhoid clusters) · colonoscopy, ± defecography"],
+   ["Surgery: abdominal (laparoscopic ventral mesh rectopexy) for fit patients; perineal (Delorme, Altemeier) for frail"+V,"Incarcerated: reduce (sugar to reduce oedema) → elective repair"],
+   [])
+ ]},
+
+ {t:"4 · Acute scrotal pain",color:C.scr,c:[
+  {t:"Priority",sub:"Identify the 3 emergencies (all cause DIFFUSE scrotal pain): testicular torsion · acute epididymo-orchitis · Fournier gangrene. History: onset/timing, location, fever, LUTS, prior inguinal/scrotal surgery. Vital signs!"},
+  {t:"Algorithm (notes)",c:[
+   {t:"Fever, tachycardia, hypotension?",sub:"→ Fournier gangrene → urgent surgical evaluation"},
+   {t:"Cremasteric reflex ABSENT",sub:"→ presume torsion (reflex most reliable 30 months–12 y; less in adults → never use a single sign) · high-riding, horizontal testis, bell-clapper, marked swelling · classic → surgery on clinical grounds; unclear → scrotal US"},
+   {t:"Cremasteric reflex PRESENT",sub:"→ epididymo-orchitis or orchitis more likely"},
+   {t:"Localised pain",sub:"Posterior testis → epididymitis · anterosuperior pole + blue-dot sign → torsion of the appendix testis"},
+   {t:"Still unclear / not improving",sub:"Trauma, hernia, post-vasectomy, cancer, IgA vasculitis, idiopathic scrotal oedema, referred pain → scrotal US + urology"}]},
+  K("Testicular torsion",
+   ["Sudden severe unilateral pain (often wakes from sleep), nausea/vomiting","Peaks: neonates and puberty (12–18 y)","High-riding horizontal testis, absent cremasteric reflex","May present as abdominal pain only"],
+   ["Clinical; TWIST score (swelling 2, hard testis 2, absent cremasteric 1, N/V 1, high-riding 1): 5–7 → straight to exploration; 1–4 → urgent Doppler US if it won't delay treatment"+A+V,"Doppler US: absent/reduced flow, 'whirlpool sign' of the cord — don't delay surgery for imaging"+V],
+   ["EMERGENCY scrotal exploration: detorsion + orchiopexy, AND fixation of the contralateral testis (bell-clapper is bilateral)"+A+V,"Best salvage if detorsed < 6 h (≈ 90–100%); irreversible damage after ≈ 6 h, < 10% salvage > 24 h"+A+V,"Manual detorsion ('open the book', medial → lateral) only as a bridge if surgery delayed; still needs surgery"+A+V,"Non-viable testis → orchiectomy"+A],
+   ["Never wait for US if clinical suspicion is high","Normal flow on Doppler does not exclude intermittent torsion"]),
+  K("Acute epididymo-orchitis",
+   ["Gradual onset pain + swelling, posterior (epididymis first, then testis)","Fever, LUTS (dysuria, frequency), urethral discharge","Cremasteric reflex present; Prehn sign (relief on elevation) unreliable"],
+   ["Urinalysis, urine culture, NAAT for N. gonorrhoeae + C. trachomatis (first-void urine)","US if diagnosis uncertain (hyperaemia) — rule out torsion/abscess"],
+   ["Start EMPIRICAL antibiotics while awaiting results (flowchart):","Acutely ill → hospital management (IV)","STI risk, no insertive anal sex: ceftriaxone 500 mg IM single dose (1 g if ≥ 150 kg) + doxycycline 100 mg bid × 10 days"+V,"STI risk + insertive anal intercourse (enteric too): ceftriaxone 500 mg IM + levofloxacin 500 mg daily × 10 days"+V,"No STI risk (older men, LUTS/BPH, instrumentation): levofloxacin 500 mg daily × 10 days"+V,"European 2024 guideline uses ceftriaxone 1 g IM"+U+V,"Plus: scrotal elevation, NSAIDs, rest; treat partners; test for HIV/syphilis · no improvement in 72 h → reassess (torsion, abscess, infarction, resistance)"+A+V],
+   ["Fluoroquinolones: tendinopathy/rupture, QT prolongation, aortic aneurysm risk, C. diff; avoid in < 18 y","Doxycycline: photosensitivity, oesophagitis, CI pregnancy/children < 8"]),
+  K("Mumps orchitis",
+   ["Diffuse testicular swelling and tenderness, 4–8 days after parotitis","Local outbreak, constitutional symptoms, unvaccinated"],
+   ["Serology (IgM) / PCR (buccal swab)"],
+   ["Supportive: analgesia, ice, scrotal support"+A],
+   ["Complication: testicular atrophy, subfertility (bilateral)"]),
+  K("Fournier gangrene",
+   ["Necrotising fasciitis of perineum/genitals","Fever, tachycardia, hypotension; diffuse scrotal, groin, lower abdominal pain, tenderness, swelling","Pain out of proportion → then tense oedema beyond the involved skin, bullae, crepitus, subcutaneous gas, necrosis","Risk: diabetes, alcohol, obesity, immunosuppression, perianal abscess, SGLT2 inhibitors"+A],
+   ["CLINICAL diagnosis — don't delay surgery for imaging","CT: gas in soft tissue, extent"+A,"LRINEC score: low sensitivity → a low score doesn't exclude it"+A+V],
+   ["URGENT radical surgical debridement (repeat every 24–48 h)"+A+V,"Broad-spectrum IV: piperacillin–tazobactam 4.5 g q6–8h + vancomycin 15–20 mg/kg q8–12h (AUC-guided) ± clindamycin 900 mg q8h (toxin suppression); alternative carbapenem + vancomycin/linezolid; narrow on cultures"+A+V,"ICU resuscitation; diverting colostomy if faecal contamination; reconstruction later"+A],
+   ["Mortality ~20–30%","FDA warning: SGLT2 inhibitors (gliflozins) linked to Fournier — stop the drug"+A+V]),
+  K("Torsion of the appendix testis",
+   ["Boys 7–12 y","Gradual pain localised to the anterosuperior pole","'Blue dot sign' (minority)","Cremasteric reflex preserved"],
+   ["Clinical ± Doppler US (normal testicular flow, hyperechoic nodule)"],
+   ["Conservative: NSAIDs, rest, scrotal support — resolves in 1–2 weeks"+A+V,"Surgery only if diagnostic doubt with torsion"],
+   []),
+  K("Inguinal hernia (incarcerated/strangulated)",
+   ["Scrotal mass, pain mostly groin/abdomen","Bowel sounds in the scrotum; can't get above the swelling","Strangulated: severe pain, vomiting, obstruction, tender irreducible lump"],
+   ["Clinical; groin US or CT if uncertain"],
+   ["Strangulated → emergency surgery"+A,"Incarcerated without ischaemia: attempt gentle reduction, then early repair"+A],
+   []),
+  K("Testicular cancer",
+   ["Usually PAINLESS hard nodule; rapidly growing germ-cell tumours may bleed/infarct → acute pain","15–35 y, cryptorchidism"],
+   ["Scrotal US · tumour markers AFP, β-hCG, LDH"+A+" · CT staging"+A],
+   ["Radical INGUINAL orchiectomy"+A+" (never trans-scrotal biopsy)","Then surveillance / chemo (BEP) / RT by stage"+A],
+   ["Scrotal violation → changes lymphatic spread"]),
+  {t:"Other causes",sub:"Trauma (US to exclude rupture → surgery) · post-vasectomy pain · IgA vasculitis (HSP: purpura, arthralgia, abdominal pain, children) · acute idiopathic scrotal oedema (children, painless/mild, oedema without testicular tenderness) · referred pain (diagnosis of exclusion): AAA, urolithiasis, lumbar/sacral root, retrocaecal appendicitis, retroperitoneal tumour, post-herniorrhaphy"}
+ ]},
+
+ {t:"5 · Acute pelvic pain in women: approach",color:C.appr,c:[
+  {t:"Definition",sub:"Lower abdominal or pelvic pain < 3 months · > 1/3 of reproductive-age women have non-menstrual pelvic pain at some point · causes: reproductive, urinary, GI, also MSK, vascular, neurological"},
+  {t:"Algorithm (notes)",c:[
+   {t:"1 · Rapid preliminary assessment",sub:"General impression, vitals, pregnancy status, focused history, limited exam, bedside US, emergency CBC + type & crossmatch"},
+   {t:"2 · Haemodynamically unstable?",sub:"→ resuscitate, pregnancy test, transfer to ED immediately"},
+   {t:"3 · Pregnant?",sub:"→ refer urgently (ectopic until proven otherwise) · a pregnancy test is needed in almost ALL women of reproductive age, whatever contraception/sexual history (exceptions: hysterectomy, known pregnancy)"},
+   {t:"4 · Alarm findings / life-threatening condition?",sub:"Tachycardia ± hypotension, peritoneal signs → stabilise and triage (branch 6)"},
+   {t:"5 · Common conditions",sub:"Detailed history and exam, pelvic US, labs, urinalysis, STI screen, CBC with differential, blood cultures if systemic infection → treat and reassess"}]},
+  {t:"History",c:[
+   {t:"Location",sub:"Lateral → ovary/tube, or ureteral stone (UVJ) · right → appendicitis · left → diverticulitis/colitis (> 40 y) · radiating to rectum → cul-de-sac blood/fluid, rectovaginal endometriosis · central → uterus, both adnexa, bladder · diffuse → peritonitis (haemorrhage, infection), PID"},
+   {t:"Onset",sub:"SUDDEN → haemorrhage, ovarian torsion, stone, cyst rupture · GRADUAL → inflammatory/infectious (PID, appendicitis)"},
+   {t:"Character & triggers",sub:"Improves with voiding → bladder pain syndrome · worse with voiding → cystitis · periumbilical → RLQ → appendicitis · cyclic/related to menses → Mittelschmerz (mid-cycle), dysmenorrhoea, endometriosis · recurrent similar pain → IBD, BPS, endometriosis"},
+   {t:"Other",sub:"LMP & pregnancy chance · sexual history in private (STI, contraception, abortion, abuse) · recent surgery/uterine instrumentation (infection, perforation) · new drugs (anticholinergic → urinary retention) · opioid withdrawal / drug-seeking"}]},
+  {t:"Examination",c:[
+   {t:"General",sub:"Tachycardia, hypotension, rebound/guarding → surgical emergency (bleeding, ectopic, appendicitis, torsion) → immediate referral · then chest, back, extremities, then pelvic exam"},
+   {t:"External genitalia",sub:"Vesicles (HSV) · Bartholin abscess · imperforate hymen (haematocolpos) · FGM (UTI) · complete uterovaginal prolapse"},
+   {t:"Speculum",sub:"Discharge → cervicitis, endometritis, PID, vaginitis, foreign body · cervical bleeding → abortion · OPEN os → inevitable/incomplete abortion but does NOT exclude ectopic"},
+   {t:"Bimanual",sub:"Cervical motion tenderness → PID (also cystitis, appendicitis) · enlarged uterus → pregnancy, fibroids · painful unilateral adnexal mass → ectopic, TOA, cyst, torsion · CMT + uterine + adnexal tenderness together → PID"},
+   {t:"Rectal",sub:"Pain → thrombosed haemorrhoids, fissure, deep endometriosis, pelvic blood · mass → cancer, rectal endometriosis"}]},
+  {t:"Laboratory",sub:"β-hCG (positive: intrauterine, ectopic, rarely molar/cancer) · urinalysis (nitrites/pyuria → UTI; mild pyuria in appendicitis; haematuria → stone, haemorrhagic cystitis; ALL pregnant women) · first-void urine NAAT for gonorrhoea/chlamydia · cervical tests (GC, CT, trichomonas, BV) · CBC (+ fibrinogen/coagulation if massive bleed or sepsis → DIC) · type & crossmatch (Rh-negative pregnant → anti-D) · blood cultures if disseminated infection" + W + " (notes say 'nitrates' — the dipstick tests NITRITES)"},
+  {t:"Imaging",sub:"Pelvic US (transvaginal + transabdominal) = first line · free fluid = blood until proven otherwise (ruptured ectopic, ruptured cyst, trauma) · positive hCG → locate the pregnancy, fetal heart · definite IUP → ectopic unlikely (except IVF: heterotopic) · ectopic probable: complex adnexal mass, extrauterine yolk sac/embryo, tubal ring, empty uterus, free fluid · CT abdomen/pelvis if non-gynae cause more likely (SBO, appendicitis, stone, diverticulitis) or US equivocal · MRI: adnexal malignancy, degenerating fibroid, pregnant with non-diagnostic US"},
+  {t:"Surgery (laparoscopy)",sub:"Diagnostic AND therapeutic for torsion, ectopic, ruptured cyst with bleeding, TOA, appendicitis · persistent pain without diagnosis → shared decision on diagnostic laparoscopy"}
+ ]},
+
+ {t:"6 · Life-threatening causes (women)",color:C.life,c:[
+  K("Ectopic pregnancy (ruptured = critical)",
+   ["Missed period, lateral pelvic pain, vaginal spotting (may be absent)","Risk: previous ectopic, PID, tubal surgery, infertility/IVF, IUD in situ, smoking","Rupture: shoulder-tip pain, syncope, shock, peritonism"],
+   ["Quantitative β-hCG + TVUS · above discriminatory zone (~1,500–3,500) with empty uterus → ectopic until proven otherwise · T&C · laparoscopy"],
+   ["Unstable → resuscitation + emergency laparoscopy (salpingectomy)"+A,"Stable, unruptured, hCG < 5,000 (ideally < 1,500), mass < 3.5–4 cm, no fetal heart: methotrexate 50 mg/m² IM, hCG day 4 and 7 (needs ≥ 15% fall)"+A+V,"Otherwise laparoscopic salpingectomy (salpingostomy if contralateral tube damaged)"+A,"Anti-D if Rh-negative"+A],
+   ["MTX CI: haemodynamic instability, rupture, breastfeeding, liver/renal/haematological disease, immunodeficiency, active lung disease, PUD","Open os does not exclude ectopic"]),
+  K("Ruptured ovarian cyst (haemorrhagic)",
+   ["Abrupt lateral pain, often during intercourse or exercise, mid/late cycle","Light-headedness if bleeding severe; rectal pain (blood in cul-de-sac), N/V","Hypotension, tachycardia, possible peritonitis"],
+   ["Pelvic US: free fluid, cyst · CBC, T&C · hCG negative","Exam may not match the volume of blood"],
+   ["Stable: analgesia, observation, serial Hb"+A,"Unstable/ongoing bleeding: laparoscopy (cystectomy, haemostasis)"+A],
+   ["Anticoagulated patients bleed more"]),
+  K("Ovarian (adnexal) torsion",
+   ["Sudden moderate–severe lateral pain + nausea/vomiting","Known ovarian mass/cyst (> 5 cm), or enlarged ovary (stimulated, pregnancy)","May be intermittent (pain comes and goes)"],
+   ["US with Doppler: enlarged oedematous ovary, peripheral follicles, whirlpool sign","NORMAL Doppler flow does NOT exclude torsion (dual blood supply)"+V,"Diagnosis confirmed at laparoscopy"],
+   ["Emergency laparoscopic DETORSION, preserve the ovary even if it looks dark/ischaemic (most recover)"+A+V,"± cystectomy; oophorectomy only if necrotic/malignant or postmenopausal"+A],
+   ["Don't delay surgery because of normal flow"]),
+  K("Appendicitis",
+   ["Pain < 48 h: periumbilical → RLQ, anorexia, nausea/vomiting, low-grade fever","Pregnancy: pain higher (RUQ)"],
+   ["US first (young women, pregnancy), CT if equivocal; MRI in pregnancy","Mild pyuria possible"],
+   ["Laparoscopic appendicectomy; antibiotics-first possible in selected uncomplicated (see Abdominal Pain map)"+A],
+   ["Tenderness minimal early or with retrocaecal/pelvic appendix"]),
+  K("PID / tubo-ovarian abscess",
+   ["Usually bilateral lower pain, may start acutely within 48 h; vaginal discharge, fever, dyspareunia, post-coital bleeding","Risk: new/multiple partners, partner with STI, previous PID, recent IUD insertion (first 3 weeks)"],
+   ["Minimum criteria (CDC): cervical motion OR uterine OR adnexal tenderness in a sexually active woman → treat","NAAT GC/CT, saline microscopy (WBCs), hCG, CBC, ESR/CRP, HIV/syphilis","TVUS → TOA (complex adnexal mass)","History/exam often unreliable"],
+   ["Outpatient (CDC 2021): ceftriaxone 500 mg IM single dose + doxycycline 100 mg bid × 14 d + metronidazole 500 mg bid × 14 d"+A+V,"Inpatient: ceftriaxone 1 g IV daily + doxycycline + metronidazole (or cefoxitin + doxycycline; or clindamycin + gentamicin)"+A+V,"Admit: TOA, pregnancy, severe illness/high fever, vomiting, no response to oral therapy in 72 h, surgical emergency not excluded"+A,"TOA: IV antibiotics; drainage (IR/laparoscopy) if > 7–8 cm, no improvement in 48–72 h, or rupture"+A+V,"Treat partners (last 60 days); IUD can stay in"+A],
+   ["Fitz-Hugh–Curtis: RUQ perihepatitis","Complications: infertility, ectopic, chronic pelvic pain"]),
+  K("Diverticulitis",
+   ["LLQ pain, fever, > 40 y, change in bowel habit"],
+   ["CT with contrast (complications: abscess, perforation)"],
+   ["Uncomplicated, immunocompetent: antibiotics can be omitted (see Abdominal Pain map)"+A],
+   []),
+  K("Ureteral obstruction (stone)",
+   ["Acute colicky lateral pain radiating to groin/labia, nausea/vomiting, restless","UVJ stone → localised pelvic pain mimicking appendicitis/adnexal disease"],
+   ["Urinalysis: haematuria in ≈ 80% · renal US (hydronephrosis) · non-contrast CT (low-dose) gold standard"],
+   ["NSAIDs first-line (diclofenac/ketorolac); alpha-blocker (tamsulosin) for distal stones 5–10 mm"+A,"Infected obstructed kidney (fever + obstruction) → URGENT decompression (stent/nephrostomy) + antibiotics"+A],
+   []),
+  K("Complicated UTI / pyelonephritis",
+   ["Dysuria, urgency, frequency, suprapubic pain; flank pain, fever, vomiting if pyelonephritis"],
+   ["Urinalysis + culture (WBCs also in PID/appendicitis)"],
+   ["Pyelonephritis: ceftriaxone or a fluoroquinolone by local resistance (see Abdominal Pain map)"+A],
+   []),
+  K("Ruptured AAA (older patients)",
+   ["Back/flank/groin pain, shock, pulsatile mass"],
+   ["Bedside US; CTA if stable"],
+   ["Permissive hypotension, emergency EVAR/open repair"+A],
+   [])
+ ]},
+
+ {t:"7 · Other common causes by system",color:C.oth,c:[
+  {t:"Gynaecological, infectious",sub:"PID · endometritis (post-partum, post-procedure: fever, uterine tenderness, foul lochia) · salpingitis · TOA"},
+  K("Primary dysmenorrhoea"+A,
+   ["Cramping central pain starting with menses, 1–3 days; teens/20s; prostaglandin-mediated"],
+   ["Clinical; US if atypical (secondary: endometriosis, adenomyosis, fibroids, IUD)"],
+   ["NSAIDs (ibuprofen 400 mg tid, naproxen, mefenamic acid) starting 1–2 days before"+V,"Combined hormonal contraception or LNG-IUS"+V,"Heat"],
+   ["NSAID CI: PUD, renal impairment, asthma (aspirin-sensitive)"]),
+  K("Endometriosis"+A,
+   ["Cyclic pelvic pain, secondary dysmenorrhoea, deep dyspareunia, dyschezia, dysuria, infertility","Rectal pain if rectovaginal disease"],
+   ["Clinical + imaging: TVUS (endometrioma, deep disease) or MRI — ESHRE 2022: laparoscopy NO longer the gold standard for diagnosis; reserve if imaging negative and empirical treatment fails"+U+V],
+   ["1st: NSAIDs + hormonal: continuous combined pill, progestogens (dienogest 2 mg/day, norethisterone acetate, DMPA, etonogestrel implant), LNG-IUS"+V,"2nd: GnRH agonists (+ add-back) or GnRH ANTAGONISTS: elagolix 150 mg daily (≤ 24 months) or 200 mg bid (≤ 6 months); relugolix combination (relugolix 40 mg + estradiol 1 mg + norethisterone acetate 0.5 mg daily)"+U+V,"Surgery: laparoscopic excision (pain, endometrioma, infertility, deep disease)"+V],
+   ["GnRH: bone loss, hot flushes → add-back therapy, limit duration","Combined pill CI: VTE, migraine with aura, smoker > 35"]),
+  {t:"Mittelschmerz"+A,sub:"Mid-cycle unilateral pain (follicle rupture), hours–2 days, small free fluid on US; NSAIDs, reassurance; recurrent → suppress ovulation (pill)"},
+  {t:"Fibroids (leiomyoma)",sub:"Degeneration (red degeneration in pregnancy) or torsion of pedunculated fibroid → acute pain, fever, ↑WBC · US/MRI · NSAIDs, surgery if torsion"+A},
+  {t:"Adenomyosis",sub:"Heavy painful periods, enlarged boggy tender uterus, parous women 40s · MRI/US · LNG-IUS, hysterectomy"+A},
+  {t:"Bartholin abscess"+A,sub:"Painful fluctuant swelling at 4 or 8 o'clock of the labia · I&D with Word catheter or marsupialisation · biopsy > 40 y (cancer)"},
+  {t:"Other gynae",sub:"Endosalpingiosis · uterine perforation (after procedure) · Asherman syndrome · neoplasm"},
+  {t:"Pregnancy-related (see gynaecology notes)",sub:"1st trimester: threatened/incomplete/septic abortion, ectopic incl. heterotopic, corpus luteum haematoma · later: preterm labour, chorioamnionitis, abruption, degenerating fibroid, appendicitis, round ligament stretch · post-partum: endometritis, wound infection, ovarian vein thrombosis"},
+  {t:"Gastrointestinal",sub:"Appendicitis · IBS · diverticulitis · IBD · faecal impaction/constipation · gastroenteritis · mesenteric lymphadenitis · adhesions · perforation · obstruction · incarcerated hernia · ischaemic bowel · Hirschsprung, intussusception, Meckel (children)"},
+  {t:"Urinary",sub:"Cystitis · pyelonephritis · bladder pain syndrome · stones · urinary retention (anticholinergics, opioids, post-op) · bladder cancer"},
+  {t:"Vascular",sub:"AAA/dissection · sickle cell crisis · septic pelvic thrombophlebitis · ovarian vein thrombosis (post-partum, right side, fever → CT; anticoagulation + antibiotics) · pelvic congestion syndrome (dull pain worse standing, varices)"+A},
+  {t:"Musculoskeletal",sub:"Muscle strain · abdominal wall haematoma or infection · inguinal/femoral hernia · pelvic fracture · myofascial pain (Carnett sign positive)"},
+  {t:"Neurological",sub:"Herpes zoster (before rash) · anterior cutaneous nerve entrapment (ACNES) · abdominal epilepsy, abdominal migraine · pudendal neuralgia"},
+  {t:"Psychiatric / social",sub:"Depression, somatisation, narcotic seeking · domestic violence, sexual abuse (ask in private!)"},
+  {t:"Other (systemic)",sub:"Familial Mediterranean fever · porphyria · lead poisoning · TRAPS"}
+ ]},
+
+ {t:"8 · Chronic pelvic & perianal pain syndromes",color:C.chr,c:[
+  {t:"Approach (EAU flowchart)",sub:"History + exam → symptoms of a well-known disease? YES → specific-disease-associated pelvic pain → treat per its guideline · NO → chronic primary pelvic pain syndrome → organ-specific symptoms? → phenotype (urology, gynaecology, GI, neurology, sexology, pelvic floor) · no organ symptoms → general pain management"},
+  {t:"Definition",sub:"Chronic/recurrent pain ≥ 3 (of the last 6) months in pelvic structures, no proven infection or other obvious pathology, often with LUTS, sexual, bowel, gynaecological and psychological consequences → huge QoL impact"},
+  K("Prostate pain syndrome (CP/CPPS)",
+   ["Pain perceived in the prostate region (perineum, penis, suprapubic, ejaculatory pain) ≥ 3 of last 6 months","± LUTS, sexual dysfunction","No proven infection"],
+   ["NIH-CPSI (pain, urinary, QoL) and IPSS","Urine culture (+ Meares–Stamey 2/4-glass test to exclude chronic bacterial prostatitis)"+A,"Uroflowmetry (voiding problems)","Transrectal US (prostatic abscess)","UPOINT phenotyping: Urinary, Psychosocial, Organ-specific, Infection, Neurologic/systemic, Tenderness of muscles"+A+V],
+   ["Multimodal, phenotype-directed (UPOINT)"+V,"Alpha-blockers: 4–6-week trial in alpha-blocker-naïve patients with voiding symptoms, early disease (tamsulosin 0.4 mg daily, up to 0.8 mg)"+V,"Antibiotics: ONE culture-directed course only if treatment-naïve or infection documented; no repeated empirical courses"+A+V,"NSAIDs (short-term)","Pentosan polysulfate: notes list it, but it is NOT a standard CP/CPPS treatment — its role is in bladder pain syndrome"+W+V,"Pelvic floor physiotherapy, acupuncture, CBT; neuromodulators (amitriptyline, pregabalin) for neuropathic features"+A+V],
+   ["Alpha-blockers: orthostatic hypotension, retrograde ejaculation, floppy iris syndrome (tell the ophthalmologist before cataract surgery)"]),
+  K("Bladder pain syndrome / interstitial cystitis",
+   ["Persistent pain perceived in the bladder, WORSE with filling, relieved by voiding","+ day/night frequency, urgency","No infection or other pathology; mostly women"],
+   ["Urine culture, uroflowmetry, voiding diary, urine cytology (exclude CIS)"+A,"Cystoscopy with hydrodistension (ESSIC): Hunner lesions (inflamed red patches) or glomerulations; biopsy"],
+   ["Conservative first: education, diet (avoid caffeine, acidic foods, alcohol), stress management, pelvic floor physiotherapy (avoid strengthening exercises)"+A+V,"Oral: amitriptyline 10–25 mg at night (titrate), hydroxyzine 10–25 mg at night, cimetidine 400 mg bid, pentosan polysulfate 100 mg tid on an empty stomach (slow onset 3–6 months)"+V,"Intravesical: DMSO 50% weekly × 6; alkalinised heparin (10,000–20,000 U) + lidocaine; hyaluronic acid/chondroitin"+V,"Hunner lesions: cystoscopic fulguration or resection ± intralesional triamcinolone — preferred over repeated instillations"+V,"Refractory: intradetrusor botulinum toxin, sacral neuromodulation, ciclosporin; cystectomy last resort"+V],
+   ["Pentosan polysulfate: pigmentary MACULOPATHY (may be irreversible, cumulative dose) → baseline and periodic retinal exams"+U+V,"Pentosan: weak anticoagulant effect, rectal bleeding"]),
+  K("Genital (scrotal) pain syndrome",
+   ["Pain localised in scrotal organs: testicular pain syndrome or epididymal pain syndrome (incl. post-vasectomy)","± urinary or sexual symptoms; no infection"],
+   ["Like BPS but semen culture (instead of urine) and scrotal US (instead of cystoscopy)","Spermatic cord block: diagnostic + predicts surgical success"+A],
+   ["General chronic pain approach: paracetamol, NSAIDs, TCAs, gabapentin/pregabalin, topical capsaicin, opioids (cautiously), nerve blocks"+V,"Pelvic floor physiotherapy"+A,"Surgery if refractory: microsurgical denervation of the spermatic cord (best success), epididymectomy, vasectomy reversal; orchiectomy last resort"+V],
+   ["TCAs: anticholinergic effects, QT, overdose toxicity · gabapentinoids: sedation, dizziness, misuse","Orchiectomy often fails to relieve pain"]),
+  K("Urethral pain syndrome",
+   ["Chronic/recurrent pain perceived in the urethra; men and women; no infection"],
+   ["Uroflowmetry, voiding diary, pelvic floor muscle testing, phenotyping"],
+   ["Empirical, as for BPS/PPS (amitriptyline, alpha-blockers, pelvic floor physiotherapy)"+V],
+   []),
+  K("Pudendal neuralgia"+A,
+   ["Burning/stabbing pain in the pudendal territory (penis/clitoris to anus), WORSE SITTING, better standing or on a toilet seat","Cyclists, after childbirth/pelvic surgery"],
+   ["Nantes criteria (all 5): pain in pudendal territory · worse sitting · doesn't wake the patient at night · no objective sensory loss · relief with pudendal nerve block"+V],
+   ["Avoid triggers (cushions with hole), pelvic floor physiotherapy"+V,"Neuropathic drugs: amitriptyline, gabapentin, pregabalin, duloxetine"+V,"CT-guided pudendal block (local anaesthetic ± steroid); refractory → surgical decompression, neuromodulation"+V],
+   []),
+  {t:"Chronic perianal pain",sub:"Levator ani syndrome, proctalgia fugax, coccygodynia, pudendal neuralgia · exclude chronic fissure, occult abscess/fistula, cancer, Crohn (MRI pelvis, EUA)"+A}
+ ]},
+
+ {t:"9 · Quick differentiators",color:C.diff,c:[
+  {t:"Fissure vs thrombosed haemorrhoid vs abscess",sub:"Fissure: sharp pain with defecation, bright blood on paper, posterior midline tear · thrombosed external haemorrhoid: sudden tender BLUE LUMP, pain peaks 48–72 h · abscess: gradual throbbing pain, fever, red fluctuant SWELLING (deep abscess: little to see, DRE tender mass)"},
+  {t:"Internal haemorrhoids vs rectal prolapse",sub:"Radial clusters in quadrants vs concentric circumferential rings · haemorrhoids: painless bleeding · prolapse: mucus, incontinence"},
+  {t:"Torsion vs epididymo-orchitis",sub:"Torsion: sudden, young (puberty), vomiting, high-riding horizontal testis, ABSENT cremasteric reflex, ↓flow · epididymitis: gradual, fever, LUTS/discharge, posterior tenderness, reflex present, ↑flow · torsion of appendix: anterosuperior pole, blue dot, testis normal"},
+  {t:"Ectopic vs ruptured cyst vs torsion",sub:"All sudden lateral pain · ectopic: hCG positive, empty uterus, free fluid · ruptured cyst: hCG negative, mid/late cycle, after sex, free fluid · torsion: hCG negative, mass > 5 cm, vomiting, may be intermittent, Doppler may be normal"},
+  {t:"PID vs appendicitis",sub:"PID: bilateral, discharge, CMT, sexually active, starts around/after menses · appendicitis: migration to RLQ, anorexia, vomiting, unilateral (CMT possible with pelvic appendix) → US/CT"},
+  {t:"Prostate vs bladder pain syndrome",sub:"PPS: men, perineal/ejaculatory pain, NIH-CPSI, TRUS · BPS: pain with bladder FILLING relieved by voiding, cystoscopy + hydrodistension (Hunner lesions)"},
+  {t:"Fournier vs cellulitis",sub:"Fournier: pain out of proportion, systemic toxicity, crepitus, bullae, skin necrosis, oedema beyond erythema → surgery NOW"}
+ ]},
+
+ {t:"10 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"Pelvic and perineal anatomy",sub:"Branch 1 (added) ✓"},
+  {t:"Pathophysiology of pelvic/perineal pain",sub:"Branch 1 (visceral vs somatic, dentate line, referred pain) ✓"},
+  {t:"Surgical (incl. proctologic), GI and urological causes",sub:"Branches 3, 4, 6, 7, 8 ✓"},
+  {t:"Principles of the surgical approach",sub:"I&D, fistulotomy/seton, haemorrhoidectomy, sphincterotomy, scrotal exploration + orchiopexy, debridement, laparoscopy (branches 3–6) ✓"},
+  {t:"Physical examination of pelvis & perineum",sub:"Branches 2 and 5 (positions, inspection zones, DRE, anoscopy, speculum, bimanual) ✓"},
+  {t:"Differential diagnosis, investigations, treatment",sub:"Cards in branches 3–8 + branch 9 ✓"},
+  {t:"Sources for updates",sub:"VeraHealth answers 24 Nov 2026 (citing ASCRS 2022–2024 clinical practice guidelines for anal fissure, haemorrhoids, anorectal abscess/fistula, pilonidal disease; Rome IV; CDC 2021 STI guidelines; EAU 2024/2025 chronic pelvic pain & paediatric urology; AUA 2022 IC/BPS; ESHRE 2022 endometriosis; WSES 2023 necrotising soft-tissue infections) · <a href='https://doi.org/10.1056/NEJMoa2201048' target='_blank'>ANCHOR, NEJM 2022</a>"}
+ ]}
+]};
+
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hypertension & Hypotension Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.tl{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hypertension &amp; Hypotension</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. aldosteronism, labetalol, midodrine)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+      <span><span class="tl">TLOC</span> = from your TLOC notes (4 Dec)</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",epi:"#2f5fa8",sec:"#c0262d",dx:"#2b7a8c",abpm:"#1f8a70",tgt:"#0f7a4a",life:"#3d6b2e",drug:"#c77d0a",strat:"#8e2a6e",emerg:"#c2412d",preg:"#a83279",oh:"#6b4fa0",ohtx:"#4a3a8c",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const T=' <span class=tl>TLOC</span>', A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"HYPERTENSION & HYPOTENSION",sub:"HTN = office BP ≥ 140/90 on ≥ 2 visits (confirm out-of-office) · 90% essential · look for organ damage + secondary causes · most patients: start a single-pill dual combination · OH = SBP ↓ ≥ 20 or DBP ↓ ≥ 10 within 3 min of standing · notes follow ESC 2018 — updates to ESC 2024 / ESH 2023 marked",c:[
+
+ {t:"1 · Definitions & BP measurement",color:C.def,c:[
+  {t:"Hypertension (notes, ESC 2018)",sub:"Office SBP ≥ 140 and/or DBP ≥ 90 mmHg on ≥ 2 measurements at ≥ 2 visits · normal < 130/85, optimal < 120/80 · mixed HTN = both raised · isolated systolic HTN = SBP ≥ 140 with DBP < 90 (elderly, aortic stiffness, often with orthostatic hypotension)"},
+  {t:"ESC 2018 grades (notes table)",sub:"Optimal < 120/80 (check every 5 y) · normal 120–129/80–84 (every 3 y) · high-normal 130–139/85–89 (yearly; drugs only if very high CV risk/CAD) · grade 1 140–159/90–99 · grade 2 160–179/100–109 · grade 3 ≥ 180/≥ 110"},
+  {t:"ESC 2024 categories"+U+V+P,sub:"NON-ELEVATED < 120/70 · ELEVATED 120–139 and/or 70–89 · HYPERTENSION ≥ 140/90 · elevated BP: drugs if high CV risk (10-y risk ≥ 10%, CVD, CKD, diabetes) after 3 months of lifestyle measures without control"+A},
+  {t:"Measurement technique (notes)",sub:"Seated after 5 min rest, back supported, arm at heart level, correct cuff · both arms at first visit — difference > 15 mmHg suggests subclavian stenosis/atheromatous disease (notes) · ≥ 3 visits for screening · check standing BP for orthostatic hypotension in elderly/diabetics"+A},
+  {t:"White-coat hypertension (notes)",sub:"Raised office BP but normal out-of-office BP · anxiety/alerting reaction to the physician; less with nurse measurement · confirm with ABPM · no drugs if low risk; lifestyle + follow-up (↑ risk of sustained HTN)"+A},
+  {t:"Masked hypertension (notes)",sub:"Normal office BP but raised out-of-office BP · ~15% of those normal in clinic, mostly young smokers (notes) · same risk as sustained HTN → treat"+A},
+  {t:"Epidemiology (notes)"+W,sub:"Prevalence 30–45% of adults, > 60% over 60 y · notes also say 'incidence of 21–25%' — that is a PREVALENCE figure, and it conflicts with the 30–45% given later; use 30–45%"}
+ ]},
+
+ {t:"2 · Aetiology & complications",color:C.epi,c:[
+  {t:"Essential (primary) HTN (notes)",sub:"~90% · unknown cause, strong heredity · polygenic (genes + environment: salt, obesity, alcohol, inactivity, stress) · monogenic forms rare (RAAS/ENaC mutations — branch 3)"},
+  {t:"Secondary HTN (notes)",sub:"5–10% · known, potentially curable cause · suspect in: young (< 40 y) with grade 2–3 HTN, sudden onset or worsening in older patients, resistant HTN, hypokalaemia, severe HMOD for duration, paroxysms, unprovoked hypokalaemia"+A},
+  {t:"Causes by age (notes)",sub:"Children/adolescents: renal parenchymal disease, coarctation, genetic syndromes · 18–40 y: renal parenchymal disease, fibromuscular dysplasia · adults: primary aldosteronism, OSA, Cushing, phaeochromocytoma, renal parenchymal, atherosclerotic renovascular · > 65 y: atherosclerotic renovascular, renal parenchymal"},
+  {t:"Most common causes"+W+V,sub:"Notes: most common secondary cause = renal disease ✓ · notes: 'most common endocrine cause = hormonal contraceptives' ✗ — oral contraceptives are a DRUG-induced cause · PRIMARY ALDOSTERONISM is the most common (potentially curable) endocrine cause"},
+  {t:"Complications — HMOD (notes)",sub:"LV hypertrophy → HFpEF/HF · ischaemic heart disease · AF"+A+" · ischaemic stroke, intracerebral haemorrhage, vascular dementia"+A+" · CKD/ESRD · hypertensive retinopathy · aortic aneurysm/dissection"+A+" · peripheral arterial disease"+A}
+ ]},
+
+ {t:"3 · Secondary hypertension",color:C.sec,c:[
+  K("Primary aldosteronism"+A,
+   ["Resistant or grade 2–3 HTN, hypokalaemia (minority!), metabolic alkalosis, adrenal incidentaloma, HTN + AF, OSA, family history of early stroke"],
+   ["Screen: aldosterone/renin ratio (correct K first; MRAs/diuretics interfere; OCPs interfere)"+V,"ESC 2024: consider screening ALL adults with confirmed HTN (class IIa)"+V+U,"Confirm (saline infusion/captopril test) → adrenal CT → adrenal vein sampling before surgery"],
+   ["Unilateral (Conn adenoma): laparoscopic adrenalectomy · bilateral hyperplasia: MRA — spironolactone 25–100 mg (gynaecomastia, hyperkalaemia) or eplerenone"]),
+  K("Renovascular hypertension"+A,
+   ["FIBROMUSCULAR DYSPLASIA: young women, 'string of beads', mid/distal renal artery","ATHEROSCLEROTIC: older smokers/vasculopaths, abdominal bruit, flash pulmonary oedema, kidney size asymmetry > 1.5 cm, creatinine rise > 30% after ACEi/ARB"],
+   ["Duplex ultrasound (notes: bruits + echography) → CT/MR angiography"],
+   ["FMD: percutaneous angioplasty WITHOUT stent · atherosclerotic: best medical therapy (statin, antiplatelet, BP control incl. ACEi/ARB with monitoring); stenting only in selected (flash oedema, rapidly declining GFR) — routine stenting no benefit"],
+   ["ACEi/ARB contraindicated in BILATERAL renal artery stenosis or stenosis of a solitary kidney (notes)"]),
+  K("Phaeochromocytoma / paraganglioma"+A,
+   ["Paroxysms: headache, sweating, palpitations, pallor, anxiety (notes: repetitive episodes) · sustained or paroxysmal HTN, orthostatic hypotension, hyperglycaemia","MEN2, VHL, NF1 (café-au-lait spots — notes), SDH mutations"],
+   ["Plasma free metanephrines (or 24-h urinary fractionated metanephrines) → CT/MRI → functional imaging (68Ga-DOTATATE PET/MIBG) · genetic testing"],
+   ["ALPHA-blockade first (phenoxybenzamine or doxazosin) for 10–14 days + high salt/fluid → then β-blocker if tachycardic → laparoscopic adrenalectomy · crisis: IV phentolamine"],
+   ["NEVER start a β-blocker before α-blockade (unopposed α vasoconstriction → hypertensive crisis) · avoid metoclopramide, glucocorticoids and contrast-induced triggers"]),
+  K("Renal parenchymal disease (notes)",
+   ["Most common secondary cause · acute GN, chronic pyelonephritis, obstructive nephropathy/hydronephrosis, polycystic kidneys (palpable kidneys), diabetic nephropathy"],
+   ["Urinalysis, albumin:creatinine ratio, creatinine/eGFR, renal ultrasound"],
+   ["ACEi/ARB (antiproteinuric), salt restriction, SGLT2 inhibitor in CKD; loop diuretic if eGFR < 30 for volume"+A]),
+  K("Coarctation of the aorta (notes)",
+   ["Young patient · upper-limb HTN, arm BP > leg BP, radio-femoral delay, interscapular murmur · association: bicuspid aortic valve, Turner syndrome"+A],
+   ["Echo → CT/MR angiography; CXR rib notching (not exam-tested)"+A],
+   ["Balloon angioplasty/stent or surgical repair · lifelong follow-up (residual HTN common)"+A]),
+  K("Obstructive sleep apnoea (notes)",
+   ["Snoring, witnessed apnoeas, daytime sleepiness, obesity, nocturnal non-dipping, resistant HTN"],
+   ["STOP-BANG questionnaire → polysomnography"+A],
+   ["CPAP, weight loss (modest BP effect)"+A]),
+  {t:"Endocrine causes (notes)",sub:"Cushing syndrome (1 mg overnight dexamethasone suppression, 24-h urinary or late-night salivary cortisol"+A+") · acromegaly (IGF-1"+A+") · hyperthyroidism (systolic HTN, wide pulse pressure) / hypothyroidism (diastolic HTN)"+A+" · primary hyperparathyroidism/hypercalcaemia · carcinoid · phaeochromocytoma · primary aldosteronism · notes list OCPs here — they are drug-induced"+W},
+  {t:"Drug-induced (notes)",sub:"Ciclosporin/tacrolimus · glucocorticoids · cocaine, amphetamines · MAO inhibitors · NSAIDs · erythropoietin · alcohol · antineoplastics (VEGF inhibitors) · oral contraceptives · + liquorice, decongestants (pseudoephedrine), venlafaxine"+A},
+  {t:"Rare monogenic causes (notes)",sub:"LIDDLE: ENaC gain of function → HTN, hypokalaemic alkalosis, LOW renin + LOW aldosterone → amiloride/triamterene · GORDON (PHA type 2, WNK): HTN + HYPERkalaemia, hyperchloraemic acidosis → thiazide · GELLER: activating mineralocorticoid-receptor mutation, worsens in pregnancy (progesterone activates it); spironolactone also activates it → avoid"+A},
+  {t:"Neurological causes (notes)",sub:"Raised intracranial pressure (Cushing reflex), OSA, encephalitis, familial dysautonomia, polyneuritis (Guillain–Barré), spinal cord syndromes (autonomic dysreflexia)"+A+" · pregnancy-related (branch 11)"}
+ ]},
+
+ {t:"4 · Clinical evaluation & organ damage work-up",color:C.dx,c:[
+  {t:"Aims (notes)",sub:"Confirm HTN · detect HMOD and established CVD · assess other CV risk factors (SCORE2/SCORE2-OP"+A+") · lifestyle/interfering substances · screen for secondary causes"},
+  {t:"History (notes)",sub:"Family history (HTN, CVD, stroke, CKD) · lifestyle: exercise, weight, salt, smoking, alcohol, drugs, sleep · HMOD symptoms: brain/eyes (headache, vertigo, TIA, visual), heart (chest pain, dyspnoea, oedema, palpitations, syncope), kidney (thirst, polyuria, nocturia, haematuria), arteries (claudication) · secondary clues (early onset, paroxysms, hypokalaemia, snoring, drugs, liquorice, thyroid symptoms) · current/previous drugs + adherence"},
+  {t:"Examination (notes)",sub:"Weight, height, BMI, waist circumference · neuro/cognitive exam · FUNDOSCOPY · heart and carotid auscultation, peripheral pulses, both-arm BP · secondary signs: neurofibromas/café-au-lait (phaeo), palpable kidneys (PKD), abdominal bruit (renovascular), radio-femoral delay (coarctation), cushingoid or acromegalic features, thyroid signs"},
+  {t:"Fundoscopy grades"+A,sub:"Keith–Wagener–Barker: 1 arteriolar narrowing · 2 AV nicking · 3 flame haemorrhages, cotton-wool spots, hard exudates · 4 = grade 3 + PAPILLOEDEMA · grade 3–4 = malignant/accelerated HTN (notes: papilloedema can be acute; the others suggest chronic damage)"},
+  {t:"Routine tests (notes)",sub:"Hb/haematocrit · Na, K · creatinine + eGFR · fasting glucose + HbA1c · uric acid · lipids · LFTs · urinalysis · urine albumin:creatinine ratio · 12-lead ECG (LVH, AF, ischaemia)"},
+  {t:"Additional tests (notes)",sub:"ECHO: LV mass index > 95 g/m² (women) / > 115 g/m² (men); relative wall thickness > 0.42; diastolic dysfunction: septal e′ < 8, lateral e′ < 10 cm/s, LA volume index > 34 mL/m², E/e′ > 13 · carotid ultrasound (plaque) · ankle–brachial index · pulse-wave velocity · ABPM · Holter (arrhythmia) · renal/renal-artery ultrasound for secondary HTN"},
+  {t:"Choosing tests (exam format)",sub:"Least → most invasive: office + out-of-office BP → bloods/urine/ECG → echo/ultrasound → biochemical secondary-cause screening → CT/MR angiography, adrenal vein sampling, angiography"+A}
+ ]},
+
+ {t:"5 · Out-of-office BP (ABPM / HBPM)",color:C.abpm,c:[
+  {t:"ABPM (notes)",sub:"24-h Holter BP: readings every 15 min by day, 20 min at night (notes) · HTN if 24-h mean ≥ 130/80, daytime ≥ 135/85, night-time ≥ 120/70 (notes)"+V},
+  {t:"Home BP (HBPM)"+A,sub:"Mean ≥ 135/85 = HTN · 2 readings morning + evening for 3–7 days · good for long-term follow-up and adherence"},
+  {t:"Indications for ABPM (notes)",sub:"Confirm white-coat HTN, suspected masked HTN"+A+" · episodic HTN (phaeochromocytoma) · treatment response · hypotensive symptoms on treatment · resistant HTN · autonomic dysfunction (non-dipping, supine HTN)"},
+  {t:"Dipping"+A,sub:"Normal night-time fall 10–20% · non-dipping/reverse dipping: OSA, CKD, autonomic failure, diabetes → higher CV risk"}
+ ]},
+
+ {t:"6 · When to treat & targets",color:C.tgt,c:[
+  {t:"Notes (ESC 2018 flowchart)",sub:"High-normal: lifestyle; drugs only if very high risk with CVD (esp. CAD) · grade 1: drugs immediately if high/very high risk, CVD, CKD or HMOD; otherwise after 3–6 months of lifestyle · grade 2–3: immediate drugs in all; aim for control within 3 months"},
+  {t:"Targets in notes (ESC 2018)",sub:"First < 130/80 · < 65 y: SBP 120–129 · ≥ 65 y: SBP 130–139 · DBP < 80"},
+  {t:"ESC 2024 targets"+U+V+P,sub:"Most adults: SBP 120–129 (DBP 70–79) IF TOLERATED · 'as low as reasonably achievable' when 120–129 not tolerated · more lenient in ≥ 85 y, moderate–severe frailty, limited life expectancy, symptomatic orthostatic hypotension"},
+  {t:"ESH 2023 (syllabus: 'new ESH guidelines')"+U+V+P,sub:"More conservative than ESC 2024 · advises against deliberately targeting < 120/70 · keeps β-blockers among the 5 major first-line classes"},
+  {t:"Follow-up (notes)",sub:"Titrate every 2–4 weeks until controlled · then review every 3–6 months · mild HTN controlled on monotherapy: gradual withdrawal possible with monitoring (5–55% stay normotensive for 1–2 years) · NEVER stop propranolol or clonidine abruptly (potentially fatal rebound)"}
+ ]},
+
+ {t:"7 · Lifestyle (notes)",color:C.life,c:[
+  {t:"Measures",sub:"Weight loss (≈ 1 mmHg per kg)"+A+" · regular aerobic + resistance exercise (≥ 150 min/week moderate)"+A+" · stop smoking · limit alcohol · salt < 5 g/day (≈ 2 g Na)"+A+" · potassium-rich diet / K-enriched salt substitutes (not in CKD)"+A+" · DASH or Mediterranean diet: vegetables, fruit, low-fat dairy, whole grains, poultry, fish, nuts"},
+  {t:"Role",sub:"Alone in high-normal/elevated BP and low-risk grade 1 · always alongside drugs"}
+ ]},
+
+ {t:"8 · Drug classes (indications, contraindications, side effects)",color:C.drug,c:[
+  K("ACE inhibitors (notes)",
+   ["Ramipril 2.5–10 mg od, lisinopril 10–40 mg od, perindopril"+A],
+   ["Check K and creatinine 1–2 weeks after starting/increasing (creatinine rise up to ~30% acceptable)"+A],
+   ["Indications: post-MI, HF, diabetes, CKD/proteinuria, LVH (notes)"],
+   ["CI: pregnancy, hyperkalaemia, AKI, bilateral renal artery stenosis, previous angioedema (notes) · SE: hypotension, DRY COUGH (bradykinin), ANGIOEDEMA, hyperkalaemia, AKI, teratogenic (notes) · never combine ACEi + ARB (notes: worse renal function)"]),
+  K("ARBs (notes)",
+   ["Losartan 50–100 mg, valsartan 80–320 mg, candesartan 8–32 mg, telmisartan"+A],
+   ["Same monitoring as ACEi"+A],
+   ["Indication: ACEi intolerance (cough, angioedema — notes); same indications as ACEi"],
+   ["CI: pregnancy, hyperkalaemia, bilateral renal artery stenosis (notes) · SE: hyperkalaemia, AKI, hypotension; much less cough/angioedema"+A]),
+  K("Dihydropyridine CCBs (amlodipine, nifedipine LA, lercanidipine)",
+   ["Amlodipine 5–10 mg od"+A,"IV nicardipine 5–15 mg/h (notes; onset 5–15 min, lasts ≥ 4 h)"],
+   ["—"],
+   ["Indications: elderly, isolated systolic HTN, angina, PAD, Black patients (notes)"],
+   ["SE: ankle OEDEMA (precapillary vasodilation — diuretics don't help), flushing, headache, hypotension, REFLEX TACHYCARDIA (notes), gingival hyperplasia · avoid short-acting nifedipine (reflex tachycardia, ischaemia in ACS) · notes say DHPs cause LESS reflex tachycardia than verapamil"+W+" — WRONG: DHPs cause MORE; verapamil slows HR; long-acting DHPs cause less than short-acting ones"+V]),
+  K("Non-dihydropyridine CCBs (verapamil, diltiazem)",
+   ["Rate-limiting; used for angina and AF rate control"+A],
+   ["ECG (AV conduction)"+A],
+   ["Indications: angina, AF/SVT rate control (when β-blocker not possible)"],
+   ["CI (notes): high-grade SA or AV block, bradycardia, severe LV dysfunction/HFrEF (negative inotropy) · SE: constipation (verapamil), bradycardia, AV block · avoid with β-blockers (bradycardia, AV block, HF)"+V+" · notes mix the CCB contraindications ('BAV, tachyarrhythmia, leg oedema, ACS, HF') — BAV/HF belong to non-DHPs, tachyarrhythmia/oedema to DHPs"+W]),
+  K("Thiazide / thiazide-like diuretics (notes)",
+   ["Chlorthalidone 12.5–25 mg od (notes: 25 mg), indapamide 1.5 mg SR, HCTZ 12.5–25 mg"+A,"Thiazide-like (chlorthalidone, indapamide) preferred"+A],
+   ["Na, K, urate, glucose"+A],
+   ["Indications (notes): elderly, HF, isolated systolic HTN · effect in 3–4 days, later vasodilation · loop diuretics are NOT for chronic HTN (only acute/volume overload or eGFR < 30)"],
+   ["CI (notes): gout, hypokalaemia, hypercalcaemia, pregnancy (not first line); metabolic syndrome/glucose intolerance (relative) · SE: hypovolaemia, hypotension, HYPOnatraemia, HYPOkalaemia, HYPERcalcaemia, HYPERuricaemia/gout, HYPERglycaemia, ↑ lipids, erectile dysfunction"+A]),
+  K("β-blockers (notes)",
+   ["Bisoprolol 2.5–10 mg, nebivolol (vasodilating), carvedilol and labetalol (α + β)"+A],
+   ["HR, ECG"+A],
+   ["Notes: weaker antihypertensive/stroke protection → use with compelling indication: angina, post-MI, HFrEF, tachyarrhythmia/AF rate control, hyperthyroidism, aortic disease, pregnancy (labetalol)"+V],
+   ["CI (notes): asthma/active bronchospasm, bradycardia, 2nd–3rd degree AV block · SE: fatigue, cold peripheries, erectile dysfunction, ↑ triglycerides, masking hypoglycaemia · notes list claudication and COPD as contraindications"+W+" — NOT absolute: cardioselective β-blockers are usually fine in COPD and PAD"+V+" · never stop abruptly (rebound)"]),
+  K("Mineralocorticoid-receptor antagonists"+A,
+   ["Spironolactone 25–50 mg od (4th-line, resistant HTN — PATHWAY-2)"+P+V],
+   ["K and eGFR (use if K ≤ 4.5–4.8 and eGFR adequate)"],
+   ["Resistant HTN, primary aldosteronism, HFrEF"],
+   ["SE: hyperkalaemia, gynaecomastia, menstrual disturbance, AKI · eplerenone if gynaecomastia"]),
+  {t:"Other agents (notes)",sub:"α1-blockers (doxazosin 1–8 mg; first-dose hypotension, OH — useful in BPH)"+A+" · centrally acting: CLONIDINE (α2-agonist; IV possible; sedation, dry mouth, REBOUND crisis on abrupt stop — notes), METHYLDOPA (pregnancy; sedation, haemolytic anaemia, hepatitis)"+A+" · PHENTOLAMINE (non-selective α-blocker: phaeochromocytoma/cocaine crisis — notes) · hydralazine (reflex tachycardia, lupus-like syndrome)"+A}
+ ]},
+
+ {t:"9 · Treatment strategy & special situations",color:C.strat,c:[
+  {t:"Notes (old stepwise approach)"+U,sub:"Notes: grade 1 monotherapy → grade 2 two drugs → grade 3 three drugs; start one drug, add a second, then a third · combination from different classes lowers BP more than doubling one dose (notes ✓)"},
+  {t:"Current approach (ESC 2024 / ESH 2023)"+U+V+P,sub:"STEP 1: single-pill combination of ACEi/ARB + dihydropyridine CCB or thiazide(-like) at low dose for most (monotherapy only in elevated BP, ≥ 85 y, frail, low-risk grade 1) · STEP 2: increase to full dose · STEP 3: triple SPC ACEi/ARB + CCB + thiazide-like · STEP 4 (resistant): add SPIRONOLACTONE, or β-blocker/α-blocker/amiloride if not tolerated"},
+  {t:"Combinations to avoid",sub:"ACEi + ARB (renal function — notes ✓)"+V+" · notes: 'CCB + β-blocker should be avoided'"+W+" — only NON-DHP CCB (verapamil/diltiazem) + β-blocker; DHP (amlodipine) + β-blocker is a common, safe combination"+V+" · β-blocker + thiazide raises diabetes risk"+A},
+  {t:"Compelling indications (notes table)",sub:"LVH: ACEi/ARB, CCB · microalbuminuria/CKD/proteinuria: ACEi/ARB · previous stroke: any agent that lowers BP · post-MI: β-blocker, ACEi/ARB · angina: β-blocker, CCB · HF: diuretic, β-blocker, ACEi/ARB/ARNI, MRA · aortic aneurysm/disease: β-blocker · AF rate control: β-blocker, non-DHP CCB · PAD: ACEi, CCB · isolated systolic HTN (elderly): diuretic, CCB · metabolic syndrome/diabetes: ACEi/ARB (± CCB) · pregnancy: methyldopa, β-blocker (labetalol), CCB (nifedipine) · Black patients: diuretic, CCB"},
+  {t:"AF statement in notes"+W+V,sub:"Notes: 'AF: ARBs, in particular valsartan, are preferred' — not supported · notes' own table says 'consider ARB, ACEi, β-blocker or MRA' to prevent AF · rate control with β-blocker/non-DHP CCB; anticoagulate by CHA₂DS₂-VA"},
+  {t:"Resistant hypertension (notes)",sub:"Uncontrolled despite ≥ 3 drugs (incl. a diuretic) at optimal doses, or needing ≥ 4 drugs · exclude PSEUDO-resistance: wrong measurement, poor adherence, white-coat effect, suboptimal regimen (notes) · causes: volume expansion, sympathetic activation, interfering substances, secondary HTN · treat: spironolactone 25–50 mg (PATHWAY-2: better than bisoprolol/doxazosin)"+P+V+" · renal denervation in selected patients (eGFR ≥ 40)"+V+U}
+ ]},
+
+ {t:"10 · Hypertensive emergencies & urgencies",color:C.emerg,c:[
+  {t:"Definitions (notes)"+U,sub:"Notes: both have very high BP 'usually DBP > 120' · EMERGENCY = severe HTN (usually ≥ 180/110) WITH acute organ damage (brain, heart, aorta, kidney, eyes, placenta) → IV drugs in monitored setting (beat-to-beat if possible) · URGENCY (ESC: 'uncontrolled severe HTN') = no acute organ damage → oral drugs, lower over 24–48 h, outpatient follow-up"+A},
+  {t:"Presentations (notes)",sub:"Neurological: agitation, delirium, stupor, seizures, visual loss (hypertensive encephalopathy, PRES"+A+"), stroke · eyes: grade 3–4 retinopathy (MALIGNANT HTN: papilloedema/flame haemorrhages + microangiopathy, AKI"+A+") · chest pain (ACS, dissection) · acute severe back pain (dissection — visceral afferents → sympathetic reflex) · dyspnoea (pulmonary oedema) · nausea/vomiting (↑ ICP) · pregnancy (pre-eclampsia/eclampsia) · drugs: cocaine, amphetamines, MAOIs, clonidine withdrawal"},
+  {t:"Work-up"+A,sub:"Fundoscopy · ECG, troponin · creatinine, electrolytes, urinalysis (protein, blood) · FBC + LDH, haptoglobin, smear (schistocytes — thrombotic microangiopathy) · CT head if neuro signs · CT angiography if dissection suspected · pregnancy test"},
+  {t:"BP targets by condition"+V,sub:"Malignant HTN/encephalopathy: ↓ MAP by 20–25% over several hours · AORTIC DISSECTION: SBP < 120 and HR < 60 within 20 min (β-blocker FIRST, then vasodilator) · ACUTE PULMONARY OEDEMA: SBP < 140 immediately (nitrates/nitroprusside; avoid β-blockers) · ischaemic stroke before thrombolysis: < 185/110 · no reperfusion: don't lower unless very high · severe PRE-ECLAMPSIA: < 160/105 + MgSO₄"},
+  {t:"IV drugs"+A,sub:"LABETALOL 20 mg IV bolus, repeat 20–80 mg q10 min or infusion (notes: onset 5–10 min, lasts 2–4 h; avoid in acute HF, asthma, bradycardia) · NICARDIPINE 5–15 mg/h · clevidipine · ESMOLOL (dissection) · GTN 5–200 µg/min (notes: pulmonary oedema; onset 2–5 min; SE headache, reflex tachycardia, hypoxaemia, tolerance) · nitroprusside (cyanide toxicity; avoid in pregnancy) · urapidil (Europe) · PHENTOLAMINE (phaeochromocytoma, cocaine) · cocaine: benzodiazepines first, avoid pure β-blockers"+V},
+  {t:"Pitfall",sub:"Too-rapid lowering → cerebral, coronary, renal ischaemia (autoregulation reset in chronic HTN) · never give sublingual short-acting nifedipine"+A}
+ ]},
+
+ {t:"11 · Pregnancy & perioperative (syllabus)",color:C.preg,c:[
+  {t:"HTN in pregnancy"+A+V+P,sub:"Chronic (before 20 weeks), gestational (after 20 weeks), pre-eclampsia (HTN + proteinuria or organ dysfunction after 20 weeks), HELLP · treat ≥ 140/90 (CHAP trial: fewer adverse outcomes, no harm to fetal growth) · oral: LABETALOL (avoid in asthma), NIFEDIPINE LA, METHYLDOPA (sedation, depression — switch postpartum) · severe ≥ 160/110: IV labetalol, oral nifedipine, IV hydralazine + MgSO₄ if pre-eclampsia · CONTRAINDICATED: ACEi, ARB, renin inhibitors, MRAs · aspirin 75–150 mg from 12 weeks if high risk of pre-eclampsia"+A},
+  {t:"Perioperative management"+A+V,sub:"Continue β-blockers (abrupt stop → rebound, ischaemia) and CCBs · don't START a β-blocker on the day of surgery · consider withholding ACEi/ARB on the day of (or 24 h before) major non-cardiac surgery to reduce intra-operative hypotension · don't postpone for grade 1–2 HTN; postponing elective surgery is reasonable if ≥ 180/110, especially high-risk surgery · restart drugs promptly after surgery · avoid intra-operative hypotension (MAP < 65 → kidney/heart injury)"},
+  {t:"Hypotension in general"+A,sub:"Chronic constitutional hypotension (young, slim women; benign) · acute hypotension/shock: hypovolaemic, cardiogenic, distributive (sepsis, anaphylaxis, adrenal crisis), obstructive · drug-induced · ORTHOSTATIC hypotension → branches 12–13"}
+ ]},
+
+ {t:"12 · Orthostatic hypotension — definition, causes, diagnosis",color:C.oh,c:[
+  {t:"Definition (notes)",sub:"Sustained fall of SBP ≥ 20 and/or DBP ≥ 10 mmHg within 3 min of standing (or head-up tilt) · with supine HTN, a ≥ 30 mmHg SBP fall may be more appropriate"+V+" · symptomatic → repeat measurements"},
+  {t:"Variants (notes)",sub:"INITIAL OH: transient fall > 40/20 mmHg WITHIN 15 s of standing, quick recovery (needs beat-to-beat recording) — notes say 'after 15 seconds'"+W+V+" · DELAYED OH: after 3 min (mild sympathetic failure; may need prolonged tilt)"},
+  {t:"Physiology (notes)",sub:"Standing → ~500–800 mL pools in legs/splanchnic bed"+A+" → ↓ venous return, stroke volume, BP → baroreceptors (carotid sinus, aortic arch, cardiopulmonary) fire less → ↑ sympathetic (HR, contractility, vasoconstriction), ↓ vagal · long-term: RAAS · normal response: DBP rises slightly, SBP unchanged · notes say carotid afferents travel via CN X and aortic via CN IX"+W+" — REVERSED: carotid sinus → GLOSSOPHARYNGEAL (IX); aortic arch → VAGUS (X)"+V},
+  {t:"Epidemiology (notes)",sub:"~6% of middle-aged people; 54–68% in care-home residents · associated with ↑ mortality, stroke, ACS, falls/hip fracture, syncope, late-life depression"},
+  {t:"Causes (notes)",sub:"1 AGEING (↓ baroreflex, stiff ventricle, ↓ RAAS/ADH/thirst) · 2 BED REST/deconditioning (1 week in elderly is enough → mobilise early) · 3 PRIMARY autonomic failure: pure autonomic failure (α-synuclein in peripheral ganglia, slow), multiple system atrophy, Parkinson's disease (OH in ~58%), Lewy body dementia · 4 SECONDARY: diabetes, amyloidosis, uraemia, spinal cord injury, autoimmune autonomic ganglionopathy · 5 DRUGS: diuretics, α-blockers, CCBs, nitrates, TCAs, levodopa, phenothiazines, alcohol, clonidine · 6 VOLUME DEPLETION: haemorrhage, diarrhoea, vomiting"},
+  {t:"Syncope from OH (TLOC notes)"+T,sub:"Most susceptible: elderly, frail, dehydrated (heat, low intake) · DRUG-induced = most common cause: vasodilators/antihypertensives, diuretics, β-blockers, nitrates, phenothiazines, antidepressants, α1-blockers for BPH, CLONIDINE (central α2-agonist → switches off sympathetic outflow to vessels) — always take a careful drug history in the elderly · volume depletion (haemorrhage, diarrhoea, vomiting) · PRIMARY autonomic failure (PAF, MSA, PD, Lewy body dementia) is rare; SECONDARY: diabetes, amyloidosis, spinal cord injury, autoimmune/paraneoplastic autonomic neuropathy, kidney failure · TLOC notes: OH in ~50% of long-standing Parkinson's · worsened by venous pooling during EXERCISE, after MEALS (post-prandial) and after BED REST · OH is one of the 3 syncope types (reflex, cardiac, OH)"},
+  {t:"Parkinson's disease (notes)"+W+V,sub:"Notes: α-synuclein 'mainly in cortex' with 'rapid evolution' — WRONG · PD is SLOWLY progressive; Lewy pathology involves substantia nigra, brainstem and central + peripheral autonomic nerves (cardiac sympathetic denervation on MIBG/F-dopa PET); autonomic failure can precede motor signs · RAPID progression suggests MSA"},
+  {t:"Neurogenic vs non-neurogenic"+A+V,sub:"Neurogenic OH: inadequate HR rise — ΔHR/ΔSBP < 0.5 bpm/mmHg (unreliable with β-blockers, AF, pacemaker) · non-neurogenic (volume depletion, drugs): appropriate compensatory tachycardia (ratio ≥ 0.5)"},
+  {t:"Severity (notes — Mayo/Low & Singer)",sub:"Grade I infrequent symptoms, stands ≥ 15 min · II weekly, ≥ 5 min · III most occasions, ≥ 1 min · IV constant, < 1 min, bed/wheelchair-bound · 5-item Mayo score (frequency, severity, conditions, ADL, standing time; 0–4 each): mild 0–6, moderate 7–13, severe 14–20"},
+  {t:"Symptoms (notes)",sub:"From cerebral hypoperfusion: lightheadedness, blurred vision, dizziness, weakness, presyncope/syncope · 'coat-hanger' neck/shoulder pain, leg buckling · worse in the morning, after meals, heat, exertion (notes screening questions) · may be asymptomatic"},
+  {t:"Work-up (notes)",sub:"Lying-standing BP/HR: 5 min supine (or seated) → 1 and 3 min standing · home orthostatic readings for 7 days · medication review · history/exam/ECG for causes · special tests: tilt table, autonomic tests (Valsalva, deep-breathing HR variability, carotid sinus massage), plasma catecholamines (supine/standing), sudomotor tests (QSART), 24-h ABPM (supine HTN, non-dipping)"},
+  {t:"Valsalva manoeuvre (notes)",sub:"Normal 4 phases: I BP ↑, HR ↓ · II BP falls then recovers, HR ↑ · III brief BP drop · IV BP OVERSHOOT with reflex bradycardia · autonomic failure: progressive fall in phase II, NO phase IV overshoot, slow recovery, blunted HR response (usually blunted, not always absent)"+V},
+  {t:"Autonomic function tests (TLOC notes)"+T,sub:"Integrated BP + HR: orthostasis test, TILT test, VALSALVA, cold pressor, mental stress, handgrip, phenylephrine, clonidine tests · mainly BP: tyramine, phentolamine, glucagon, yohimbine, cuff occlusion, saline infusion · mainly HR: SINUS ARRHYTHMIA (deep breathing), atropine, isoproterenol, propranolol tests · sweating/skin, pupillary tests · sympathetic function: plasma catecholamines and spillover, MICRONEUROGRAPHY (MSNA) · ROUTINE in practice: sinus arrhythmia, Valsalva, tilt, catecholamines, spectral analysis of HR/BP variability, MSNA"},
+  {t:"Valsalva technique (TLOC notes)"+T+W,sub:"Deep breath, blow into a mouthpiece connected to a manometer and hold for 15 s → ↑ intrathoracic pressure → ↓ venous return → BP falls → reflex HR rise (baroreflex) · notes say a pressure of 20 mmHg — the standard autonomic protocol uses 40 mmHg for 15 s (Ewing battery) · notes: in PAF the HR doesn't change when BP falls or rises (more precisely: progressive phase II fall, no phase IV overshoot, little/no HR response)"},
+  {t:"Tilt table test (TLOC notes)"+T,sub:"Patient strapped supine, then tilted to 60–80° with continuous ECG and beat-to-beat BP; fasting, medications stopped beforehand, IV line in place · used to diagnose dysautonomia and reflex syncope by reproducing it · PAF example: at 75° SBP falls 140 → 70 with NO reflex HR change — the key haemodynamic sign of neurogenic failure"},
+  {t:"Autoimmune autonomic ganglionopathy (notes)",sub:"Antibodies to ganglionic nicotinic AChR (α3 subunit) · suspect with OH and NO reflex HR rise · notes: ~50% of PAF-like patients at their unit are antibody-positive (single-centre figure) · treat: plasma exchange/IVIG + immunosuppression → lasting improvement"+V}
+ ]},
+
+ {t:"13 · Orthostatic hypotension — treatment & supine hypertension",color:C.ohtx,c:[
+  {t:"Goal"+V,sub:"Reduce symptoms and falls, not normalise standing BP"},
+  {t:"Non-pharmacological (notes)",sub:"Treat hypovolaemia (IV saline; oral water + NaCl — consensus 2–3 L fluid and 6–10 g salt/day if no HF/CKD"+V+") · stop/reduce offending drugs · early mobilisation + physiotherapy · physical counter-manoeuvres (leg crossing, toe raising, muscle tensing, hand grip) · waist-high stockings 30–40 mmHg or ABDOMINAL BINDER · 500 mL water bolus (↑ SBP > 20 mmHg for ~1–2 h; osmopressor reflex; before exercise) · caffeine with meals, small low-carbohydrate meals (post-prandial hypotension) · sleep with head of bed raised 10–20°"+A+V+" · rise slowly, avoid heat/alcohol"},
+  K("Midodrine (notes)",
+   ["Direct α1-agonist (prodrug) — the TLOC notes call it an 'α2 vasoconstrictor'"+W+" (it is α1); brand name Gutron (TLOC notes)"],
+   ["—"],
+   ["2.5–10 mg three times daily while upright; last dose ≥ 3–4 h before bed"+V],
+   ["SE: SUPINE HYPERTENSION, piloerection, scalp tingling/itch, urinary retention · caution in HF, urinary retention, CKD"]),
+  K("Fludrocortisone (notes)",
+   ["Mineralocorticoid: Na retention → plasma volume ↑; ↑ α-receptor sensitivity (notes)"],
+   ["K, BP supine"],
+   ["0.05–0.3 mg/day (notes); usually 0.1–0.2 mg"+V],
+   ["SE: hypokalaemia, oedema, fluid overload, supine HTN, HF, headache · avoid in HF, CKD, marked supine HTN · weaker evidence than midodrine"+V]),
+  {t:"Other drugs (notes)",sub:"PYRIDOSTIGMINE 30–60 mg 2–3×/day: improves ganglionic transmission, raises standing BP with little supine HTN; modest effect (SE: abdominal cramps, diarrhoea, sialorrhoea, urgency)"+V+" · DROXIDOPA 100–600 mg tid: noradrenaline prodrug (FDA; not licensed in Italy — notes) · ATOMOXETINE (noradrenaline reuptake inhibitor) in selected specialist patients"+A+V+" · notes list PAROXETINE and REBOXETINE"+W+" — not recommended in consensus algorithms (paroxetine may worsen orthostatic tolerance)"+V},
+  {t:"Follow-up (notes)",sub:"Every ~6 months to adjust therapy"},
+  {t:"Supine (clinostatic) hypertension (notes)",sub:"~50% of OH patients · mechanisms: impaired baroreflex, α-adrenergic denervation hypersensitivity, ↑ peripheral resistance · night SBP can exceed 200 with standing SBP < 70 → organ damage, nocturnal natriuresis, night falls · assess: BP before rising and at bedtime, 24-h ABPM, 1 week of readings"},
+  {t:"Treating supine HTN"+U+V,sub:"Notes: treat if SBP > 160–180 · current consensus: threshold is INDIVIDUALISED (weigh falls/syncope vs organ damage) · first: avoid lying flat by day, head-up tilt at night, no pressor within 4 h of bed · then short-acting bedtime drugs: CAPTOPRIL (half-life < 2 h — notes), losartan, clonidine, transdermal GTN patch on at bedtime/off before rising (notes) · avoid long-acting antihypertensives and diuretics"}
+ ]},
+
+ {t:"14 · Quick differentiators",color:C.diff,c:[
+  {t:"White-coat vs masked HTN",sub:"White-coat: office ↑, out-of-office normal · masked: office normal, out-of-office ↑ (young smokers) → treat"},
+  {t:"Urgency vs emergency",sub:"Same high BP · emergency = ACUTE organ damage → IV, monitored · urgency = none → oral, 24–48 h"},
+  {t:"Hypokalaemic HTN",sub:"High aldo/LOW renin: primary aldosteronism · high renin/high aldo: renovascular, diuretics, renin tumour · LOW renin/LOW aldo: Liddle, liquorice, Cushing, CAH (11β/17α-hydroxylase)"+A},
+  {t:"Hyperkalaemic HTN",sub:"Gordon syndrome (thiazide-responsive), CKD, drugs (ACEi/ARB, MRA, NSAIDs, trimethoprim)"+A},
+  {t:"DHP vs non-DHP CCB",sub:"DHP: vasodilation, reflex tachycardia, ankle oedema, safe with β-blocker · non-DHP: slow HR/AV node, negative inotropy, constipation, avoid with β-blocker and in HFrEF"},
+  {t:"Neurogenic vs non-neurogenic OH",sub:"ΔHR/ΔSBP < 0.5 + no overshoot on Valsalva = neurogenic (PD, MSA, PAF, diabetes) · brisk tachycardia = volume/drugs"},
+  {t:"PAF vs MSA vs PD",sub:"PAF: peripheral, slow, isolated autonomic failure · PD: slow, motor + autonomic, cardiac denervation on MIBG · MSA: RAPID, central, normal cardiac MIBG, cerebellar/parkinsonian"+A}
+ ]},
+
+ {t:"15 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"→ Obesity map",sub:"Obesity-related hypertension via sympathetic overdrive, RAAS activation and Na+ retention; metabolic syndrome criteria (BP ≥130/85); avoid β-blockers as first choice if weight gain is an issue (ACEi/ARB/CCB) — see OBESITY map branches 1, 5, 9"},
+  {t:"Definition, epidemiology, causes of HTN",sub:"Branches 1–3 ✓"},
+  {t:"Secondary hypertension",sub:"Branch 3 ✓"},
+  {t:"Diagnosis and complications",sub:"Branches 2, 4, 5 ✓"},
+  {t:"Non-pharmacological and pharmacological treatment (new ESH guidelines)",sub:"Branches 6–9 ✓ (notes are ESC 2018 — ESC 2024/ESH 2023 updates marked)"},
+  {t:"Hypotension: definition, causes, chronic and orthostatic",sub:"Branches 11–12 ✓"},
+  {t:"Therapy of neurogenic orthostatic hypotension",sub:"Branch 13 ✓"},
+  {t:"Perioperative hypertension/hypotension and antihypertensives",sub:"Branch 11 ✓ (not in notes — added)"},
+  {t:"Errors flagged (⚠)",sub:"Incidence vs prevalence · OCP as 'endocrine' cause · DHP reflex tachycardia reversed · 'avoid CCB + β-blocker' (only non-DHP) · β-blockers in COPD/claudication · AF → valsartan · CCB contraindication list mixed · cranial nerves IX/X reversed · Parkinson's cortex/rapid · initial OH 'after' 15 s · paroxetine/reboxetine"},
+  {t:"Sources for updates",sub:"PubMed: <a href='https://doi.org/10.1093/eurheartj/ehae178' target='_blank'>2024 ESC elevated BP & hypertension guidelines</a> · <a href='https://doi.org/10.1097/HJH.0000000000003480' target='_blank'>2023 ESH guidelines</a> · <a href='https://doi.org/10.1016/S0140-6736(15)00257-3' target='_blank'>PATHWAY-2, Lancet 2015</a> · <a href='https://doi.org/10.1056/NEJMoa2201295' target='_blank'>CHAP, NEJM 2022</a> · VeraHealth answers 2 Dec 2026 (citing ESC 2024, ESH 2023, ESC 2018 syncope, AHA perioperative/2025 guidance, OH consensus reviews 2022–2025)"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

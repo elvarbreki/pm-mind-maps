@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syncope Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Syncope / TLOC</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. OESIL, midodrine, carotid, tilt)">
+  <div class="legend">
+    <span><span class="upd" style="background:#2f5fa8">map 17</span> / <span class="upd" style="background:#6b4fa0">map 19</span> = also in the Hypertension / Altered Mental Status map</span>
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",cls:"#2f5fa8",phys:"#2b7a8c",refl:"#1f8a70",card:"#c0262d",oh:"#c77d0a",psy:"#8e2a6e",mimic:"#6b4fa0",ed:"#c2412d",tests:"#0f7a4a",tx:"#3d6b2e",case:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const M17=' <span class=upd style="background:#2f5fa8">map 17</span>', M19=' <span class=upd style="background:#6b4fa0">map 19</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+
+const DATA={t:"SYNCOPE / TLOC",sub:"Transient LOSS OF CONSCIOUSNESS from GLOBAL CEREBRAL HYPOPERFUSION: rapid onset, short (≈ 8–10 s), loss of postural tone, SPONTANEOUS complete recovery · 3 types: REFLEX (commonest, benign) · CARDIAC (dangerous) · ORTHOSTATIC HYPOTENSION · first job in the ED: rule out cardiac/cardiopulmonary causes and risk-stratify · lecturer Furlan is a co-author of the ESC 2018 syncope guideline · tags 'map 17' / 'map 19' = also in the Hypertension or Altered Mental Status map",c:[
+
+ {t:"1 · Definitions",color:C.def,c:[
+  {t:"Syncope",sub:"TLOC due to inadequate cerebral nutrient flow, usually an abrupt fall in systemic BP; brief (8–10 s), self-limited, loss of postural tone. Don't call every collapse 'syncope' (seizures, concussion) — it diverts from causes of hypoperfusion"+M19},
+  {t:"Presyncope (near-syncope)",sub:"Feeling of impending faint WITHOUT LOC; seconds–minutes: light-headedness, weakness, warmth, sweating, pallor, nausea/vomiting, palpitations, blurred vision"},
+  {t:"Epidemiology",sub:"Up to 3% of ED visits, 6% of admissions; admission rate up to 83% (US) · 1-year mortality 0–30% depending on cause · severe outcomes 6%, death 0.7% · short-term (10-day) mortality ≈ 1%"},
+  {t:"Who sees it",sub:"Notes: a syncope patient should never go to a NEUROLOGIST first — it's a circulatory problem (cardiology/internal medicine)"}]},
+
+ {t:"2 · TLOC classification & mimics",color:C.cls,c:[
+  {t:"Traumatic vs non-traumatic"+M19,sub:"TRAUMATIC: head injury/concussion · NON-TRAUMATIC: SYNCOPE, EPILEPTIC SEIZURE, PSYCHOGENIC (pseudo-syncope, pseudo-seizure), rare: vertebrobasilar TIA, subarachnoid haemorrhage (usually → coma)"},
+  {t:"Coma and its mimics"+M19,sub:"COMA = unrousable unresponsiveness, no sleep–wake cycle, no response to pain/light/sound · MIMICS with preserved consciousness: LOCKED-IN (basis pontis lesion, Guillain–Barré, pharmacological paralysis), PSYCHOGENIC unresponsiveness (resists eyelid opening)"},
+  K("Syncope vs epileptic seizure"+A,
+   ["Syncope: trigger (standing, pain, emotion), prodrome (sweating, pallor, nausea), short LOC, a few irregular myoclonic jerks AFTER the fall are common, quick full recovery, pale","Seizure: aura, LATERAL tongue bite, head turning, rhythmic tonic-clonic movements from onset, cyanosis, prolonged post-ictal confusion, muscle pain"],
+   ["Video of the event, ECG; EEG/MRI only if seizure suspected"+V],
+   [],
+   ["Urinary incontinence does NOT discriminate (occurs in both)"+A,"Jerks ≠ epilepsy: 'convulsive syncope' from hypoperfusion"+A]),
+  {t:"Syncope vs pseudo-syncope",sub:"See branch 7: eyes CLOSED and resisting opening, long duration, many attacks/day, normal BP and HR during the event"}]},
+
+ {t:"3 · Physiology of standing",color:C.phys,c:[
+  {t:"Standing up",sub:"300–800 mL of blood shift from thorax to legs/splanchnic veins → ↓ central venous pressure → ↓ stroke volume and BP"},
+  {t:"Baroreflex",sub:"Carotid (CN IX) and aortic-arch (CN X) baroreceptors + LV mechanoreceptors (vagal C fibres) are normally INHIBITORY → project to nucleus tractus solitarius. Less stretch → less inhibition → ↑ sympathetic to heart and vessels, ↓ vagal → ↑ HR, ↑ SV, arterial + venous vasoconstriction (↑ noradrenaline) → BP kept"},
+  {t:"Normal upright pattern",sub:"HR ↑, muscle sympathetic nerve activity (MSNA) ↑, BP maintained, respiration unchanged, CVP ↓"},
+  {t:"Any break in the chain → syncope",sub:"E.g. huge cough → ↓ ventricular filling → ↓ CO → faint (situational)"}]},
+
+ {t:"4 · Reflex (neurally mediated) syncope",color:C.refl,c:[
+  {t:"Mechanism (Bezold–Jarisch-type)",sub:"↓ venous return → OVERZEALOUS forceful LV contraction → LV mechanoreceptors fire → override baroreceptors → sudden SYMPATHETIC WITHDRAWAL (vasodilation, hypotension) + VAGAL surge (bradycardia/asystole)"},
+  {t:"Phases",sub:"Trigger (↑ adrenergic tone; emotional faint = cortical trigger) → prodrome from vagal overactivity (sweating, epigastric discomfort, dizziness, nausea; < 1 s to minutes) → syncope unless the patient lies down or trigger is removed · NO prodrome does not exclude it"},
+  {t:"Haemodynamic types",sub:"VASODEPRESSOR (BP falls) · CARDIOINHIBITORY (HR falls/asystole) · MIXED = commonest; vasodepressor component dominant in up to 85% · 'MALIGNANT' form = marked cardioinhibition, rapid collapse (swimmer on tilt couldn't stand > 10 s)"},
+  K("Vasovagal (VVS)",
+   ["Commonest and benign","ORTHOSTATIC (prolonged standing, crowded hot places) or EMOTIONAL (fear, pain — somatic or visceral, unpleasant sight/sound/smell)"],
+   ["Diagnosis by history; tilt if uncertain"+V],
+   ["Education, fluids/salt, counter-pressure manoeuvres (branch 10)"],
+   null),
+  K("Situational",
+   ["Cough, sneeze, swallowing (solids, fizzy or ice-cold drinks), micturition, defecation, after exercise (stopping abruptly while vasodilated — marathon runners keep jogging), laughing","'Sunday-morning runner' with prostate problems stopping to urinate"],
+   ["Monitoring: every cough → BP spike → reflex HR fall"],
+   ["Avoid/modify trigger (sit to urinate, cool down after exercise)"+A],
+   null),
+  K("Carotid sinus syndrome (CSS)",
+   ["Mostly > 60 y, men, atherosclerosis; also neck surgery/irradiation, neck tumours","Head turning (esp. right), reversing a car, shaving, TIGHT COLLAR · usually NO prodrome"],
+   ["Carotid sinus massage (CSM): indicated in unexplained syncope > 40 y; 10 s each side, SUPINE then UPRIGHT, continuous ECG + beat-to-beat BP"+V,"Abnormal = asystole > 3 s and/or SBP fall > 50 mmHg (ESC 2018) — CSH if asymptomatic, CSS if it REPRODUCES symptoms"+V+P],
+   ["Dual-chamber pacing for cardioinhibitory CSS with recurrent syncope"+V],
+   ["CSM contraindicated: recent TIA/stroke (< 3 months), carotid bruit/known stenosis unless excluded"+V,"CSH is common and often incidental — treat only if it causes symptoms"]),
+  {t:"Non-classical forms",sub:"No prodrome and/or no apparent trigger and/or atypical presentation — harder to separate from arrhythmia → ILR"}]},
+
+ {t:"5 · Cardiac syncope (never benign)",color:C.card,c:[
+  K("Bradyarrhythmia",["Sinus node dysfunction incl. brady-tachy syndrome","AV block: Mobitz II, complete heart block (Stokes–Adams); drug-induced (β-blocker, verapamil, digoxin)"+A],["ECG, telemetry, Holter/ILR"],["Pacemaker; stop offending drug"],null),
+  K("Tachyarrhythmia",["SVT; fast AF — loss of atrial kick in a stiff ventricle → CO collapses","VT: ischaemic/structural heart disease; channelopathies (long QT → torsades de pointes → VF, Brugada); sudden palpitations then syncope"],["ECG (QTc, Brugada type 1, pre-excitation), echo, EP study"+A],["Ablation, antiarrhythmics, ICD"],[W+" Notes call long QT 'a type of VT' — it's a repolarisation (ion-channel) disorder that PREDISPOSES to torsades (a polymorphic VT) (VeraHealth)","Case: 24 y woman, long QT, ICD since age 11: torsades → VF → repeated shocks"]),
+  K("Structural",["Aortic stenosis, HCM (exertional), acute MI/ischaemia, atrial myxoma/masses, tamponade, anomalous coronaries, prosthetic valve dysfunction","Mostly MECHANICAL (fixed output during exertion); ischaemia can also trigger an inhibitory reflex"],["Echo, troponin, stress test/CT"+A],["MI: revascularisation · valve: TAVI/surgery · HCM: ICD (notes)"],null),
+  K("Cardiopulmonary & great vessels",["PULMONARY EMBOLISM (may present with syncope alone — think recent surgery/trauma/delivery), acute aortic dissection, pulmonary hypertension"],["Wells + D-dimer → CTPA; CT angiography for dissection"+A],["Anticoagulation/thrombolysis; surgery for type A dissection"+A],["PESIT: PE in 17% of patients HOSPITALISED with a first syncope (selected, elderly cohort; < 1.5% in ED cohorts) — don't screen everyone, use pretest probability"+P+V])]},
+
+ {t:"6 · Orthostatic hypotension syncope",color:C.oh,c:[
+  {t:"Who"+M17,sub:"Elderly, frail, dehydrated (heat, poor intake); medications"},
+  {t:"Causes"+M17,sub:"DRUGS = commonest: vasodilators/antihypertensives, diuretics, β-blockers, nitrates, phenothiazines, antidepressants, α1-blockers (BPH), CLONIDINE (central α2-agonist → switches off sympathetic outflow) · VOLUME depletion (bleeding, diarrhoea, vomiting) · PRIMARY autonomic failure (rare): pure autonomic failure, MSA, Parkinson's (OH in ~50% of long-standing PD), Lewy body dementia · SECONDARY: diabetes, amyloidosis, spinal cord injury, autoimmune/paraneoplastic neuropathy, renal failure"},
+  {t:"Aggravators"+M17,sub:"Venous pooling with EXERCISE, after MEALS (post-prandial), after BED REST (deconditioning)"},
+  {t:"Definitions"+A+V,sub:"Classical OH: SBP ↓ ≥ 20 or DBP ↓ ≥ 10 mmHg within 3 min · INITIAL OH: SBP ↓ > 40 / DBP > 20 mmHg within 15 s of standing, recovers in 30–60 s · delayed OH: after 3 min · POTS: HR ↑ ≥ 30 bpm (≥ 40 if 12–19 y) within 10 min without OH, with symptoms"},
+  {t:"Full OH workup and treatment",sub:"See Hypertension/hypotension map (branches 11–13): midodrine, fludrocortisone, pyridostigmine, droxidopa, supine hypertension"+M17}]},
+
+ {t:"7 · Psychogenic pseudo-syncope (PPS)",color:C.psy,c:[
+  {t:"What it is",sub:"Apparent TLOC from a psychiatric disorder: depression, panic, anxiety, somatisation/functional disorder. BP and HR NORMAL during the attack"},
+  {t:"Clues",sub:"Eyes CLOSED (97% vs 7% in vasovagal) and actively RESIST opening (eyelid wrinkling) · long duration (minutes, e.g. 20 min) · very frequent (daily, several/week) · 'composed' artificial posture (arms over abdomen, head turned) · postural tone preserved · almost always WITNESSED"+V},
+  {t:"Meaning",sub:"Not voluntary — unconscious attention-seeking/functional; biologically not pathological, psychologically yes · more frequent in ABUSED young women → can be a RED FLAG for ABUSE (ask safely)"},
+  {t:"Diagnosis",sub:"Tilt test with video ± EEG: apparent LOC with normal BP, HR (and EEG) (case: 54 y woman, 3–4 attacks/week, collapsed at min 5 of tilt with unchanged parameters)"},
+  {t:"Notes error",sub:W+" '> 1 min of LOC is incompatible with life' is wrong — prolonged apparent unresponsiveness is unusual for true syncope and points to PPS; it can also occur in patients with both VVS and PPS (VeraHealth)"},
+  {t:"Management"+A,sub:"Explain the diagnosis non-judgementally; refer to psychiatry/psychology (CBT); screen for abuse, depression, anxiety"}]},
+
+ {t:"8 · ED risk stratification (ESC 2018)",color:C.ed,c:[
+  {t:"Step 1",sub:"Is it really syncope? (vs seizure, PPS, trauma) → then exclude cardiovascular causes: PE, dissection, MI, arrhythmia, structural disease"},
+  {t:"Initial evaluation",sub:"HISTORY + PHYSICAL EXAM (incl. lying/standing BP) + 12-lead ECG"+A},
+  K("LOW-risk features",
+   ["Event: typical reflex prodrome (light-headedness, warmth, sweating, nausea); after unpleasant sight/sound/smell/pain; prolonged standing or crowded hot place; during/after a meal; cough, defecation, micturition; head rotation/carotid pressure (tumour, shaving, tight collar); standing up from sitting/lying","History: years of recurrent similar low-risk syncope; no structural heart disease","Exam normal · ECG normal"],
+   [],["Discharge with education ± follow-up"+V],null),
+  K("HIGH-risk: MAJOR",
+   ["New chest discomfort, breathlessness, abdominal pain or headache","Syncope during EXERTION or when SUPINE","Sudden palpitations immediately followed by syncope","Severe structural/coronary disease (HF, low LVEF, previous MI)","Unexplained SBP < 90 mmHg; GI bleed on PR; persistent awake bradycardia < 40 (not athlete); undiagnosed systolic murmur"],
+   ["ECG: acute ischaemia · Mobitz II or 3rd-degree AV block · slow AF < 40 · sinus brady < 40 · BBB/IVCD · Q waves · sustained/non-sustained VT · pacemaker/ICD dysfunction · type 1 Brugada · long QT"],
+   ["Monitored admission/observation, urgent cardiac work-up"+V],null),
+  K("HIGH-risk: MINOR",
+   ["Only high risk IF structural heart disease or abnormal ECG: no or very short (< 10 s) prodrome · family history of sudden cardiac death at young age · syncope while SITTING"],[],[],null),
+  {t:"Neither high nor low",sub:"Comorbid patients who would otherwise be low risk; healthy patients with some worrying features; no low- or high-risk features → syncope unit / observation, expedited follow-up"},
+  {t:"Why not admit everyone",sub:"34% of admissions were low risk (SFSR 0): 1.7 days, ~11 tests each; 13% had adverse events (delirium, hypoglycaemia, falls, transfusion error, catheter complications)"},
+  K("OESIL score",
+   ["1 point each: AGE > 65 · CARDIOVASCULAR DISEASE history · NO PRODROME · ABNORMAL ECG"],
+   ["1-year mortality: 0 pts 0% · 1 pt 0.8% · 2 pts 19.6% · 3 pts 34.7% · 4 pts 57.1% (Colivicchi 2003)"+P],
+   ["Notes: admit if ≥ 2 points"],
+   null),
+  K("San Francisco Syncope Rule (CHESS)",
+   ["C: Congestive heart failure history · H: Haematocrit < 30% · E: abnormal ECG · S: Shortness of breath · S: SBP < 90 mmHg"],
+   ["Any 1 = high risk for 7-day serious outcome; derivation sensitivity 96%, specificity 62% (Quinn 2004)"+P],
+   [],
+   ["External validation weaker (sensitivity ~89–90%, specificity 33–42%)"+V]),
+  {t:"Problems with prediction tools",sub:"Never compared head-to-head, few externally validated, different outcomes, rare causes missing from derivation cohorts → don't beat clinical judgement; not recommended alone (weak recommendation, very-low-quality evidence)"+V}]},
+
+ {t:"9 · Tests",color:C.tests,c:[
+  {t:"Everyone",sub:"History (witness!), exam, lying/standing BP, 12-lead ECG"},
+  {t:"Targeted"+A,sub:"Echo if structural disease suspected · telemetry/Holter if frequent symptoms · ILR for recurrent unexplained syncope with suspected arrhythmia or infrequent events · exercise test if exertional · EP study selected · bloods guided by suspicion (Hb, troponin, D-dimer)"+V},
+  {t:"Autonomic function tests"+M17,sub:"Integrated BP+HR (orthostasis, TILT, VALSALVA, cold pressor, mental stress, handgrip, phenylephrine/clonidine tests) · BP (tyramine, phentolamine, glucagon, yohimbine, cuff occlusion, saline) · HR (SINUS ARRHYTHMIA, atropine, isoproterenol, propranolol) · sweating/skin, pupils · sympathetic: catecholamines/spillover, MICRONEUROGRAPHY (MSNA). Routine: sinus arrhythmia, Valsalva, tilt, catecholamines, spectral analysis, MSNA"},
+  K("Valsalva manoeuvre"+M17,
+   ["Blow into a manometer for 15 s → ↑ intrathoracic pressure → ↓ venous return"],
+   ["Phase I: BP ↑, HR ↓ · II: BP ↓, HR ↑ · III: release → brief BP ↓, HR ↑ · IV: BP OVERSHOOT, reflex HR ↓","Pure autonomic failure: BP keeps falling in II, no overshoot, HR doesn't change"],
+   [],
+   [W+" Notes: 20 mmHg — standard is 40 mmHg for 15 s (VeraHealth)"]),
+  K("Tilt table test"+M17,
+   ["Strapped supine → tilted 60–80°; continuous ECG + beat-to-beat BP; fasting, drugs stopped, IV line"],
+   ["Indications: suspected reflex syncope not confirmed by history, OH/delayed OH/POTS, distinguishing PPS"+V,"Positive = reproduces the patient's symptoms WITH hypotension ± bradycardia; classify vasodepressor/cardioinhibitory/mixed"+V,"PAF: SBP 140 → 70 at 75° with NO HR change"],
+   [],null)]},
+
+ {t:"10 · Treatment",color:C.tx,c:[
+  {t:"Principle",sub:"Treat the CAUSE; syncope is only the symptom"},
+  K("Reflex syncope — everyone",
+   [],[],
+   ["EDUCATION + reassurance; avoid triggers","~2 L fluid/day, don't restrict salt (unless HTN/HF/CKD); urine should be pale","At prodrome: LIE DOWN; if impossible sit and do COUNTER-PRESSURE manoeuvres: leg crossing + squeezing, buttock clench with knees locked, fist clench/arm tensing. Last warning = vision going dark → seconds left","Stop/reduce hypotensive drugs","Tell people around you: typical spell needs no ambulance unless injured"],
+   null),
+  K("Reflex syncope — severe/recurrent",
+   [],[],
+   ["LOW-BP phenotype (young woman 95/60): FLUDROCORTISONE (short periods) or MIDODRINE"+V,"Arrhythmic-sounding prodrome → Holter/loop recorder","Dominant CARDIOINHIBITION → dual-chamber PACING if > 40 y with documented asystolic spontaneous syncope (ILR), cardioinhibitory CSS, or selected tilt-induced asystole"+V],
+   ["Pacing doesn't fix the VASODEPRESSOR part — patient can still faint 'with the heart beating'","Wait before pacing; it can buy time to lie down when there's no prodrome",U+" Notes: 'pacemaker only in the elderly' — ESC criterion is age > 40 with documented cardioinhibition, not age alone (VeraHealth)"]),
+  K("Midodrine (Gutron)"+M17,
+   ["Prodrug → desglymidodrine, peripheral α1-agonist"],[],
+   ["2.5–10 mg three times daily while upright; last dose ≥ 3–4 h before bed"+V],
+   [W+" Notes call it α2 — it's α1","SE: SUPINE HYPERTENSION, piloerection, scalp itch/tingling, urinary retention; caution HF, CKD, retention"]),
+  K("Fludrocortisone"+M17,
+   ["Mineralocorticoid → Na/water retention → ↑ plasma volume"],[],
+   ["0.05–0.2 mg/day, short courses"+V],
+   ["SE: hypokalaemia, oedema, supine HTN, HF, headache; avoid in HF/CKD"]),
+  K("Arrhythmic syncope",[],[],["Pacemaker (bradycardia, AV block) · catheter ablation · antiarrhythmic drugs · ICD (VT, channelopathies, HCM, low LVEF)"],["ICD SE: inappropriate shocks, lead infection/fracture; subcutaneous ICD needs more energy (leads over sternum)"+A]),
+  K("Structural / cardiopulmonary",[],[],["Ischaemia: drugs ± revascularisation · valves: percutaneous/surgical replacement · HCM: ICD · PE: anticoagulation · dissection: surgery"],null),
+  K("Orthostatic hypotension",[],[],["See map 17 branch 13"+M17],null),
+  {t:"First aid / CPR question (notes)",sub:"Young person, no cardiac history: lay flat, raise legs, count ≥ 10 s; if not recovering check pulse → CPR. Known heart disease (pacemaker, long QT): start CPR immediately"}]},
+
+ {t:"11 · Clinical case: 64 y man at the foot of the stairs",color:C.case,c:[
+  {t:"Presentation",sub:"Witnessed LOC before falling; HTN on enalapril 5 mg; right inguinal hernia repair 1 month ago · BP 150/80, HR 92, RR 18, SpO2 96% · chronic venous insufficiency, no DVT signs · ECG and CXR normal · nasal fracture · CT: old ischaemia only · platelets 85,000, normal PT/PTT/fibrinogen"},
+  {t:"Notes' reasoning",sub:"No prodrome, HTN, normal ECG → 'OESIL 3/4' → admit (≥ 2) · SFSR: 'one item is enough'"},
+  {t:"Check the scoring",sub:W+" By the original OESIL definitions he scores 1 (no prodrome): age 64 is not > 65, ECG normal, and uncomplicated hypertension isn't counted as cardiovascular disease (VeraHealth). By CHESS he has 0 items. So both rules would call him LOW risk — which is exactly the lesson: the rules MISSED a PE"},
+  {t:"Outcome",sub:"Admitted to internal medicine; telemetry: sinus rhythm · recent surgery + venous insufficiency + RR 18 + HR 92 + thrombocytopenia → suspected VTE → CT: BILATERAL PE"},
+  {t:"Questions to ask yourself"+A,sub:"Wells score / D-dimer → CTPA · why low platelets? Did he receive heparin prophylaxis after surgery (consider HIT, 4Ts score) — notes don't say, so don't assume · anticoagulation choice depends on platelets/HIT · ACE inhibitor + fall: check orthostatic BP"},
+  {t:"Lesson",sub:"Risk stratification exists to find dangerous causes; clinical judgement beats scores"}]},
+
+ {t:"12 · Errors, sources & checklist",color:C.syl,c:[
+  {t:"Notes errors (all ⚠ above)",sub:"Midodrine 'α2' (α1) · Valsalva 20 mmHg (40) · long QT 'a type of VT' · '> 1 min LOC incompatible with life' · case OESIL '3/4' (1 by original definitions) · 'pacemaker only in elderly' (> 40 with documented cardioinhibition)"},
+  {t:"Sources",sub:"ESC 2018 syncope guideline, doi 10.1093/eurheartj/ehy037"+P+" · OESIL (Colivicchi 2003), doi 10.1016/s0195-668x(02)00827-8"+P+" · SFSR derivation (Quinn 2004), doi 10.1016/s0196-0644(03)00823-0"+P+" · PESIT (Prandoni 2016), doi 10.1056/NEJMoa1602172"+P+" · VeraHealth check on CSM, pacing, ILR, tilt, OESIL/SFSR, PPS, long QT, Valsalva, OH/POTS definitions"+V},
+  {t:"Covered from",sub:"TLOC 1 (Furlan lecture) + TLOC 2 (parts not covered in class)"},
+  {t:"Drugs to know side effects of",sub:"Midodrine, fludrocortisone, clonidine, β-blockers/diuretics/α1-blockers/nitrates (cause OH), antiarrhythmics, anticoagulants (PE)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

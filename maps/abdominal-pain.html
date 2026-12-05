@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdominal Pain Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Acute Abdominal Pain</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. Murphy, CTA, sepsis)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",appr:"#2f5fa8",loc:"#2b7a8c",vasc:"#c0262d",gi:"#c2412d",bil:"#c77d0a",gu:"#8e2a6e",tx:"#0f7a4a",sep:"#8a5a00",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"ACUTE ABDOMINAL PAIN",sub:"Severe pain < 7 days: rule out the life-threatening causes first, decide if surgery is needed, then find the cause",c:[
+
+ {t:"1 · Definition & mechanisms",color:C.def,c:[
+  {t:"Definition",sub:"Severe abdominal pain lasting hours to a few days (< 7 days); cause may be intra-abdominal, thoracic or systemic and may need urgent surgery"},
+  {t:"Epidemiology",sub:"< 50 y: 'undefined' pain first, then appendicitis · > 50 y: cholecystitis first, then undefined, then appendicitis. Undefined diagnosis common in the RLQ"},
+  {t:"Risk factors for serious disease",sub:"Age > 50 · immunocompromise · previous abdominal surgery · coronary disease or atrial fibrillation (mesenteric ischaemia)"},
+  {t:"3 mechanisms",c:[
+   {t:"Peritoneal irritation",sub:"Gastric juice, pancreatic juice, faeces, bile, blood, urine touching the peritoneum"},
+   {t:"Distension of hollow organs",sub:"Bowel, stomach, bladder, bile duct, gallbladder, ureters, pancreatic duct → colicky pain"},
+   {t:"Vascular",sub:"Occlusion → ischaemia/necrosis (pain out of proportion) · rupture → continuous stabbing pain + hypovolaemic shock"}]},
+  {t:"Associated symptoms",sub:"Vomiting/constipation → obstruction · diarrhoea → enterocolitis, IBD · fever → infection, diverticulitis, IBD · bleeding/hypovolaemia → rupture, ulcer, cancer · jaundice → cholangitis, CBD stone · cough/dyspnoea → chest cause"},
+  {t:"Behaviour clues",sub:"Restless, writhing → colic (renal) · lying STILL with legs bent → peritonitis · anxiety → acute anaemia · confusion → sepsis"}
+ ]},
+
+ {t:"2 · Approach & red flags",color:C.appr,c:[
+  {t:"Red flags",sub:"Unstable vitals (hypotension, tachycardia) · sudden severe pain, pain waking from sleep, pain OUT OF PROPORTION to exam · bilious vomiting, haematemesis, haematochezia, jaundice · peritoneal signs, absent or tinkling bowel sounds, distension, tender non-reducible hernia"},
+  {t:"Step by step (notes)",c:[
+   {t:"1 · Severity",sub:"Vital signs + Early Warning Score (RR, SpO₂, temp, BP, HR, AVPU) → sets re-examination timing (NEWS2 is the current UK version"+A+"). Always look for SEPSIS, POOR PERFUSION, HYPOVOLAEMIA"},
+   {t:"2 · Symptomatic therapy",sub:"IV access, urinary catheter, NG tube if vomiting/obstruction; fluids, analgesia, antibiotics, oxygen. Opioid analgesia does NOT mask the diagnosis — give it"+A},
+   {t:"3 · Does the patient need surgery now?",sub:"4 surgical situations: acute BLEEDING, acute ISCHAEMIA, PERITONITIS, acute OBSTRUCTION"},
+   {t:"4 · Definitive therapy",sub:"Cause-specific; reassess with the warning score; 2nd-level care (transfusion, heparin, drainage, angiography)"}]},
+  {t:"Examination",c:[
+   {t:"Inspection · auscultation · percussion · palpation",sub:"Bowel sounds, bruits; organ size; site of pain"},
+   {t:"Signs",sub:"Blumberg (rebound) = peritoneal irritation · guarding (involuntary = peritonitis) · Murphy = cholecystitis · McBurney = appendicitis · fluid wave = ascites · hernial orifices, inguinal nodes"},
+   {t:"Digital rectal exam",sub:"Blood, faecal impaction, rectal cancer, prostate"}]},
+  {t:"Labs",sub:"ABG, lactate, troponin, glucose, CBC, coagulation, BMP, lipase/amylase, ESR/CRP, urinalysis, β-hCG (EVERY woman of reproductive age), cultures"},
+  {t:"Imaging",c:[
+   {t:"X-ray",sub:"Free air (perforation) and obstruction; low sensitivity otherwise. Upright chest X-ray: air under the diaphragm"},
+   {t:"Ultrasound",sub:"Ascites, bleeding, abscess, gallbladder, gynae disease, kidneys; FAST in shock. First choice in pregnancy (then MRI)"},
+   {t:"CT with IV contrast",sub:"Site and complications; first test for most RLQ/LLQ, diffuse and non-localised pain"},
+   {t:"By location",sub:"RUQ → ultrasound · RLQ/LLQ → CT with contrast · LUQ → CT · suprapubic → ultrasound · pelvic → pelvic US (gynae) or CT if β-hCG negative · non-localised → CT"},
+   {t:"By suspected disease",sub:"ACS → ECG, echo · haemorrhagic shock → FAST · perforation/SBO → CT (or X-ray) · abscess, diverticulitis, appendicitis → CT · mesenteric ischaemia → CT ANGIOGRAPHY · pancreatitis → US ± CT · stones → US or non-contrast CT · stable AAA → US, CTA"}]},
+  {t:"Still unclear?",sub:"Stable → diagnostic LAPAROSCOPY · unstable or severe distension → LAPAROTOMY"},
+  {t:"Italian flowcharts (notes)",c:[
+   {t:"Acute abdomen",sub:"Unstable → think cardiovascular (ACS, dissection, ruptured AAA): ECG, troponin, echo, CTA, vascular surgeon · peritonism/rigidity → perforation, obstruction, retroperitoneal haematoma: X-ray, CT, surgeon · woman of fertile age → ectopic, ovarian cyst rupture: β-hCG, US, gynaecologist · then by location (upper → biliary/pancreas, rule out cardiopulmonary; lower → appendicitis, renal colic, diverticulitis, Crohn, ischaemia) or generalized (infective, pulmonary, ischaemia, metabolic)"},
+   {t:"Abdominal pain (non-acute)",sub:"Not localisable → bloods, stool, US, CT; colonoscopy/EGD (IBD vs IBS) · upper quadrants → bloods, US, X-ray, ECG, CXR, CT, EGD (gastritis/ulcer → PPI + H. pylori eradication) · lower quadrants → bloods, US, X-ray, CT ± colonoscopy"}]}
+ ]},
+
+ {t:"3 · Causes by location",color:C.loc,c:[
+  {t:"RUQ",sub:"Biliary colic, cholecystitis (incl. emphysematous), cholangitis, CBD stone, hepatitis, liver abscess, duodenal ulcer, portal vein thrombosis · NON-GI: lower-lobe pneumonia, pulmonary infarct (PE), empyema, ureteric colic, pyelonephritis"},
+  {t:"LUQ",sub:"Gastric ulcer, gastritis, pancreatitis, splenic abscess/laceration/infarction · non-GI as RUQ"},
+  {t:"Epigastrium",sub:"Oesophagitis, gastritis, pancreatitis, mesenteric ischaemia, PUD, GERD, dyspepsia, Mallory-Weiss · NON-GI: MYOCARDIAL INFARCTION, pericarditis, AAA, aortic dissection"},
+  {t:"Periumbilical",sub:"Early appendicitis, mesenteric ischaemia · AAA, dissection"},
+  {t:"RLQ",sub:"Appendicitis, colitis, IBD (Crohn), epiploic appendagitis, neutropenic enterocolitis · NON-GI: ureteric colic, ECTOPIC PREGNANCY, OVARIAN TORSION, ruptured cyst, PID, TESTICULAR TORSION"},
+  {t:"LLQ",sub:"DIVERTICULITIS, colitis, IBD, epiploic appendagitis · non-GI as RLQ"},
+  {t:"Suprapubic",sub:"Diverticulitis · ectopic, PID, cystitis, prostatitis, endometriosis, URINARY RETENTION"},
+  {t:"Diffuse",sub:"Obstruction, perforation/peritonitis, mesenteric ischaemia, gastroenteritis, constipation, IBS, IBD, SBP · NON-GI: DKA, adrenal insufficiency, sickle cell crisis, porphyria, cocaine, opioid withdrawal, cannabinoid hyperemesis, endometriosis, retroperitoneal haematoma, heavy metals (lead)"},
+  {t:"LIFE-THREATENING (notes)",sub:"Ruptured AAA · aortic dissection · MI · bowel perforation · mechanical obstruction · acute mesenteric ischaemia · acute pancreatitis · acute cholangitis · ruptured ectopic pregnancy"}
+ ]},
+
+ {t:"4 · Vascular & cardiac causes",color:C.vasc,c:[
+  K("Ruptured (or leaking) abdominal aortic aneurysm",
+    ["Age > 50, smoker, hypertension, atherosclerosis","SUDDEN severe central abdominal/back/flank pain","Hypotension, shock; PULSATILE midline mass","Grey Turner / Cullen signs"],
+    ["UNSTABLE → no imaging, straight to theatre (bedside US/FAST may help)","Stable → US (dilated aorta, fluid) or CTA (retroperitoneal haematoma, site)"],
+    ["Call vascular surgery immediately; O-negative blood, massive transfusion protocol"+A,"PERMISSIVE hypotension: SBP ~70–90 or the lowest that keeps the patient conscious; avoid large crystalloid volumes"+V,"EVAR FIRST if anatomy and expertise allow; open repair if unsuitable or faster (ESVS 2024)"+V]),
+  K("Acute mesenteric ischaemia",
+    ["Age > 60, AF/embolic risk, thrombophilia, vascular disease","Pain OUT OF PROPORTION to exam","Diffuse pain, distension, vomiting, diarrhoea","Melaena/haematochezia (late)"],
+    ["Lactic acidosis, hyperkalaemia, leukocytosis","X-ray normal early; pneumatosis late","CT ANGIOGRAPHY: occluded/narrowed artery, thick or non-enhancing bowel, pneumatosis"],
+    ["Bowel rest, NG if vomiting, IV fluids and electrolytes, broad-spectrum antibiotics, IV unfractionated HEPARIN"+V,"IMMEDIATE revascularisation: endovascular (thrombectomy, lysis, stent) preferred where available; open embolectomy if not, or if laparotomy is needed for peritonitis (ESVS 2025)"+V,"Resect necrotic bowel; planned second-look surgery if viability uncertain"+V],
+    ["Normal lactate does NOT exclude it early"+A]),
+  K("Aortic dissection",
+    ["Sudden TEARING pain to the back","Arm BP difference, pulse deficit, new diastolic murmur, syncope, neuro signs"],
+    ["↑ D-dimer · CXR wide mediastinum · CTA chest/abdomen/pelvis: intimal flap · TEE"],
+    ["See Chest Pain map: IV beta-blocker (HR < 60, SBP 100–120), surgery for type A; NO anticoagulation"+A]),
+  K("Acute coronary syndrome (inferior MI)",
+    ["EPIGASTRIC pain, nausea, sweating — especially elderly, diabetics, women"],
+    ["ECG, troponin, echo"],
+    ["See Chest Pain map"])
+ ]},
+
+ {t:"5 · Gastrointestinal causes",color:C.gi,c:[
+  K("GI perforation",
+    ["SUDDEN diffuse pain, vomiting","Board-like rigidity, guarding, rebound","Absent bowel sounds, LOSS OF LIVER DULLNESS"],
+    ["Upright CXR / abdominal X-ray: PNEUMOPERITONEUM","CT (more sensitive, finds the site)"+A],
+    ["NPO, NG tube, fluids, IV antibiotics, IV PPI (ulcer)"+A,"Emergency surgery. Non-operative ONLY for highly selected stable patients whose perforation is SEALED on a water-soluble contrast study, with no peritonitis or sepsis (WSES 2020)"+V]),
+  K("Mechanical bowel obstruction",
+    ["COLICKY pain, constipation/no flatus, distension (tympanic)","Vomiting (late in large-bowel obstruction)","TINKLING bowel sounds; empty rectum","Previous surgery (adhesions), hernia, cancer"],
+    ["X-ray: dilated loops, AIR-FLUID LEVELS, no rectal gas","CT with IV contrast: TRANSITION POINT, signs of strangulation/closed loop"],
+    ["'Drip and suck' (only if no peritonitis, strangulation, ischaemia or closed loop): NPO, NG decompression, IV fluids, electrolytes"+V,"Adhesive SBO: water-soluble contrast challenge — contrast reaching the colon within 24 h predicts non-operative success (WSES Bologna)"+V,"IMMEDIATE surgery for peritonitis, ischaemia, strangulation, closed loop or deterioration; otherwise surgery if no resolution by ~72 h"+V],
+    ["Check hernial orifices — an incarcerated hernia is a classic miss"+A]),
+  K("Acute appendicitis",
+    ["Pain MIGRATING periumbilical → RLQ","Anorexia, nausea, low fever","McBurney tenderness, rebound, guarding"],
+    ["Neutrophilia","CT with contrast: dilated appendix, fat stranding; US (children, pregnancy): non-compressible appendix, target sign","Scores: Alvarado / AIR"+A],
+    ["Laparoscopic appendectomy = definitive standard; preferred with appendicolith, perforation, abscess, peritonitis or sepsis (WSES 2020, 2025 update)"+V,"Uncomplicated, no appendicolith: ANTIBIOTICS-FIRST is an option — ~30% need surgery by 90 days (CODA 2020)"+U,"Perforated with abscess: drainage + antibiotics"+A]),
+  K("Peptic ulcer disease",
+    ["Epigastric pain: duodenal better with food, gastric worse with food","GI bleeding; NSAID use"],
+    ["Anaemia, positive FOBT · urea breath test (H. pylori) · EGD = definitive"],
+    ["PPI; stop NSAIDs"+A,"H. pylori: bismuth quadruple therapy 14 days first-line (Maastricht VI 2022)"+U],
+    ["Complications: bleeding (see GI Bleeding map), perforation, obstruction"]),
+  K("Diverticulitis",
+    ["LLQ pain ('left-sided appendicitis'), fever, constipation, tender LLQ mass"],
+    ["↑ WBC; CT with contrast: diverticula + pericolic fat stranding; Hinchey/WSES grade for abscess/perforation"+A],
+    ["Mild uncomplicated, immunocompetent: antibiotics SELECTIVELY, not routinely; outpatient, analgesia (AGA 2021)"+U,"Immunocompromised or complicated: IV antibiotics; small abscess → antibiotics alone; larger (WSES ~4–5 cm, some guidelines > 3 cm) or not improving → percutaneous drainage"+V,"Generalized peritonitis, free perforation or failed drainage: surgery (resection ± stoma)"+V,"Colonoscopy afterwards if not recent (rule out cancer)"+U]),
+  K("Gastroenteritis",
+    ["Cramping, diarrhoea, vomiting; mild: normal exam; severe: fever, dehydration"],
+    ["Usually no tests; CBC/BMP if severe or risk factors"],
+    ["Oral rehydration; antibiotics rarely"+A]),
+  K("Neutropenic enterocolitis (typhlitis)",
+    ["Chemotherapy patient: fever, RLQ pain, bloody diarrhoea, mucositis"],
+    ["Neutropenia; CT: caecal distension, wall thickening, pneumatosis"],
+    ["Bowel rest, broad-spectrum IV antibiotics (e.g. piperacillin-tazobactam), surgery if perforation"+A]),
+  K("Epiploic appendagitis",
+    ["Localised lower abdominal pain in a well patient"],
+    ["Labs normal; CT: oval fatty lesion with dense rim"],
+    ["Self-limited: NSAIDs"+A]),
+  {t:"Also",sub:"IBD flares · IBS · constipation · spontaneous bacterial peritonitis (cirrhosis + ascites)"}
+ ]},
+
+ {t:"6 · Biliary & pancreatic causes",color:C.bil,c:[
+  K("Acute pancreatitis",
+    ["Severe epigastric pain radiating to the BACK (band-like)","Vomiting; tender, guarding; ↓ bowel sounds","Gallstones or alcohol"],
+    ["Lipase (preferred) / amylase > 3× normal"+A,"HYPOCALCAEMIA = poor prognosis","US (gallstones) ± CT with contrast (if unclear or after 72 h for necrosis"+A+")","Severity: revised Atlanta, BISAP"+A],
+    ["MODERATE goal-directed fluids (Ringer lactate ~1.5 ml/kg/h, reassess) — NOT aggressive (WATERFALL 2022, ACG 2024)"+U,"Analgesia; EARLY oral feeding"+A,"NO prophylactic antibiotics, even for sterile necrosis — only for proven or suspected infection (ACG 2024)"+V,"ERCP only if cholangitis or persistent biliary obstruction"+V,"Mild gallstone pancreatitis: cholecystectomy in the SAME admission (recurrent events 5% vs 17%, PONCHO trial)"+V]),
+  K("Symptomatic cholelithiasis (biliary colic)",
+    ["RUQ/epigastric pain after meals, radiating to right shoulder; nausea; normal exam between attacks"],
+    ["Labs normal; US: stones with acoustic shadow"],
+    ["NSAID analgesia; elective laparoscopic cholecystectomy"+A]),
+  K("Choledocholithiasis",
+    ["RUQ pain + OBSTRUCTIVE jaundice (dark urine, pale stools)"],
+    ["↑ ALP, GGT, bilirubin, AST/ALT; US: dilated CBD ± stone; MRCP or EUS; ERCP"],
+    ["ERCP stone removal, then cholecystectomy"+A]),
+  K("Acute cholecystitis",
+    ["Severe RUQ pain > 6 h, fever, vomiting, right shoulder pain","MURPHY sign"],
+    ["↑ WBC; US: thick wall, pericholecystic fluid, sonographic Murphy; HIDA: no gallbladder filling"],
+    ["Antibiotics, analgesia, EARLY laparoscopic cholecystectomy in the same admission, ideally within 72 h (Tokyo 2018; grade I–II and selected grade III)"+V,"Unfit (organ failure, sepsis, frailty): percutaneous cholecystostomy as a bridge → interval cholecystectomy at ~6–8 weeks"+V]),
+  K("Acute cholangitis",
+    ["CHARCOT triad: RUQ pain + fever + jaundice","REYNOLDS pentad: + hypotension + confusion"],
+    ["↑ WBC/CRP, cholestatic LFTs, bilirubin; positive blood cultures; US/MRCP: dilated ducts, stone"],
+    ["Fluids + IV antibiotics + BILIARY DRAINAGE, ERCP preferred (Tokyo 2018, ESGE 2019)"+V,"Grade I mild: antibiotics, drain if no response · Grade II moderate (any 2 of abnormal WBC, T ≥ 39 °C, age ≥ 75, bilirubin ≥ 5 mg/dL, low albumin): drain within 48–72 h · Grade III severe (organ dysfunction): urgent drainage after stabilisation, within 12 h if septic shock"+V])
+ ]},
+
+ {t:"7 · Genitourinary & gynaecological causes",color:C.gu,c:[
+  K("Ruptured ectopic pregnancy",
+    ["Sudden lower abdominal pain, amenorrhoea or vaginal bleeding","Guarding, cervical motion tenderness","Tachycardia, hypotension"],
+    ["↑ β-hCG; transvaginal US: empty uterus, adnexal mass, tubal ring, free fluid (Morison pouch/Douglas)"],
+    ["Unstable, ruptured, haemoperitoneum, MTX contraindicated, no reliable follow-up or failed MTX: resuscitate + emergency laparoscopic surgery (ACOG 2018)"+V,"METHOTREXATE if stable, unruptured, minimal pain, reliable follow-up; favourable: mass < 3.5–4 cm, no cardiac activity, hCG < 5000 IU/L; check hCG on days 4 and 7, then weekly"+V]),
+  K("Ovarian torsion",
+    ["SUDDEN unilateral pelvic pain, nausea, vomiting"],
+    ["Doppler US: enlarged oedematous ovary, ↓ flow, WHIRLPOOL sign"],
+    ["Urgent laparoscopic DETORSION, preserving the ovary even if it looks dark or oedematous (ACOG 2019)"+V],
+    ["NORMAL Doppler flow does NOT exclude torsion"+V]),
+  K("Testicular torsion",
+    ["Severe testicular/lower quadrant pain, vomiting, high-riding testis"],
+    ["CLINICAL; Doppler US only if it doesn't delay surgery"],
+    ["Immediate scrotal exploration, detorsion + BILATERAL orchidopexy; manual detorsion only as a temporary measure; best salvage within 4–6 h, poor after 24 h (EAU 2024)"+V]),
+  K("Acute pyelonephritis",
+    ["High fever, chills, flank pain, CVA tenderness, dysuria/frequency"],
+    ["↑ WBC/CRP, urinalysis + culture; US/CT if complicated (obstruction, abscess)"],
+    ["Outpatient: fluoroquinolone only if local resistance is low, TMP-SMX if susceptible; oral beta-lactams need a first IV dose (ceftriaxone)"+V,"Inpatient: IV ceftriaxone, cefepime or piperacillin-tazobactam; carbapenem if ESBL risk or severe sepsis (EAU 2024)"+V,"NOT nitrofurantoin or fosfomycin (poor kidney levels); urine culture first; drain any obstruction"+V]),
+  K("Nephrolithiasis (renal colic)",
+    ["Severe colicky flank pain → groin, RESTLESS patient","Haematuria, vomiting, dysuria"],
+    ["Urinalysis: haematuria; NON-CONTRAST (low-dose) CT = gold standard; US in pregnancy, children, recurrent stone formers"],
+    ["NSAIDs first-line; paracetamol alternative; opioids as rescue (EAU 2024)"+V,"Uncomplicated distal ureteric stone > 5 mm: alpha-blocker (tamsulosin)"+V,"INFECTED obstructed kidney = emergency: stent or nephrostomy + cultures + antibiotics; treat the stone after sepsis resolves"+V]),
+  K("Pelvic inflammatory disease",
+    ["Recent sexual activity, pelvic pain, cervical motion/adnexal tenderness, discharge, fever"],
+    ["Clinical; pregnancy test; NAAT for gonorrhoea/chlamydia; US if tubo-ovarian abscess suspected"],
+    ["Ceftriaxone 500 mg IM once (1 g if ≥ 150 kg) + doxycycline 100 mg bid + metronidazole 500 mg bid × 14 days (CDC 2021)"+V,"Admit if tubo-ovarian abscess, pregnancy, severe illness/vomiting, can't take oral drugs, surgical emergency not excluded, or no response"+V]),
+  K("Acute urinary retention",
+    ["Older man, can't void, suprapubic pain, palpable bladder, restless"],
+    ["Bladder US; urinalysis; ↑ urea/creatinine if obstructive kidney injury"],
+    ["Urinary catheter; alpha-blocker before trial without catheter; look for cause (BPH, drugs)"+A])
+ ]},
+
+ {t:"8 · Treatment principles",color:C.tx,c:[
+  {t:"~10% need urgent therapy",sub:"Also prevent complications: sepsis, thrombosis, hyperglycaemia, kidney failure, pneumonia"},
+  {t:"Supportive care",sub:"IV analgesia, antiemetics, fluids, NG tube, urinary catheter, empiric antibiotics if infection"},
+  {t:"Empiric antibiotics for intra-abdominal infection",c:[
+   {t:"Cover",sub:"Enteric gram-positive streptococci · gram-negative bacilli (incl. fluoroquinolone-resistant E. coli) · ANAEROBES (Bacteroides)"},
+   {t:"Mild–moderate (community)",sub:"Notes: cefoxitin, ertapenem, moxifloxacin, ticarcillin-clavulanate, tigecycline, or metronidazole + cefazolin/cefuroxime/ceftriaxone/cefotaxime/cipro/levofloxacin"},
+   {t:"Severe / high risk",sub:"Notes: piperacillin-tazobactam, meropenem, imipenem, doripenem, or metronidazole + cefepime/ceftazidime/cipro/levofloxacin"},
+   {t:"What's changed"+U,sub:"Ticarcillin-clavulanate is no longer available and doripenem was withdrawn in Europe; tigecycline carries a mortality warning (reserve); rising Bacteroides resistance limits cefoxitin and moxifloxacin. Practical choices: ceftriaxone + metronidazole or amoxicillin-clavulanate (mild); piperacillin-tazobactam or meropenem (severe)"},
+   {t:"Duration"+U,sub:"About 4 days after adequate SOURCE CONTROL is as good as 8 (STOP-IT 2015)"}]},
+  {t:"Source control",sub:"Surgery, percutaneous drainage or endoscopy depending on the cause — antibiotics alone don't cure an abscess or perforation"}
+ ]},
+
+ {t:"9 · Sepsis",color:C.sep,c:[
+  {t:"Definition (Sepsis-3)",sub:"Life-threatening organ dysfunction from a dysregulated response to infection = SOFA score rise of ≥ 2 points (notes write '> 2'"+W+")"},
+  {t:"qSOFA",sub:"Altered mental status · SBP ≤ 100 · RR ≥ 22 → high risk. SSC 2021: do NOT use qSOFA ALONE to screen (less sensitive than SIRS/NEWS)"+U},
+  {t:"Septic shock",sub:"Vasopressors needed for MAP ≥ 65 + lactate > 2 mmol/L despite fluids → mortality > 40%"},
+  {t:"Signs",sub:"Fever > 38 or < 36 °C · HR > 90 · RR > 20 · low BP · confusion · low urine output · slow capillary refill · cold extremities"},
+  {t:"Poor perfusion (mild → severe)",sub:"Dry skin/tongue → poor oximeter signal → urine < 0.5 ml/kg/h → tachycardia → narrow pulse pressure → ↑ RR → hypotension"},
+  {t:"Sources",sub:"Lungs (pneumonia) · abdomen (abscess) · urinary (pyelonephritis) · skin/soft tissue · devices (CVC, port, catheter, ET tube)"},
+  {t:"Pathophysiology",sub:"Mediators → vasodilation, cytokines (TNF-α, IL-1) → endothelial leak, oedema → hypovolaemia, DIC, microthrombi → poor O₂ use → multi-organ failure"},
+  {t:"Labs",sub:"WBC > 12,000 or < 4,000 (LEUKOPENIA is worse) · ↑ lactate · acidosis · ↑ CRP, procalcitonin · hyperglycaemia · blood, urine, sputum cultures"},
+  {t:"Sepsis Six (notes)",sub:"1 O₂ · 2 blood + urine cultures · 3 IV broad-spectrum antibiotics · 4 IV fluids · 5 hourly urine output (≥ 0.5 ml/kg/h) · 6 lactate (cut-off 2). Current UK version: titrate O₂ to SpO₂ 94–98% (not fixed high flow) and give fluid BOLUSES (e.g. 500 ml) rather than 100–200 ml/h"+U},
+  {t:"Hour-1 bundle",sub:"Lactate · blood cultures BEFORE antibiotics · 30 ml/kg crystalloid if MAP < 65 or lactate ≥ 4 · vasopressors (noradrenaline) for MAP ≥ 65 · broad-spectrum antibiotics"},
+  {t:"Surviving Sepsis 2021"+U,sub:"Antibiotics within 1 h if shock or probable sepsis; within 3 h if sepsis possible without shock · BALANCED crystalloids (Ringer) preferred · noradrenaline first-line, add vasopressin if needed · capillary refill time helps guide resuscitation · find and control the source"}
+ ]},
+
+ {t:"10 · Quick differentiators",color:C.diff,c:[
+  {t:"Pain out of proportion + AF",sub:"Mesenteric ischaemia → CTA"},
+  {t:"Elderly, sudden back pain + hypotension + pulsatile mass",sub:"Ruptured AAA → theatre"},
+  {t:"Lying still, rigid abdomen, no liver dullness",sub:"Perforation"},
+  {t:"Writhing, colicky flank → groin pain, haematuria",sub:"Renal colic"},
+  {t:"Periumbilical → RLQ, anorexia",sub:"Appendicitis"},
+  {t:"Epigastric → back, alcohol/gallstones, lipase ↑",sub:"Pancreatitis"},
+  {t:"Fever + jaundice + RUQ pain",sub:"Cholangitis → drainage"},
+  {t:"Woman of fertile age, lower pain, shock",sub:"Ruptured ectopic — β-hCG first"},
+  {t:"Colicky pain, vomiting, distension, previous surgery",sub:"Adhesive bowel obstruction"},
+  {t:"Epigastric pain in an elderly diabetic",sub:"Don't forget the ECG (MI)"},
+  {t:"Abdominal pain + vomiting + high glucose",sub:"DKA"},
+  {t:"Abdominal pain + hypotension + low Na, high K",sub:"Adrenal crisis"}
+ ]},
+
+ {t:"11 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"Signs & symptoms, assessment principles",sub:"Branches 1–2 ✓"},
+  {t:"Physical examination of the abdomen",sub:"Branch 2 ✓"},
+  {t:"Non-surgical causes",sub:"Branches 3–7 (gastroenteritis, PUD, pancreatitis, pyelonephritis, DKA, MI…) ✓"},
+  {t:"Surgical, gynaecological, vascular causes",sub:"Branches 4–7 ✓"},
+  {t:"Basic principles of the surgical approach",sub:"Branches 2 and 8 (when to operate, laparoscopy vs laparotomy, source control) ✓"},
+  {t:"Sources for updates",sub:"<a href='https://doi.org/10.1056/NEJMoa1411162' target='_blank'>STOP-IT, NEJM 2015</a> · <a href='https://doi.org/10.1053/j.gastro.2020.09.059' target='_blank'>AGA diverticulitis update 2021</a> · <a href='https://doi.org/10.1056/NEJMc2116018' target='_blank'>CODA long-term, NEJM 2021</a> · <a href='https://doi.org/10.1007/s00134-021-06506-y' target='_blank'>Surviving Sepsis Campaign 2021</a> · WATERFALL/ACG 2024 (pancreatitis, via EvidenceMD earlier today) · VeraHealth answers 24 Nov 2026 citing ESVS 2024/2025, WSES Bologna 2017, WSES 2020, Tokyo 2018, ESGE 2019, ACG 2024, ACOG 2018/2019, EAU 2024, CDC 2021"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arthritis Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Arthritis — How to Treat</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. TNF, septic, gout, PMR)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={appr:"#2f5fa8",drug:"#5b4bc4",safe:"#c0262d",ra:"#1f8a70",spa:"#8e2a6e",pmr:"#0f7a4a",mono:"#c2412d",sep:"#a83279",poly:"#c77d0a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+
+const DATA={t:"ARTHRITIS — HOW TO TREAT",sub:"Selmi lecture 16 Dec 2025 (6th year) · arthritis = ACTIVE INFLAMMATION of the joint (swollen, tender, worse after rest, prolonged morning stiffness, ± ↑ CRP/ESR) · ACUTE vs CHRONIC (threshold 6 weeks) · count joints: MONO (1), OLIGO (2–4), POLY (≥ 5) · target = REMISSION · in monoarthritis never miss CRYSTALS or SEPSIS · avoid GCs blindly before a diagnosis",c:[
+
+ {t:"1 · Approach to the inflamed joint",color:C.appr,c:[
+  {t:"Is it really arthritis?",sub:"Mimics that swell a limb without joint inflammation: DVT, trauma, ERYSIPELAS/cellulitis, BURSITIS"},
+  {t:"Pattern",sub:"Number (mono/oligo/poly), SYMMETRY, MIGRATORY or additive, which joints (small hand joints, large, axial)"},
+  {t:"Associated features",sub:"Fever, rash, eye inflammation, PSORIASIS, IBD, AKI, respiratory symptoms, trauma, urethritis/diarrhoea (reactive), contacts with children (parvovirus)"},
+  {t:"Monoarthritis",sub:"Commonest presentation → CRYSTAL (gout, CPPD) or SEPTIC arthritis until proven otherwise → ARTHROCENTESIS (cells, Gram, culture, crystals)"},
+  {t:"Acute polyarthritis",sub:"No. 1 cause = INFECTION, especially VIRAL (parvovirus B19, hepatitis B/C, rubella, chikungunya by epidemiology"+A+"); bacterial rare (disseminated gonococcus, Lyme, Whipple)"},
+  {t:"Treatment target",sub:"REMISSION ('as if the disease weren't there'); 'cure' only if no ongoing treatment needed · treat-to-target with regular reassessment"}]},
+
+ {t:"2 · Drug arsenal",color:C.drug,c:[
+  K("csDMARDs",
+   ["Methotrexate (anchor), leflunomide, sulfasalazine, hydroxychloroquine · modify disease course, slow erosions/organ damage · SLOW onset (weeks–months) → GC bridge"],
+   [],
+   ["Combination therapy at lower doses = efficacy with less toxicity"],
+   ["MTX: hepatotoxicity, cytopenias, pneumonitis, mucositis, TERATOGENIC; give FOLIC ACID; avoid with trimethoprim"+A,"Leflunomide: hepatotoxicity, hypertension, diarrhoea, teratogenic (long half-life)"+A,"Sulfasalazine: GI upset, rash, cytopenias, reversible oligospermia"+A,"HCQ: retinopathy (annual screening after 5 years)"+A]),
+  K("Biologics (monoclonal antibodies / fusion proteins)",
+   ["Parenteral, extracellular: block cytokines or cell–cell interactions; ~1000× larger than small molecules","TNFα: ETANERCEPT (soluble receptor), INFLIXIMAB, ADALIMUMAB, GOLIMUMAB, CERTOLIZUMAB (no Fc, PEGylated → minimal placental transfer)","IL-6 RECEPTOR: TOCILIZUMAB, SARILUMAB (soluble + membrane receptor)","B cells: RITUXIMAB (anti-CD20; spares pro-B and plasma cells → old immunity kept, new vaccine responses poor); BELIMUMAB (anti-BLyS, SLE)","CO-STIMULATION: ABATACEPT (CTLA4-Ig)","IL-23: ustekinumab (p40), guselkumab, risankizumab (tildrakizumab psoriasis)","IL-17: secukinumab, ixekizumab, bimekizumab"],
+   [],
+   ["BIOSIMILARS (not 'generics' — biological variability): infliximab, adalimumab, etanercept, rituximab; 70–80% cheaper"],
+   null),
+  K("Small molecules — JAK inhibitors",
+   ["Oral, intracellular kinase inhibitors (JAK1, JAK2, JAK3, TYK2 — no JAK4): tofacitinib, baricitinib, upadacitinib, filgotinib"+A],
+   [],[],
+   ["Infection risk ≈ TNFi, especially HERPES ZOSTER → recombinant zoster vaccine","VTE risk; MACE and MALIGNANCY ↑ vs TNFi (ORAL Surveillance) — EMA: in ≥ 65 y, smokers, CV/VTE/cancer risk only if no alternative"+V]),
+  {t:"Which target for which disease",sub:"TNFi, JAKi: RA + SpA + PsA · IL-17, IL-23: PsA/psoriasis (IL-17 also axSpA; IL-23 NOT axial) · IL-6R, rituximab, abatacept: RA only (not SpA)"}]},
+
+ {t:"3 · Safety before & during biologics",color:C.safe,c:[
+  K("Latent TB",
+   ["TNF maintains granulomas → TNFi carries the highest TB reactivation risk; screen before ANY biologic/JAKi (regulation)"],
+   ["IGRA (QuantiFERON) ± TST; if positive → CXR to exclude active TB · indeterminate result or on GCs → treat as positive"],
+   ["Latent TB treatment (e.g. isoniazid 9 mo, or rifampicin-based) — start biologic after 2–3 weeks (notes: course lasts ~3 months)"],
+   ["Isoniazid: hepatitis, neuropathy (give B6)"+A]),
+  {t:"Vaccines",sub:"All NON-LIVE vaccines safe and recommended: influenza + pneumococcal minimum; recombinant ZOSTER (older, JAKi) · AVOID LIVE vaccines (yellow fever, MMR) on immunosuppression · HBV serology before rituximab"+A+" · 'immune boosters' and high-dose vitamin D: no proven benefit"},
+  {t:"Cancer",sub:"Notes: 'biologics do not cause cancer' (8-year study: no excess vs csDMARDs)."+W+" Too absolute — no clear class-wide excess for most bDMARDs, but JAK inhibitors ↑ malignancy vs TNFi in high-risk patients; skin cancer surveillance on TNFi (VeraHealth)"},
+  K("Pregnancy & lactation",
+   ["Plan pregnancy in REMISSION on compatible drugs (in Italy 1 in 2 pregnancies unplanned)"],
+   [],
+   ["Compatible in pregnancy (EULAR 2024): HCQ, azathioprine, colchicine, ciclosporin, sulfasalazine, tacrolimus, all TNFi; low-dose GC/NSAIDs restricted"+P,"STOP before conception: METHOTREXATE (≥ 1–3 months), MYCOPHENOLATE, CYCLOPHOSPHAMIDE, LEFLUNOMIDE (notes: 9 months — or cholestyramine washout"+A+")","Lactation: GCs, NSAIDs, HCQ, AZA, SSZ, ciclosporin, tacrolimus, IVIG and ALL bDMARDs compatible"+P],
+   [W+" Notes: rituximab 'should not be used' — avoid if alternatives exist, but may be used for serious maternal disease (EULAR: non-TNFi biologics if needed) (VeraHealth)",W+" Notes: advise against breastfeeding to treat the mother — EULAR 2024 lists most antirheumatic drugs incl. all biologics as compatible with breastfeeding"+P,"Warfarin: embryopathy in 1st trimester"])]},
+
+ {t:"4 · Rheumatoid arthritis",color:C.ra,c:[
+  K("Treatment (EULAR 2022)",
+   ["Symmetric small-joint polyarthritis (MCP, PIP), RF/anti-CCP"],
+   [],
+   ["Start csDMARD at diagnosis — METHOTREXATE + short-term low-dose GC (taper and stop ASAP)"+P,"Improvement by 3 months, target (remission) by 6 months → continue, later taper","Not at target + poor prognostic factors → ADD bDMARD (works best with MTX) or JAKi (risk check)"+P,"Failure → switch biologic (same/other class) or JAKi"],
+   ["ACR70 response < 50% for most drugs","Can't stop GC → DMARD regimen inadequate"]),
+  K("Difficult-to-treat RA",
+   ["Failed ≥ 2 b/tsDMARDs with different mechanisms after csDMARD + moderate activity / can't taper GC < 7.5 mg / rapid radiographic progression / problematic for doctor or patient"],
+   ["RE-CHECK THE DIAGNOSIS (needs 50 mg prednisone? think PMR or other), ultrasound for true synovitis, ADHERENCE (20% never collect their first methotrexate)","Synovial biopsy phenotype: B-cell-rich/myeloid → tocilizumab > rituximab"],
+   [],null)]},
+
+ {t:"5 · Spondyloarthritis & PsA",color:C.spa,c:[
+  {t:"Common features",sub:"PsA, ankylosing spondylitis, reactive, enteropathic · SERONEGATIVE (RF, anti-CCP, ANA), HLA-B27, ENTHESITIS, DACTYLITIS, ANTERIOR uveitis (posterior = Behçet), axial disease (sacroiliitis, inflammatory back pain) · see Back Pain map branch 7"},
+  K("Psoriatic arthritis (EULAR 2023)",
+   [],[],
+   ["POLYarticular → METHOTREXATE (csDMARD) promptly"+P,"MONO/oligo → intra-articular GC; NSAIDs short-term, especially axial/entheseal disease","Target not reached → bDMARD (any mode; skin-predominant → IL-17/IL-23); predominantly AXIAL or ENTHESEAL → straight to bDMARD (csDMARDs ineffective there)"+P,"JAKi mainly after bDMARD failure · IBD/uveitis → monoclonal TNFi"+P],
+   ["Systemic GCs: EULAR 2023 doesn't recommend oral GC (selected bridging only) — notes: 'no indication'; Motta's slides showed GRAPPA conditional use"+P+V,"Notes: reassess at 4 weeks — that's the NSAID checkpoint; DMARD response over 8–12 weeks"+V]),
+  K("Ankylosing spondylitis / axSpA",
+   [],[],
+   ["NO methotrexate (not effective axially)","NSAIDs at MAX tolerated dose, try 2 over 4 weeks: ibuprofen ≥ 600 mg bid (up to 2400 mg/day), DICLOFENAC 75 mg bid, ETORICOXIB 90 mg ONCE daily","Response at 4 weeks → continue; no response → TNFi, IL-17i or JAKi (NOT IL-23)","Uveitis or IBD → monoclonal TNFi (IL-17i worsens IBD); JAKi caution (CV, cancer)"],
+   [W+" Notes: etoricoxib 90 mg 'twice a day' — licensed dose 90 mg ONCE daily (VeraHealth)","COX-2 inhibitors: same efficacy, less GI toxicity; ↑ BP, CV risk","NSAID SE: GI bleed, AKI, ↑ BP, CV events"]),
+  {t:"Difficult-to-manage SpA (C2M)",sub:"Failure of ≥ 2 DMARDs with different mechanisms, insufficient control, problematic for doctor/patient → re-check diagnosis and comorbidities (e.g. fibromyalgia)"}]},
+
+ {t:"6 · PMR & GCA",color:C.pmr,c:[
+  K("Polymyalgia rheumatica (case: 70 y man)",
+   ["> 50 y, acute bilateral SHOULDER and HIP girdle pain/stiffness (can't lift arms or stand without using arms), ↑ CRP, mild normochromic anaemia, NORMAL CK (vs myositis)"],
+   [],
+   ["Prednisone 12.5–25 mg/day for 2–4 weeks → 10 mg/day within 4–8 weeks → −1 mg every 4 weeks; dose guided by SYMPTOMS"],
+   ["Bone protection on long courses; see Glucocorticoids map"]),
+  K("Giant cell arteritis",
+   ["Risk in PMR; headache, scalp tenderness, jaw claudication, visual symptoms → irreversible unilateral BLINDNESS"],
+   [],
+   ["Suspect → HIGH-dose GC immediately: 40–60 mg/day → 15–20 mg/day within 2–3 months → < 5–10 mg/day within 1 year; IV pulses if visual loss","Long course → oral BISPHOSPHONATE for GIOP; tocilizumab as steroid-sparing"],
+   null)]},
+
+ {t:"7 · Acute monoarthritis: crystals",color:C.mono,c:[
+  K("Case: 77 y woman, acute knee (CPPD)",
+   ["Hypertensive on β-blocker, DIURETIC, statin, ex-smoker; acute knee pain, can't bend or walk, 37.5 °C, no trauma; ibuprofen 200 mg useless"],
+   ["X-ray: CHONDROCALCINOSIS · arthrocentesis: RHOMBOID, POSITIVELY birefringent crystals = CPP; high neutrophils, low viscosity, Gram negative · ALWAYS send culture (here negative)"],
+   ["Colchicine (low dose), NSAIDs, oral GC, intra-articular steroid or combination; reuse what worked previously"],
+   ["Colchicine SE: diarrhoea (notes: 'laxative'), myotoxicity, interactions (clarithromycin, statins), reduce in CKD"+A]),
+  K("Gout",
+   ["Needle-shaped, NEGATIVELY birefringent urate crystals"+A+"; thiazide/loop diuretics, alcohol, purines, CKD"+A],
+   [],
+   ["Flare: colchicine (within 12 h), NSAID, oral prednisolone 30–35 mg × 3–5 days, or IA steroid (see Glucocorticoids map)","Urate-lowering therapy (allopurinol, febuxostat) — notes: only if many episodes"],
+   [U+" EULAR 2016: ULT indicated with recurrent flares (≥ 2/year), tophi, urate arthropathy, renal stones; consider from the first diagnosis if < 40 y, urate > 8 mg/dL or comorbidities; target urate < 6 mg/dL (< 5 if severe) (EULAR 2016)"+A,W+" Notes suggest lemon water to lower urate — only small studies, not a substitute for ULT","Allopurinol SE: rash/SJS (HLA-B*58:01), interaction with azathioprine"+A])]},
+
+ {t:"8 · Septic & reactive arthritis",color:C.sep,c:[
+  K("Septic arthritis (case: 40 y IV drug user)",
+   ["EMERGENCY: call orthopaedics, admit · risk: age, joint disease/prosthesis/surgery, immunosuppression, diabetes, skin infection, IV lines/drug use, recent joint injection · burdened joint + fever + ↑ WBC/CRP"],
+   ["Synovial WBC very high (case 60,000, 95% neutrophils), Gram stain (G+ cocci), CULTURE + blood cultures · S. aureus > streptococci > Neisseria > Gram-negatives > TB"],
+   ["Joint DRAINAGE (aspiration/washout)"+V,"Gram+ cocci → VANCOMYCIN · MSSA → cefazolin/oxacillin · MRSA → vancomycin, linezolid, daptomycin","Gram-NEGATIVE: ceftriaxone if Pseudomonas unlikely; piperacillin-tazobactam/ceftazidime/cefepime if Pseudomonas risk"+V,"Duration not standardised: notes 2 weeks IV + 1–2 oral, ≥ 4 weeks IV if bacteraemia/endocarditis — individualise by joint, drainage, complications"+V],
+   [W+" Notes: 'if it's G+ use double coverage pip-tazo + aminoglycoside' — that is the Gram-NEGATIVE line; routine aminoglycoside not needed (VeraHealth)","Prosthetic joint infection: difficult, needs cultures and surgery","Vancomycin SE: nephrotoxicity, red man syndrome; linezolid: myelosuppression, serotonin syndrome"+A]),
+  K("Reactive arthritis (case: 34 y man)",
+   ["1–4 weeks after urethritis/enteritis → acute asymmetric oligoarthritis, SpA-like (enthesitis, conjunctivitis)","GU: Chlamydia (case positive), Mycoplasma, Ureaplasma · GI: Salmonella, Shigella, Campylobacter, Yersinia, Clostridioides"],
+   ["Urethral swab/urine NAAT + stool culture"],
+   ["Treat persisting infection (Chlamydia: doxycycline"+A+") + NSAIDs; usually self-limiting"],
+   null)]},
+
+ {t:"9 · Acute polyarthritis: viral",color:C.poly,c:[
+  K("Case: 24 y woman, parvovirus B19",
+   ["Fever, cough, abrupt SYMMETRIC MCP + PIP arthritis; mother RA, aunt SLE; babysits a 1-year-old with a typical rash ('slapped cheek')","High WBC/CRP, RF and anti-CCP NEGATIVE, ANA POSITIVE (can be transient in viral infection)"+A],
+   ["History is key; parvovirus IgM"+A],
+   ["SYMPTOMATIC: NSAIDs, wait; self-limiting (weeks)"],
+   ["Mimics seronegative RA or SLE — don't start DMARDs or GCs blindly"]),
+  {t:"Take-home",sub:"Always take a full history before treating · GCs work but can MASK the diagnosis and worsen sepsis · in monoarthritis think crystals and sepsis first"}]},
+
+ {t:"10 · Sources & checklist",color:C.syl,c:[
+  {t:"→ Tuberculosis map: screen before biologics/JAK/steroids",sub:"TST or IGRA → if positive exclude active TB (symptoms + CXR) → preventive therapy (3HP, 4R, 3HR, 6–9H) before/with anti-TNF — see TUBERCULOSIS map branches 4–5"},
+  {t:"Syllabus",sub:"6th year: Arthritis ✓ (approach, RA, SpA/PsA, PMR/GCA, crystals, septic, reactive, viral)"},
+  {t:"Errors flagged",sub:"Gram-negative regimen written as 'G+' · etoricoxib 'twice daily' · 'biologics don't cause cancer' (JAKi caveat) · rituximab 'never' in pregnancy · avoid breastfeeding · lemon water for urate · ULT only after many attacks"},
+  {t:"Sources",sub:"EULAR RA 2022, doi 10.1136/ard-2022-223356"+P+" · EULAR PsA 2023, doi 10.1136/ard-2024-225531"+P+" · EULAR pregnancy/lactation 2024, doi 10.1016/j.ard.2025.02.023"+P+" · ASAS-EULAR axSpA 2022, doi 10.1136/ard-2022-223296"+P+" · VeraHealth check (septic arthritis, NSAID doses, JAKi safety, PsA, pregnancy, gout)"+V},
+  {t:"Also in",sub:"Back Pain map (SpA, AS), Glucocorticoids map (GC in RA, PsA, gout, CPPD, PMR, GCA)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

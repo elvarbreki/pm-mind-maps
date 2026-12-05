@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fever, Hyperthermia & Heat Stroke Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fever, Hyperthermia & Heat Stroke</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. MASCC, dantrolene, Pel-Ebstein)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",phys:"#2f5fa8",risk:"#8a5a00",clin:"#c2412d",spec:"#c0262d",dx:"#2b7a8c",tx:"#0f7a4a",ddx:"#8e2a6e",tox:"#6b4fa0",prev:"#3d6b2e",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"FEVER, HYPERTHERMIA & HEAT STROKE",sub:"Fever = set point ↑ (pyrogens), > 38 °C — find sepsis and the cause; neutropenic fever = emergency (antibiotics < 60 min) · Hyperthermia = failed thermoregulation (set point NORMAL) — unlike fever (set point raised) · heat stroke = core > 40 °C + CNS dysfunction · 'cool first, transport second' · think also of drug/toxin causes: MH, NMS, serotonin syndrome, anticholinergic, sympathomimetic, thyroid storm",c:[
+
+ {t:"1 · Definitions & spectrum (notes)",color:C.def,c:[
+  {t:"Hyperthermia",sub:"Elevation of body temperature due to FAILED thermoregulation (heat gain > heat loss); hypothalamic set point is normal → antipyretics don't work"},
+  {t:"Heat stroke",sub:"Life-threatening: core temperature > 40 °C (104 °F) + CNS dysfunction (altered mental status, seizures, coma) · most severe end of the heat-illness spectrum · NATA uses > 40.5 °C for exertional, but treat if suspicion is high at a lower reading (especially after cooling started); sweating doesn't exclude it"+V+""},
+  {t:"Heat load (notes)",sub:"Internal (physical exercise, metabolism) · external (sunlight, environment)"},
+  {t:"Spectrum (notes figure)",sub:"Heat stress → heat defence (cold seeking, cutaneous vasodilation, evaporation) → if successful: heat acclimation/tolerance · if failing: heat syncope (insufficient brain perfusion), heat cramps (salt + water loss), heat exhaustion (dehydration, hyponatraemia), heat decompensation (heart failure), HEAT STROKE (circulatory shock, progressive hyperthermia)"},
+  {t:"Minor heat illnesses"+A,sub:"Heat oedema (dependent swelling, elevate) · miliaria/heat rash · heat syncope (postural, peripheral vasodilation → lie flat, fluids) · heat cramps (painful muscle spasms during/after exercise; Na loss → oral salt-containing fluids, stretching)"},
+  {t:"Fever vs hyperthermia (syllabus — see FUO map)",sub:"Fever: pyrogens (IL-1, IL-6, TNF, LPS) → PGE₂ → hypothalamic set point ↑ · body conserves heat (shivering, vasoconstriction) · usually < 40–41 °C · antipyretics (paracetamol, NSAIDs) lower the set point · hyperthermia: set point normal, heat production/load exceeds loss · often > 40 °C · antipyretics USELESS → physical cooling + cause-specific therapy (ERC 2025: no routine antipyretics in toxin-induced hyperthermia)"+A+V}
+ ]},
+
+ {t:"2 · Fever (notes — PM 21S)",color:"#b5541c",c:[
+  {t:"Definition (notes)",sub:"Elevation of normal body temperature (varies with time of day, location, exertion) · in general > 38 °C (100.4 °F) · NONSPECIFIC symptom: infections, malignancy, systemic rheumatic disease, drug reactions · history + exam often enough for uncomplicated infection (URI, gastroenteritis); tests guided by pretest probability"},
+  {t:"Pathophysiology (notes)",sub:"Inflammation/infection → exogenous pyrogens (microbial proteins, LPS) induce endogenous pyrogens (cytokines: IL-1, IL-6, TNF-α"+A+") → PGE₂ in the hypothalamus"+A+" → UPWARD displacement of the hypothalamic set point → heat conservation (vasoconstriction, shivering) → ↑ body temperature → ↑ immune activity and ↓ pathogen growth · vs hyperthermia: set point normal (branch 1)"},
+  {t:"Basic approach (notes)",sub:"1 Identify and treat SEPSIS if present · 2 identify and treat the underlying cause · 3 supportive therapy (antipyretics, IV fluids, tepid sponging)"},
+  {t:"Red flags — general (notes)",sub:"Fever > 3 weeks (→ FUO, see FUO map) · temperature > 40 °C · rash (especially PETECHIAL → meningococcaemia) · anaemia · NEUTROPENIA · jaundice · B symptoms · lymphadenopathy (generalised or > 2 weeks)"},
+  {t:"Red flags — localised (notes)",sub:"CNS: neck stiffness, seizures, headache, altered consciousness/mental status · ENT: purulent ear discharge, mastoid pain · chest: haemoptysis, hypoxaemia · abdomen: guarding, organomegaly, ascites, melaena, haematochezia, persistent vomiting, voluminous diarrhoea · MSK: joint swelling, reduced range of motion"},
+  {t:"Minimum work-up — admitted patient with new fever (notes box)",sub:"Repeat exam + vitals, CBC with differential, (renal profile), serum lactate, urinalysis with microscopy, 2 sets of blood cultures, CXR · expand by symptoms, devices, immunosuppression, recent procedures"+V},
+  {t:"Acute management checklist (notes)",sub:"Treat sepsis if present (cultures, antibiotics within 1 h, fluids, vasopressors — see Abdominal Pain map) · find and treat the cause · antipyretic therapy · assess hypovolaemia and hydrate · tepid sponging · consider isolation precautions"},
+  K("Antipyretics & cooling"+A,
+   ["Treat for comfort, not to normalise temperature; fever itself is usually protective"],
+   [],
+   ["Paracetamol 500–1,000 mg every 6 h as needed, max 4 g/day (≤ 3 g/day with prolonged use, elderly, low weight, malnutrition, alcohol, liver disease)"+V,"NSAIDs (e.g. ibuprofen 200–400 mg every 6–8 h): not routine with thrombocytopenia, renal dysfunction, GI bleeding risk, anticoagulation, dehydration or suspected sepsis"+V,"Tepid sponging (in the notes' checklist): current guidance does NOT recommend it routinely — transient surface cooling, causes shivering/discomfort; never a substitute for finding the cause"+U+V],
+   ["NSAIDs: GI bleeding, AKI, avoid in dengue (bleeding) and late pregnancy · aspirin: Reye syndrome in children","Antipyretics may mask the fever curve — note timing when interpreting patterns"]),
+  {t:"Fever patterns (notes table)",c:[
+   {t:"Continuous (sustained)",sub:"Always > 38 °C, daily fluctuation < 1 °C · typhoid, lobar pneumonia, Kawasaki disease, other viral/bacterial infections"},
+   {t:"Remittent",sub:"Always > 38 °C, daily fluctuation > 1 °C · viral infections, acute bacterial endocarditis"},
+   {t:"Intermittent",sub:"High spikes with rapid defervescence (normal at some point daily) · pyogenic/focal infection (abscess), TB, juvenile idiopathic arthritis, infective endocarditis, malaria, leptospirosis, borreliosis, schistosomiasis, lymphoma"},
+   {t:"Recurrent — relapsing",sub:"Days of fever, afebrile for several days, then relapse (usually after 14–21 days) · tick-borne and louse-borne relapsing fever (Borrelia)"},
+   {t:"Recurrent — Pel-Ebstein",sub:"1–2 weeks of fever, then afebrile 1–2 weeks · HODGKIN lymphoma (neither sensitive nor specific — patterns are clues, not criteria; antipyretics blunt them)"+V},
+   {t:"Recurrent — periodic",sub:"Recurs over months/years without infection or malignancy · periodic fever syndromes: familial Mediterranean fever (colchicine"+A+"), hyper-IgD syndrome"},
+   {t:"Recurrent — others",sub:"Still disease, Crohn disease, Behçet disease, relapsing malaria (TERTIAN = every 48 h: P. vivax/ovale; QUARTAN = every 72 h: P. malariae), drug fever, factitious fever"},
+   {t:"Biphasic ('saddleback')",sub:"Fever breaks and returns once · DENGUE, leptospirosis"},
+   {t:"Undulant",sub:"Temperature rises and falls gradually like a wave over days–weeks · BRUCELLOSIS"},
+   {t:"Postoperative",sub:"Variable course, many causes (5 W's: wind — atelectasis/pneumonia, water — UTI, wound, walking — VTE, wonder drugs — drug fever"+A+") — see perioperative management"}]},
+  {t:"Fever/hyperthermia flowchart (notes, Italian)",c:[
+   {t:"Signs of infection/septic state? YES",sub:"Look for the source by signs/symptoms (CXR, abdominal US, urinalysis + culture, blood cultures ×3, bacterial/viral serology, other fluids, catheters/devices, LP) → microbiology positive: targeted therapy · not available: empirical antibiotics by site and frequency → no response: suspect MDR/rare infection → repeat cultures, targeted or broad-spectrum therapy → if still negative: CT chest–abdomen"},
+   {t:"No infection — T > 40 °C, hot dry skin, heat/drug exposure, no response to antipyretics?",sub:"YES → evaluate HYPERTHERMIA (heat stroke, drugs — branches 4–11)"},
+   {t:"No → clinical suspicion of neoplasia?",sub:"YES → first-level tests → neoplasia found, or non-neoplastic disease → second-level work-up/biopsy · NO → autoimmune screening (ANA, ENA, RF, c-ANCA, p-ANCA) → positive: specific autoantibodies (anti-dsDNA, anti-Jo1, anti-CCP, ASMA, LKM, β2-GP, anti-TSH, anti-thyroid, platelets) + imaging · negative: reassess history and fever characteristics → no diagnostic clue → CT chest–abdomen → negative → FUO pathway (see FUO map)"}]}
+ ]},
+
+ {t:"3 · Neutropenic fever (notes)",color:"#7a1f5c",c:[
+  {t:"Definition",sub:"Oncological EMERGENCY, common during chemotherapy · ANC < 500/µL (or < 1,000 with expected fall to < 500 within 48 h"+A+V+") + temperature ≥ 38 °C (notes: even low-grade 38 °C counts because the inflammatory response is blunted) · IDSA: single oral ≥ 38.3 °C or ≥ 38.0 °C sustained over 1 h (ESMO-derived: > 38.0 °C for 2 h)"+U+V+" · risk of serious infection rises with depth and duration of neutropenia"},
+  {t:"Organisms (notes table)",sub:"Gram-positive: coagulase-negative staphylococci, S. aureus (incl. MRSA), viridans streptococci, S. pneumoniae, S. pyogenes · Gram-negative: E. coli, Klebsiella, Enterobacter, PSEUDOMONAS aeruginosa, Citrobacter, Acinetobacter, Stenotrophomonas maltophilia · later/prolonged neutropenia: fungi (Candida, Aspergillus)"+A},
+  {t:"Initial work-up (notes)",sub:"IV access, start IV fluids · monitor BP, ABG, ECG, input/output · O₂ if hypoxic · CBC with differential, BMP, LACTATE · 2 sets of blood cultures — peripheral AND from each central-line lumen · history/exam to localise (mucositis, skin, perianal, line site) · cultures from any suspected site (urine, stool, wound) · respiratory viral panel · ESR/CRP, procalcitonin (adjunct only)"+V+" · CXR if respiratory symptoms (e.g. PCP) · CT as required"},
+  {t:"Timing (notes)",sub:"Empirical antibiotics within 60 MINUTES of presentation — don't wait for results; adjust as soon as findings are available"+V},
+  {t:"MASCC score (notes table)",sub:"Burden of febrile neutropenia: none/mild symptoms 5, moderate 3 (severe/moribund 0) · no hypotension (SBP > 90) 5 · no COPD 4 · solid tumour or haematological malignancy with no previous fungal infection 4 · no dehydration requiring IV fluids 3 · outpatient status at onset 3 · age < 60 years 2 · max 26 · ≥ 21 = LOW risk, < 21 = HIGH risk"+V},
+  K("Low risk (MASCC ≥ 21) — oral/outpatient (notes flowchart)",
+   ["Can tolerate oral intake, reliable follow-up, NOT on fluoroquinolone prophylaxis"],
+   ["First dose monitored, observe ≥ 4 h; only if stable, good oral intake, reliable access/follow-up, no pneumonia/abdominal infection/organ dysfunction or expected prolonged profound neutropenia"+V],
+   ["Fluoroquinolone (ciprofloxacin 500–750 mg bid or levofloxacin 750 mg daily) + AMOXICILLIN–CLAVULANATE 875/125 mg bid (notes: 875 + 125 mg every 8 h — IDSA uses bid–tid)"+V,"Penicillin allergy: fluoroquinolone + CLINDAMYCIN 300 mg every 6 h or 450 mg every 8 h (notes: 600 mg every 8 h) — weaker Gram-negative cover, C. difficile risk"+V,"Fluoroquinolone monotherapy is NOT the preferred outpatient regimen"+V,"Already on fluoroquinolone prophylaxis → inpatient IV antipseudomonal β-lactam (e.g. carbapenem)"+V],
+   ["Fluoroquinolones: tendinopathy, QT, C. difficile · clindamycin: C. difficile"]),
+  K("High risk (MASCC < 21) — IV (notes flowchart)",
+   ["Admission; IV empirical ANTIPSEUDOMONAL β-lactam monotherapy"],
+   [],
+   ["Piperacillin–tazobactam 4.5 g IV every 6(–8) h OR cefepime 2 g IV every 8 h OR meropenem 1 g IV every 8 h OR imipenem–cilastatin 500 mg every 6 h"+V,"Penicillin allergy (no FQ prophylaxis): ciprofloxacin 400 mg IV every 8–12 h + clindamycin 600–900 mg IV every 8 h (notes) · severe immediate β-lactam allergy: AZTREONAM 2 g IV every 6–8 h (notes: 1–2 g every 6–12 h) + vancomycin (aztreonam has no Gram-positive cover)"+V,"Meropenem reserved for suspected/known ESBL, severe sepsis or high local resistance; local antibiogram, prior colonisation and recent antibiotics guide choice"+V],
+   ["Piperacillin–tazobactam + vancomycin: ↑ AKI · carbapenems: seizures (imipenem) · cefepime: neurotoxicity in renal failure"]),
+  K("When to add vancomycin (notes)",
+   ["NOT routine in empirical therapy"],
+   ["Indications: skin/soft-tissue infection, catheter-related infection, pneumonia (MRSA concern), haemodynamic instability/severe sepsis, known MRSA/resistant Gram-positive colonisation, severe mucositis on fluoroquinolone prophylaxis (notes), Gram-positive bacteraemia pending identification"+V],
+   ["Vancomycin 15–20 mg/kg IV every 8–12 h (AUC/trough-guided)"+V,"Stop after 48–72 h if cultures/exam don't support a Gram-positive indication (persistent fever alone isn't a reason to continue)"+V],
+   ["Nephrotoxicity (esp. with pip–tazo), red man (infusion) reaction"]),
+  {t:"Persistent fever after 4–7 days (notes)",sub:"Re-examine, repeat cultures, review drugs and sources (line, lungs, sinuses, abdomen, skin, perirectal) · suspect invasive FUNGAL infection in prolonged profound neutropenia → chest CT (after ~96 h of fever), serum galactomannan (most useful in AML/MDS intensive chemo) · pre-emptive antifungal if CT/galactomannan suggest IFD (selected, not on mould-active prophylaxis) or EMPIRICAL if unstable/high risk/no diagnostics: caspofungin 70 mg IV day 1 then 50 mg daily, or liposomal amphotericin B 3 mg/kg/day (more nephrotoxic)"+U+V+" · voriconazole if aspergillosis suspected"+A},
+  {t:"Duration & de-escalation"+A,sub:"Documented infection: treat per site/organism · unexplained fever: continue until afebrile ≥ 48 h and clinically stable, then consider stopping even if still neutropenic (ECIL) or continue until ANC > 500 (IDSA) — practice varies · de-escalate to targeted therapy once cultures known"+V},
+  {t:"G-CSF"+A,sub:"Not routine for every FN episode (no mortality benefit); consider if high risk: sepsis/hypotension, pneumonia, invasive fungal infection, ANC < 100, expected neutropenia > 7–10 days, age ≥ 65, uncontrolled malignancy, inpatient at onset, previous FN"+V+" · primary prophylaxis when chemotherapy carries ≥ 20% FN risk"+A},
+  {t:"Prevention"+A,sub:"Fluoroquinolone prophylaxis in high-risk prolonged neutropenia (e.g. acute leukaemia induction, ANC < 100 for > 7 days) · antifungal prophylaxis (posaconazole) in AML/MDS induction and GVHD · PJP prophylaxis (co-trimoxazole) in selected regimens · hand hygiene, avoid rectal exams/thermometers"}
+ ]},
+
+ {t:"4 · Physiology of heat loss (notes)",color:C.phys,c:[
+  {t:"Evaporation",sub:"Principal mechanism in a hot environment (sweat) · ineffective above ~75% relative humidity · limited by temperature, humidity, radiant heat, air movement (wind)"},
+  {t:"Radiation, conduction, convection",sub:"Radiation (infrared emission), conduction (direct transfer to a cooler object — basis of cold-water immersion), convection (transfer to moving air/water) · can't remove heat when environmental temperature exceeds skin temperature"},
+  {t:"Wet bulb globe temperature (WBGT)",sub:"Best index of heat stress on the body — heat stroke depends on WBGT, NOT on dry air temperature · WBGT = 0.7 × wet-bulb (humidity/evaporation) + 0.2 × globe (radiant heat) + 0.1 × dry-bulb (air temperature)"+A+" · notes say '4 components' but list 3, and that WBGT is 'slightly lower than wet bulb and higher than dry' — outdoors it is usually HIGHER than wet-bulb and LOWER than dry-bulb"+W},
+  {t:"WBGT risk flags (notes table)",sub:"> 82 °F (28 °C) extreme → cancel events · 72–82 °F high → slow down/consider stopping · 65–72 °F moderate · 50–65 °F low"},
+  {t:"Normal response",sub:"Hypothalamus → peripheral vasodilation (blood to the skin) + sweating · cardiac output up to 20 L/min shunted to the skin"},
+  {t:"Pathophysiology of heat stroke (notes)",sub:"Thermoregulation overwhelmed → ↑ metabolic rate → SIRS, ↑ O₂ consumption, tachycardia, skin blood flow ↑ → splanchnic hypoperfusion → gut ischaemia and endotoxin leak → brain anoxia, cardiovascular collapse → multiorgan failure (50% of deaths) · direct heat injury: protein denaturation, membrane lipid liquefaction → cell death (neurons, cardiomyocytes) · endothelial damage → coagulation activation → DIC"}
+ ]},
+
+ {t:"5 · Causes & risk factors (notes)",color:C.risk,c:[
+  {t:"Increased heat production",sub:"Strenuous exercise · sepsis · status epilepticus · cocaine, amphetamines, MDMA · thyroid storm · malignant hyperthermia, NMS, serotonin syndrome"+A},
+  {t:"Decreased heat dissipation",sub:"High ambient temperature or HUMIDITY · vasoconstrictor drugs · skin disease, burns, anhidrosis (ectodermal dysplasia) · heavy protective clothing · obesity · reduced CNS response (alcohol, sedatives) · dehydration"},
+  {t:"Reduced behavioural response",sub:"Infants, elderly, chronically ill, dementia, psychiatric illness, immobility — can't escape heat or drink"},
+  {t:"Drugs (notes table)",sub:"Anticholinergics (antihistamines, TCAs, benztropine, oxybutynin) ↓ sweating · diuretics, laxatives (volume) · beta-blockers, CCBs (↓ cardiac output/vasodilation) · antipsychotics (phenothiazines, butyrophenones) · SSRIs, MAOIs · antiepileptics (topiramate, zonisamide → anhidrosis) · thyroid hormone, sympathomimetics, α-agonists, salicylates · alcohol, amphetamines, cocaine, MDMA, LSD, PCP, synthetic cathinones"},
+  {t:"Classic (non-exertional) — risk (notes)",sub:"Children and elderly (> 70 y) · heat waves (several hot days and nights) · cardiovascular insufficiency, poor peripheral vasodilation, reduced sweat · social isolation, no air conditioning, confined to bed · chronic disease (cardiac, cerebrovascular, pulmonary, MS, diabetes, dementia, obesity)"},
+  {t:"Exertional — risk (notes)",sub:"Healthy adolescents/young adults: athletes, military, firefighters, labourers · overmotivation, peer/coach pressure · low fitness, lack of acclimatisation (~10–14 days), overweight, protective clothing · viral/bacterial illness, dehydration, sleep deprivation · sweat-gland dysfunction · ergogenic aids/stimulants"},
+  {t:"Mortality (notes)",sub:"Elderly with classic heat stroke often hospitalised or found dead within 1–3 days; mortality > 50% in the elderly (notes) — rates vary widely by setting (e.g. Hajj classic heat stroke pooled case-fatality ~5.6%)"+V+" · rapidly cooled exertional cases usually recover well"+V}
+ ]},
+
+ {t:"6 · Clinical features (notes)",color:C.clin,c:[
+  {t:"General",sub:"Hot skin (dry OR sweaty) · core temperature > 40 °C · headache, fatigue, nausea/vomiting · tachypnoea · tachycardia (notes: with normal BP — but hypotension and shock are common in severe cases"+A+")"},
+  {t:"CNS (defining feature)",sub:"Delirium, confusion, irritability, hallucinations, ataxia, seizures, tremor, loss of consciousness, coma · cerebellum particularly heat-sensitive"},
+  {t:"Muscle",sub:"Tender, rigid, limp or cramping muscles → rhabdomyolysis"},
+  {t:"Other organs",sub:"ARDS · AKI · acute liver injury (peaks 24–72 h) · DIC · myocardial injury/stress cardiomyopathy · GI bleeding"},
+  {t:"Temperature measurement (notes)",sub:"Diagnosis needs CORE temperature: rectal (field standard) or oesophageal (more invasive) · skin, oral, tympanic, axillary, temporal = unreliable (often falsely low) · cooling methods act on the skin"+V},
+  {t:"Key pitfall",sub:"Temperature may already have fallen by the time of measurement (collapse → transport) → don't exclude heat stroke if CNS dysfunction + compatible setting"+A}
+ ]},
+
+ {t:"7 · Classic vs exertional heat stroke (notes table)",color:C.spec,c:[
+  {t:"Classic (non-exertional)",sub:"Prepubertal children, elderly · epidemic (heat waves) · sedentary · chronically ill, often on medications · absorption of environmental heat + poor dissipation · skin HOT and DRY (anhidrosis — failure of autoregulation) · respiratory alkalosis · rhabdomyolysis unusual · liver dysfunction mild · renal failure uncommon (< 5%) · DIC mild · CK mildly ↑ · Ca and K normal"},
+  {t:"Exertional",sub:"Post-pubertal, active, healthy · sporadic, any time of year · strenuous exercise · excessive heat PRODUCTION overwhelms loss · skin usually WET (sweating) · METABOLIC (lactic) acidosis · rhabdomyolysis frequent · liver dysfunction marked · renal failure common (25–30%) · DIC marked · CK markedly ↑ · hypocalcaemia, HYPERKALAEMIA"},
+  {t:"Common to both",sub:"CNS dysfunction, ARDS common"}
+ ]},
+
+ {t:"8 · Diagnostic work-up (notes)",color:C.dx,c:[
+  {t:"Clinical diagnosis",sub:"Heat exposure/exertion + core > 40 °C + CNS dysfunction, after excluding other causes · do NOT delay cooling for tests"},
+  {t:"Laboratory",sub:"↑ WBC · lactic acidosis, hypoglycaemia · ↑ CK (rhabdomyolysis: muscle injury + volume depletion + AKI) · ↑ AST/ALT (hepatic injury) · ↑ urea/creatinine (AKI ~30% — hypovolaemia + myoglobinuria) · coagulation (DIC: endothelial thermal injury activates coagulation) · electrolytes (Na, K, Ca, phosphate), glucose, ABG · urinalysis (myoglobin: dipstick blood + without RBCs) · troponin"+A},
+  {t:"ECG",sub:"Sinus tachycardia, non-specific/ischaemic ST-T changes (stress cardiomyopathy), arrhythmias, hyperkalaemia changes"},
+  {t:"Imaging",sub:"CT head to exclude other causes of CNS impairment (stroke, haemorrhage) · CXR (aspiration, ARDS)"},
+  {t:"Exclude mimics"+A,sub:"Sepsis/meningitis (blood cultures, LP if indicated — infection can coexist), drugs/toxins (history, toxidrome, salicylate level), thyroid storm (TSH/fT4), MH (anaesthesia), NMS/serotonin syndrome (drug history), status epilepticus, hypothalamic lesion"}
+ ]},
+
+ {t:"9 · Treatment of heat stroke",color:C.tx,c:[
+  {t:"Principles (notes)",sub:"3 steps: 1 rapid reduction of core temperature (to ~39 °C) · 2 rehydration · 3 correct electrolytes · + ABC, airway protection, oxygen"},
+  K("Cooling",
+   ["Time above 40 °C determines damage — cool FIRST, transport SECOND: start on site while calling EMS (if on-site cooling isn't safe, transport with cooling en route) · aim < 39 °C within 30 min of recognition (SCCM 2025)"+U+V+P],
+   ["Monitor core temperature continuously (rectal/oesophageal)"],
+   ["1 Cold/ice-water immersion = most effective (notes) — torso and limbs in 1–15 °C water, head supported; target cooling rate ≥ 0.155 °C/min"+V,"If immersion impracticable, combine: cold-water dousing/wet sheets + vigorous fanning, ice-water towels, tarp-assisted cooling, ice packs (neck, axillae, groin); cold IV fluids = adjunct only, not a substitute"+V,"Stop immersion at about 38.6 °C (AHA 2025) to 39 °C (IOC; notes: 39 °C) and keep monitoring for rebound or overshoot"+V,"Exertional heat stroke: cold-water immersion + remove heavy/restrictive clothing (notes)"+V,"Classic heat stroke: notes recommend evaporative/convective methods (and warn that ice-water immersion was linked to higher mortality in the elderly) — current SCCM 2025 guideline prioritises ice/cold-water immersion when feasible for BOTH exertional and classic heat stroke (direct evidence in classic is limited); otherwise evaporative + ice packs"+U+V+P],
+   ["Antipyretics (paracetamol, NSAIDs) DON'T work (set point is normal) and may worsen liver/kidney/coagulation injury — SCCM: avoid drugs aimed at temperature control"+A+V+P,"Dantrolene: no proven benefit in heat stroke — not recommended"+A+V,"Shivering during cooling: benzodiazepine (avoid phenothiazines — anticholinergic, lower seizure threshold)"+A]),
+  K("Fluids & organ support",
+   ["Most patients are volume depleted, but give fluid cautiously (cardiac dysfunction, ARDS, cooling reverses vasodilation)"],
+   ["Urine output, CK, K, creatinine, glucose, coagulation, LFT serially"],
+   ["IV isotonic crystalloid for hypovolaemia titrated to perfusion and cardiac/renal status (avoid overload)"+V+"; hypertonic saline if exercise-associated hyponatraemia with neurological symptoms"+A,"Rhabdomyolysis/AKI: monitor urine output and K, treat hyperkalaemia promptly, renal replacement for conventional indications"+V+" (fluids often targeted to urine output ~200–300 mL/h)"+A,"Seizures: benzodiazepines; no routine anti-seizure prophylaxis"+V,"Hypoglycaemia: IV dextrose · DIC: supportive, products if bleeding · severe liver injury → early ICU and hepatology/transplant-centre involvement · repeat labs after cooling (injury evolves)"+V],
+   ["Avoid succinylcholine if hyperkalaemia/rhabdomyolysis (use a non-depolarising agent such as rocuronium)"+A+V,"Avoid hepatotoxic and nephrotoxic drugs"]),
+  K("Heat exhaustion (notes)",
+   ["Core ≤ 40 °C, inability to maintain cardiac output, NORMAL CNS function (mild confusion that resolves quickly)","Nausea/vomiting, heavy sweating, dehydration, tachycardia, headache, dizziness, fatigue, syncope"],
+   ["Clinical; labs may show hyper- OR hyponatraemia"],
+   ["Stop exercise, move to a cool/shaded place, remove excess clothing, lie flat with legs raised"+V,"Oral rehydration with chilled salt-containing fluids (sports drinks or water) if alert — IV isotonic fluids if significant volume depletion, vomiting or unable to drink"+V,"If not recovering promptly (~30 min, NATA) or mental status changes → manage as heat stroke; check electrolytes (hyponatraemia); no same-day return to activity"+V],
+   ["Don't give large volumes of plain water if exercise-associated hyponatraemia suspected"]),
+  {t:"Prognosis & return to activity"+A,sub:"Poor prognosis: delayed cooling, prolonged > 40.5 °C, coma > 2–4 h, high lactate, AKI, liver failure, DIC · after exertional heat stroke (NATA): physician clearance, symptom resolution, normal renal/hepatic/electrolyte/CK results, rest ~7–21 days, then individualised gradual return with heat acclimatisation"+V+"; heat-tolerance testing in selected cases (military/athletes)"+A}
+ ]},
+
+ {t:"10 · Differential: fever & toxidromes (notes + added)",color:C.ddx,c:[
+  {t:"Fever (notes table)",sub:"Mechanism: pyrogens reset the hypothalamic set point · temperature usually < 40 °C · complications: febrile seizures, delirium · vs heat stroke: physiological response fails, > 40 °C, decreased consciousness, organ failure, ARDS, rhabdomyolysis"},
+  K("Malignant hyperthermia (notes)",
+   ["Genetically susceptible (RYR1, CACNA1S — autosomal dominant) · triggered by VOLATILE anaesthetics (sevoflurane, desflurane, isoflurane) or SUCCINYLCHOLINE","Uncontrolled skeletal muscle Ca²⁺ release → hypercatabolism","Earliest sign: unexplained rise in END-TIDAL CO₂ despite ↑ ventilation + tachycardia · masseter spasm, generalised rigidity · fever is often LATE · mixed acidosis, hyperkalaemia, rhabdomyolysis, arrhythmias"],
+   ["Clinical (intra/post-op); ABG, K, CK, myoglobin, coagulation · later: caffeine–halothane (in vitro) contracture test or genetic testing for patient and relatives"+A],
+   ["Stop triggers, call for help, hyperventilate with 100% O₂ at high flow, switch to IV (TIVA) anaesthesia"+A,"DANTROLENE 2.5 mg/kg (actual body weight) rapid IV bolus, repeat about every 5 min until ETCO₂, rigidity, acidosis and temperature improve (≥ 10 mg/kg may be needed); Ryanodex 250 mg reconstituted in 5 mL (vs many 20-mg vials)"+A+V,"Then maintenance 1 mg/kg every 4–6 h or 0.25 mg/kg/h for ≥ 24–36 h (recrudescence)"+V,"Treat hyperkalaemia (IV calcium, insulin–dextrose, salbutamol, bicarbonate, dialysis if refractory) — NO calcium-channel blockers with dantrolene; active cooling; change circuit/charcoal filters; contact an MH centre"+A+V,"MH centre referral: genetic test for familial variant or in-vitro contracture test (a negative genetic test doesn't exclude susceptibility); trigger-free anaesthesia for patient and relatives until clarified; MedicAlert"+A+V],
+   ["Dantrolene: muscle weakness, hepatotoxicity (chronic), phlebitis; with verapamil/diltiazem → hyperkalaemia/cardiac depression"]),
+  K("Neuroleptic malignant syndrome (notes)",
+   ["After antipsychotics (typical, e.g. haloperidol; also atypicals), antiemetic D2 blockers (metoclopramide, prochlorperazine) or abrupt withdrawal of levodopa/dopamine agonists","D2 blockade in the CNS · develops over hours–days (notes: 1–3 days), usually within 30 days of starting/increasing the drug"+V+"","Fever, altered mental status, LEAD-PIPE RIGIDITY, bradykinesia, tremor, autonomic instability (labile BP, tachycardia, diaphoresis)"],
+   ["Very high CK, leucocytosis, myoglobinuria, low serum iron · clinical diagnosis"+A],
+   ["Stop dopamine antagonists AND anticholinergics (or restart dopaminergic therapy if withdrawal), supportive ICU care, cooling, IV fluids, treat rhabdomyolysis"+A+V,"Benzodiazepines (lorazepam) for agitation/catatonia/milder disease"+A+V,"Moderate–severe: bromocriptine 2.5–5 mg orally 2–6 × daily (or amantadine) ± dantrolene for severe rigidity/hyperthermia; ECT if severe, catatonic or no response after 2–3 days"+A+V],
+   ["Don't rechallenge with antipsychotic for ≥ 2 weeks; then low-potency/atypical, slow titration"]),
+  K("Serotonin syndrome"+A,
+   ["Excess serotonergic activity: SSRIs/SNRIs, MAOIs, linezolid, methylene blue, tramadol, fentanyl, dextromethorphan, triptans, lithium, MDMA, St John's wort (ondansetron only a weak, controversial contributor)"+V,"RAPID onset (< 24 h, usually within hours of a dose change)","Triad: mental status change, autonomic hyperactivity (hyperthermia, diaphoresis, mydriasis, diarrhoea), neuromuscular hyperactivity — CLONUS (inducible/ocular), HYPERREFLEXIA, tremor (lower > upper limbs)"],
+   ["Hunter criteria: serotonergic drug + spontaneous clonus, OR inducible/ocular clonus + agitation or diaphoresis, OR tremor + hyperreflexia, OR hypertonia + T > 38 °C + ocular/inducible clonus (validated mainly in overdose)"+V],
+   ["Stop serotonergic drugs, O₂, fluids, cardiac monitoring, active cooling; benzodiazepines first line (agitation, tremor, clonus)"+A+V,"Cyproheptadine (5-HT2A antagonist): 12 mg orally/NG, then 2 mg every 2 h until improvement, then 8 mg every 6 h — evidence limited"+A+V,"Severe (T > 41 °C, rigidity, acidosis, rising CK): early intubation, deep sedation, NON-depolarising paralysis, cooling; antipyretics ineffective"+A+V],
+   ["Avoid physical restraints (isometric contraction ↑ temperature)","Avoid succinylcholine (hyperkalaemia with rhabdomyolysis)"]),
+  K("Anticholinergic toxidrome"+A,
+   ["Antihistamines, TCAs, antipsychotics, atropine, scopolamine, Datura","'Hot as a hare, dry as a bone, red as a beet, blind as a bat, mad as a hatter, full as a flask': hyperthermia, DRY skin, flushing, mydriasis, delirium, urinary retention, ↓ bowel sounds, tachycardia","Normal reflexes, no rigidity/clonus"],
+   ["Clinical; ECG (QRS widening with TCAs)"],
+   ["Cooling, IV fluids, benzodiazepines for agitation/seizures, ECG"+A+V,"Physostigmine 0.5–2 mg slow IV (≤ 1 mg/min, atropine ready, repeat after 20 min) for severe pure anticholinergic delirium — NOT with TCA/sodium-channel blockade, conduction disease, bradycardia, asthma, obstruction"+V,"Sodium bicarbonate for TCA QRS widening"+A],
+   []),
+  K("Sympathomimetic toxicity"+A,
+   ["Cocaine, amphetamines, MDMA, synthetic cathinones","Agitation, hyperthermia, tachycardia, hypertension, mydriasis, SWEATING (vs anticholinergic dry skin), seizures; MI, stroke, rhabdomyolysis; MDMA → hyponatraemia"],
+   ["Clinical, ECG, troponin, CK, Na"],
+   ["Benzodiazepine sedation, rapid active cooling (ice-water immersion when feasible), treat glucose, acidosis, seizures, rhabdomyolysis; avoid prolonged restraint without sedation; dantrolene not recommended"+V,"Cocaine wide-complex arrhythmia: sodium bicarbonate · hypertension/vasospasm: benzodiazepines, nitrates, CCB or α-blocker rather than routine pure β-blockade"+V],
+   []),
+  K("Thyroid storm"+A,
+   ["Known/undiagnosed hyperthyroidism + trigger (infection, surgery, iodine contrast, amiodarone, stopping thionamides, childbirth)","Fever (often > 40 °C), tachycardia/AF, heart failure, agitation/delirium, vomiting/diarrhoea, jaundice"],
+   ["Burch–Wartofsky score ≥ 45 = storm, 25–44 impending (clinical judgment), < 25 unlikely"+V+" · ↓ TSH, ↑ fT4/fT3"],
+   ["Propranolol 60–80 mg orally every 4 h (IV 1–3 mg slowly if unstable; caution in cardiogenic shock, decompensated HF, asthma)"+V,"PTU 200 mg every 4 h (also blocks T4→T3; ATA also lists 500–1000 mg load then 250 mg every 4 h) or methimazole 20–30 mg every 4–6 h (~60 mg/day)"+V,"Iodine (potassium iodide/Lugol) at least 30–60 min AFTER the first thionamide dose, never before"+V,"Hydrocortisone 100 mg IV every 8 h · cooling + paracetamol (NOT aspirin — displaces T4) · fluids, treat trigger, ICU"+V],
+   ["PTU: hepatotoxicity (preferred in 1st trimester and storm), agranulocytosis with both thionamides"]),
+  {t:"Others"+A,sub:"Salicylate poisoning (uncoupling of oxidative phosphorylation: tinnitus, vomiting, tachypnoea, mixed respiratory alkalosis + high AG acidosis, hyperthermia, hypoglycaemia, pulmonary oedema → sodium bicarbonate 1–2 mEq/kg then infusion to urine pH 7.5–8 with K replacement; haemodialysis if severe; serial levels)"+V+" · alcohol/benzodiazepine/baclofen withdrawal (delirium tremens → symptom-triggered diazepam 10–20 mg or lorazepam 2–4 mg every 1–2 h, thiamine before glucose, Mg/phosphate; phenobarbital/propofol if refractory"+V+") · sepsis · CNS infection · status epilepticus · hypothalamic injury (stroke, haemorrhage, trauma) · phaeochromocytoma crisis"}
+ ]},
+
+ {t:"11 · Comparison table"+A,color:C.tox,c:[
+  {t:"Onset",sub:"MH: minutes–hours after triggering anaesthetic · serotonin syndrome: < 24 h (hours) · NMS: days (1–3) · anticholinergic: hours · heat stroke: exertion/heat exposure"},
+  {t:"Muscles & reflexes",sub:"MH: generalised rigidity, masseter spasm · NMS: LEAD-PIPE rigidity, bradyreflexia/normal · serotonin: CLONUS, hyperreflexia, tremor (legs > arms) · anticholinergic: normal tone and reflexes · heat stroke: variable"},
+  {t:"Skin & pupils",sub:"Serotonin: sweaty, MYDRIASIS, diarrhoea · anticholinergic: DRY, flushed, mydriasis, ileus · NMS: sweaty, normal pupils · sympathomimetic: sweaty, mydriasis · classic heat stroke: dry · exertional: wet"},
+  {t:"Specific treatment",sub:"MH: dantrolene · NMS: stop drug, bromocriptine/dantrolene · serotonin: cyproheptadine, benzodiazepines · anticholinergic: physostigmine · sympathomimetic: benzodiazepines · thyroid storm: β-blocker + thionamide + iodine + steroid · heat stroke: rapid physical cooling (no antipyretics, no dantrolene)"}
+ ]},
+
+ {t:"12 · Prevention (notes)",color:C.prev,c:[
+  {t:"Behaviour",sub:"Limit strenuous activity, alcohol and heat-impairing drugs in hot environments · adequate hydration, frequent breaks, shade, cooling · light loose clothing · schedule activity in cooler hours"},
+  {t:"Acclimatisation"+A,sub:"Gradual exposure over ~10–14 days increases sweat rate, earlier sweating, lower Na loss, plasma volume ↑"},
+  {t:"Organisation"+A,sub:"WBGT-based activity modification for sports/military/work · on-site cold-water immersion tubs and rectal thermometers at high-risk events · heat-wave plans: check on elderly/isolated, cooling centres, medication review (diuretics, anticholinergics)"}
+ ]},
+
+ {t:"13 · Quick differentiators",color:C.diff,c:[
+  {t:"Heat exhaustion vs heat stroke",sub:"Exhaustion: ≤ 40 °C, CNS normal (or mild, quickly resolving confusion) · stroke: > 40 °C + CNS dysfunction (delirium, seizures, coma) → cool immediately"},
+  {t:"Classic vs exertional",sub:"Classic: elderly, heat wave, dry skin, respiratory alkalosis, little rhabdo/AKI · exertional: young athlete, wet skin, lactic acidosis, rhabdo, AKI, DIC, hyperkalaemia, hypocalcaemia"},
+  {t:"Neutropenic vs ordinary fever",sub:"Neutropenic: ANC < 500, signs blunted, even 38 °C counts, antipseudomonal antibiotics within 60 min (MASCC for oral vs IV) · ordinary fever: look for source, treat sepsis if present, antipyretics for comfort"},{t:"Fever vs hyperthermia",sub:"Fever: set point ↑, shivering, < 40 °C, responds to antipyretics · hyperthermia: set point normal, > 40 °C, no response to antipyretics"},
+  {t:"Serotonin vs NMS",sub:"Serotonin: hours, clonus/hyperreflexia, mydriasis, diarrhoea · NMS: days, lead-pipe rigidity, bradykinesia, very high CK"},
+  {t:"Anticholinergic vs sympathomimetic",sub:"Both: hyperthermia, tachycardia, mydriasis, agitation · anticholinergic: DRY skin, urinary retention, ileus · sympathomimetic: SWEATY skin"}
+ ]},
+
+ {t:"14 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"Fever lecture (PM 21S): definition, pathophysiology, red flags, work-up, fever patterns, management, neutropenic fever",sub:"Branches 2–3 ✓"},{t:"Mechanism of fever vs hyperthermia",sub:"Branches 1, 2, 10 ✓ (syllabus lecture 'Fever, hyperthermia and FUO' — see the FUO map)"},
+  {t:"Correctly assess and define alterations of body temperature",sub:"Branches 1, 4 (core temperature measurement) ✓"},
+  {t:"Differential diagnosis & tests",sub:"Branches 5, 6, 8, 9, 11 ✓"},
+  {t:"Treatment",sub:"Branch 7 (cooling, fluids, complications) + specific toxidrome treatments ✓"},
+  {t:"Sources for updates",sub:"PubMed: <a href='https://doi.org/10.1097/CCM.0000000000006551' target='_blank'>SCCM Guidelines for the Treatment of Heat Stroke, Crit Care Med 2025</a> · VeraHealth answers 2 Dec 2026 (citing ASCO/IDSA 2018 outpatient febrile neutropenia, IDSA 2010, NCCN 2024, AGIHO 2024–2025, ECIL, MASCC/CISNE, caspofungin vs L-AmB NEJM 2004; SCCM 2025, ERC 2025, AHA 2025, NATA 2015, IOC protocol, MHAUS/EMHG malignant hyperthermia, ATA 2016 thyroid storm, Hunter criteria, toxicology references)"}
+ ]}
+]};
+
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

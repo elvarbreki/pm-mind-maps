@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuberculosis — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tuberculosis</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. BPaLM, ethambutol, IGRA)…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={b:"#5b4bc4",ep:"#2f5fa8",pa:"#a83279",dx:"#2b7a8c",lt:"#1f8a70",ds:"#0f7a4a",se:"#c0262d",nv:"#8e2a6e",kp:"#3d6b2e",dr:"#c2412d",rg:"#c77d0a",fu:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+
+const DATA={t:"TUBERCULOSIS",sub:"Stainer lecture 9 Dec 2025 (6th-year 'How to treat: Tuberculosis') · airborne disease caused mostly by M. tuberculosis · RULE: always treat with SEVERAL drugs acting on different bacterial targets — never add a single drug to a failing regimen",c:[
+
+ {t:"1 · Definition & microbiology",color:C.b,c:[
+  {t:"M. tuberculosis complex",sub:"M. tuberculosis (most cases) + M. bovis, M. africanum, M. microti, M. canetti, M. caprae, M. pinnipedii, M. mungi"},
+  {t:"The bacterium",sub:"Slow-growing aerobic rod; divides every 16–20 h · neither Gram+ nor Gram− → ACID-FAST (Ziehl–Neelsen)"+A+" · cell wall = mycolic acids + arabinogalactan + peptidoglycan → resists host defences, many antibiotics and weak disinfectants; survives dry for weeks · grows only inside a host"},
+  {t:"Transmission",sub:"DROPLET NUCLEI expelled by coughing, sneezing, shouting, singing → inhaled to the alveoli · unpasteurised milk from infected livestock (M. bovis) → INTESTINAL TB · risk depends on: susceptibility of the contact, infectiousness of the case (bacillary load), environment (concentration of organisms), proximity/frequency/duration of exposure"}]},
+
+ {t:"2 · Epidemiology"+A,color:C.ep,c:[
+  {t:"WHO Global TB Report 2025 (data for 2024)",sub:"≈10.7 million new cases (≈131/100,000) · ≈1.23 million deaths, incl. ≈150,000 in people with HIV"+V},
+  {t:"Infection burden",sub:"≈1/4 of the world population has evidence of TB infection · newer term 'TB infection (TBI)' is replacing 'LTBI' because infection is a spectrum"+V},
+  {t:"Highest-burden countries",sub:"India, Indonesia, China, Philippines, Pakistan, Nigeria, DR Congo, Bangladesh"+V},
+  {t:"Risk factors for disease / bad outcome",sub:"HIV, diabetes, low BMI/malnutrition, alcohol/drug use, immunosuppression (biologics, steroids, transplant) · notes: unfavourable outcomes with older age, male sex, low education, low BMI, alcohol/drug abuse, homelessness, HIV co-infection"}]},
+
+ {t:"3 · Pathogenesis: infection vs disease",color:C.pa,c:[
+  {t:"Steps",sub:"1 inhaled bacilli reach alveoli → 2 multiply → 3 a few enter blood and seed brain, larynx, lymph nodes, lung, spine, bone, kidneys → 4 within 2–8 weeks macrophages wall them off in a GRANULOMA = latent infection → 5 if immunity fails, bacilli multiply → TB DISEASE"},
+  K("Latent TB infection (LTBI / TBI)",
+   ["Granulomas persist, bacilli dormant","NOT infectious, no symptoms, normal CXR"+A],
+   ["TST or IGRA positive from 2–8 weeks after infection","Neither test separates latent from active disease; negative test does not exclude active TB (esp. immunosuppressed)"+V],
+   ["Preventive therapy after excluding active TB — see branch 5"],null),
+  K("TB disease",
+   ["Granulomas break down → bacilli multiply outside","USUALLY infectious (pulmonary)"],
+   null,null,null,"Sites: LUNG (most common, infectious) · MILIARY (haematogenous spread everywhere; rare, fatal if untreated) · CNS (usually meningitis; also brain/spine) · EXTRAPULMONARY (usually not infectious unless lung, oral cavity/larynx disease or open lesion)")]},
+
+ {t:"4 · Diagnosis",color:C.dx,c:[
+  K("Clinical picture of pulmonary TB"+A,
+   ["Subacute/chronic cough, sputum ± HAEMOPTYSIS","Fever, NIGHT SWEATS, weight loss, anorexia, fatigue","Chest pain, dyspnoea if extensive"+V],null,null,
+   ["Upper-lobe infiltrates/cavitation are classic for adult post-primary TB but NOT obligatory — atypical/normal CXR in children, elderly, HIV"+V]),
+  {t:"Asymptomatic screening (contacts, before biologics/transplant)",sub:"TST or IGRA → if positive: symptoms + CXR to exclude active disease → preventive therapy"},
+  K("Suspected active TB — order (least → most invasive)",null,
+   ["History, examination, test for infection, CHEST X-RAY","SPUTUM ×2–3: smear microscopy (infectiousness) + rapid NAAT/PCR — Xpert MTB/RIF (Ultra) detects M. tb DNA AND rifampicin-resistance mutations"+V,"CULTURE = gold standard: species ID + phenotypic drug susceptibility testing (DST)","Induced sputum → bronchoscopy/BAL → tissue biopsy of extrapulmonary sites if sputum is non-diagnostic"+A,"HIV test in every TB patient"]
+   ,null,["Notes: culture 'up to 4 weeks' — liquid culture usually positive in ~1–3 weeks, but final reports can take 4–8 weeks (solid media)"+W+V,"Negative NAAT does not exclude TB if suspicion stays high"+V])]},
+
+ {t:"5 · Treating latent infection"+A,color:C.lt,c:[
+  {t:"Regimens",sub:"3HP = weekly isoniazid + rifapentine × 3 months · 4R = daily rifampicin × 4 months · 3HR = daily isoniazid + rifampicin × 3 months · 6H/9H = isoniazid 6–9 months · 1HP (daily, 1 month) in some settings, e.g. HIV"+V},
+  {t:"Choice",sub:"Rifamycin regimens: shorter, better completion — but CYP3A4 interactions (ART, OCP, warfarin, steroids) may decide · ALWAYS exclude active TB first (positive test alone is not enough)"+V}]},
+
+ {t:"6 · Drug-susceptible pulmonary TB",color:C.ds,c:[
+  {t:"Why combination therapy",sub:"Drugs hit different targets: cell wall mycolic acids (isoniazid, ethionamide), arabinogalactan (ethambutol), RNA polymerase (rifamycins), proton-motive force (pyrazinamide), DNA gyrase (fluoroquinolones), ATP synthase (bedaquiline), 50S ribosome (linezolid), 30S (aminoglycosides), multiple (pretomanid, delamanid)"},
+  K("Standard 6-month regimen = 2HRZE / 4HR",
+   null,null,
+   ["INTENSIVE 2 months: Isoniazid 5 mg/kg + Rifampicin 10 mg/kg + Pyrazinamide 20–30 mg/kg (notes; 25 mg/kg in most tables"+A+") + Ethambutol 15–20 mg/kg — daily","CONTINUATION 4 months: Isoniazid + Rifampicin","Intensive phase kills replicating bacilli; continuation kills persisters → prevents relapse/resistance","Success >95% in uncomplicated drug-susceptible disease"+V,"Use FIXED-DOSE COMBINATION tablets to cut pill burden","Pyridoxine (B6) with isoniazid, especially in risk groups"],
+   ["Notes: 'prolong treatment (even up to 7 months)' — WRONG wording: it is the CONTINUATION phase that becomes 7 months → 2HRZE/7HR = 9 months total, mainly when CAVITATION + POSITIVE 2-month culture coexist (US guidance)"+W+V,"Other reasons to extend: extensive disease, diabetes, low BMI, immunosuppression (notes)"]),
+  K("4-month regimen (Study 31/A5349) = 2HPZM / 2HPM",null,null,
+   ["8 weeks: rifaPENtine 1200 mg (with food) + moxifloxacin 400 mg + isoniazid 5 mg/kg + pyrazinamide 20–30 mg/kg","then 9 weeks: isoniazid + rifapentine + moxifloxacin → 17 weeks","Non-inferior to 6-month standard (Dorman, NEJM 2021)"+P],
+   ["NOT for: <12 years, <40 kg, pregnancy/breastfeeding, suspected extrapulmonary TB, long QT or QT-prolonging drugs, relevant drug–drug interactions, resistance to H/R/FQ"+V]),
+  {t:"Novel strategies (trials, not standard care)",sub:"PYRAFLAT: flat pyrazinamide 1000 mg/day vs weight-based — feasible, similar outcomes (notes) · TRUNCATE-TB: initial 8-week bedaquiline–linezolid strategy non-inferior to standard with shorter total treatment (Paton, NEJM 2023)"+P+" — investigational, not WHO-recommended routine care; more retreatment/relapse in the strategy arm"+V}]},
+
+ {t:"7 · Side effects of TB drugs",color:C.se,c:[
+  {t:"General rule",sub:"Adverse effects are very common and the main management challenge · with significant toxicity, WITHDRAW drugs temporarily and REINTRODUCE ONE AT A TIME to find the culprit — don't stop the whole regimen unnecessarily · educate patients on expected adverse events"},
+  K("Isoniazid (H)",["HEPATOTOXICITY"+A,"PERIPHERAL NEUROPATHY (B6 deficiency) → pyridoxine routinely, esp. pregnancy, diabetes, malnutrition, alcohol, HIV, CKD","Neuropsychiatric effects, rash"+V],null,null,null),
+  K("Rifampicin (R)",["Harmless ORANGE-RED urine, tears, sweat (stains contact lenses)","HEPATOTOXICITY (cholestatic)"+A,"Potent CYP450 INDUCER → ↓ OCP (use other contraception), warfarin, many ART drugs, steroids (dose often doubled"+A+"), azoles, anticonvulsants"+V,"Flu-like syndrome, thrombocytopenia (intermittent dosing)"+A],null,null,null),
+  K("Pyrazinamide (Z)",["MOST HEPATOTOXIC first-line drug → monitor LFTs; alcohol/drug abuse = high risk","HYPERURICAEMIA, arthralgia, GOUT (avoid in acute gout)"+V+A],null,null,null),
+  K("Ethambutol (E)",["OPTIC NEURITIS: ↓ acuity, central scotoma, RED–GREEN colour blindness → baseline + monthly visual check"+A+V,"Renally cleared → reduce dose/interval in renal failure"+V],null,null,["Notes' summary text omits ethambutol optic toxicity and isoniazid hepatotoxicity (only the figure shows them) — know them"+W]),
+  {t:"Hepatotoxicity stop rule"+A,sub:"STOP hepatotoxic drugs if ALT/AST >3× ULN WITH symptoms (or jaundice) or >5× ULN WITHOUT symptoms → look for other causes (viral, alcohol, drugs, biliary) → reintroduce sequentially once LFTs improve"+V},
+  {t:"Second-line toxicities (figure)",sub:"QT ↑: bedaquiline, clofazimine, delamanid, fluoroquinolones · Myelosuppression/neuropathy/optic: linezolid · Ototoxicity & nephrotoxicity: aminoglycosides · Hypothyroidism: PAS, ethionamide · Neuropsychiatric: cycloserine, ethionamide, FQ"}]},
+
+ {t:"8 · Key management points",color:C.kp,c:[
+  {t:"Patient-centred care",sub:"Multidisciplinary, aims at adherence and quality of life · educate on side effects · seek expert opinion/peer support · fixed-dose combinations"},
+  {t:"Comorbidity → action",sub:"Low BMI → nutritional support · stigma → psychological/peer support · HIV → start ART ASAP · HBV/HCV → treat/follow per screening · schistosomiasis/Chagas/strongyloides (if risk) → treat · diabetes → treat · renal impairment → adjust doses to eGFR · drug interactions → change regimen or co-medication"},
+  K("TB + HIV",null,null,
+   ["Start ART within 2 WEEKS if CD4 <50/µL; otherwise within 8 weeks of TB treatment"+V,"TB MENINGITIS: delay ART ~4–8 weeks (risk of neuro-inflammation)"+V],
+   ["Notes say 'start ART as soon as possible' — correct direction but the timing depends on CD4 and meningitis"+W,"IRIS: paradoxical worsening (fever, nodes, enlarging lesions) after ART — exclude resistance, non-adherence, other infection first"+V]),
+  {t:"Imaging",sub:"Avoid routine chest CT if CXR suffices for diagnosis/follow-up · CT for complications, interventional procedures, non-response"},
+  {t:"After treatment",sub:"Follow up for post-TB lung disease: reduced lung function, BRONCHIECTASIS, persistent cavities colonised by ASPERGILLUS (aspergilloma) → may need surgery"}]},
+
+ {t:"9 · Drug-resistant TB: definitions",color:C.dr,c:[
+  {t:"How resistance arises",sub:"ACQUIRED: a few resistant mutants selected by therapy (poor adherence, wrong regimen, short duration, poor drug quality) · TRANSMITTED: resistant strain spread to others · risk: crowded/health-care settings, geography, younger age, substance use, HIV · outcomes worse than drug-susceptible TB"},
+  {t:"WHO 2021 definitions",sub:"RR-TB = resistant to RIFAMPICIN (± others) · MDR-TB = resistant to rifampicin AND isoniazid · MDR/RR-TB = programmatic umbrella · PRE-XDR = MDR/RR + any FLUOROQUINOLONE · XDR = pre-XDR + BEDAQUILINE and/or LINEZOLID"+V},
+  {t:"Notes error",sub:"Notes write 'MDR-TB/RR-TB: resistant to rifampicin and isoniazid' — RR-TB only needs rifampicin resistance; keep the two terms distinct"+W+V+" · old XDR definition (injectables) is obsolete"},
+  {t:"Practical",sub:"Not every lab does full DST → contact a TB expert / refer to tertiary centre · ALL-ORAL regimens preferred (outpatient, fewer side effects, better adherence) · individualise by DST and previous treatment"}]},
+
+ {t:"10 · DR-TB regimens & side effects",color:C.rg,c:[
+  K("BPaLM — 6 months (26 weeks), first choice",null,null,
+   ["BEDAQUILINE 400 mg/day × 14 days, then 200 mg three times weekly","PRETOMANID 200 mg/day","LINEZOLID 600 mg/day","MOXIFLOXACIN 400 mg/day (drop it = BPaL if FQ-resistant)","BPaL may extend to 9 months if cultures positive months 4–6","Interruptions >7 days → extend duration"],
+   ["Eligible: MDR/RR-TB, age ≥14, incl. HIV · NOT: XDR, pregnancy/breastfeeding, age <14, >1 month prior exposure to its drugs, TB of CNS/miliary/osteoarticular"+V,"BEDAQUILINE (ATP synthase): QT prolongation → baseline/serial ECG, K+, Mg2+, Ca2+; hepatotoxicity; avoid CYP3A4 inducers"+V,"LINEZOLID: dose/duration-dependent MYELOSUPPRESSION (thrombocytopenia), PERIPHERAL + OPTIC neuropathy, lactic acidosis → weekly/monthly FBC + vision checks"+V]),
+  K("9-month all-oral regimen",null,null,
+   ["Bedaquiline 6 months + levofloxacin/moxifloxacin, ethionamide, ethambutol, isoniazid (high dose), pyrazinamide, clofazimine 4 months (→6) · then FQ + clofazimine + ethambutol + pyrazinamide 5 months","Pregnancy: LINEZOLID replaces ethionamide"],
+   ["For: MDR/RR-TB without FQ resistance, no extensive or severe extrapulmonary TB, <1 month prior exposure to its drugs, any HIV status, children with probable MDR/RR-TB","WHO now lists several 9-month variants — not one single regimen"+V]),
+  {t:"Longer individualised (18 months)",sub:"When 6- and 9-month regimens can't be used (e.g. XDR) · build: 1 FQ (if active) → 2 core: bedaquiline ± linezolid → 3 other oral agents (clofazimine, cycloserine, delamanid) → 4 injectables/toxic drugs last"},
+  {t:"Monitoring response",sub:"CULTURE CONVERSION = 2 consecutive negative cultures taken ≥30 days apart (date = first negative)"+V+" · persistent positivity → check adherence, drug levels, resistance, failure"}]},
+
+ {t:"11 · Syllabus checklist",color:C.syl,c:[
+  {t:"Definition, epidemiology, causes",sub:"✓ branches 1–3 (epidemiology added †)"},
+  {t:"Therapy & side effects",sub:"✓ branches 5–7, 9–10"},
+  {t:"Diagnose TB",sub:"✓ branch 4 (notes thin — clinical picture and test order added †)"},
+  {t:"Manage therapy",sub:"✓ branches 6–8, 10 · cross-links: Hemoptysis, Dyspnea, FUO, Lymphadenopathy, Arthritis (screen before biologics), Transplantation, Antibiotics"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

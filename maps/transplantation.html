@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transplantation Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Transplantation (HSCT + Liver)</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. GVHD, MELD, Milan, PTCy)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={b:"#5b4bc4",im:"#2f5fa8",rj:"#c0262d",is:"#8e2a6e",h1:"#1f8a70",h2:"#0f7a4a",h3:"#2b7a8c",h4:"#c2412d",gv:"#a83279",l1:"#c77d0a",l2:"#7a5c2e",l3:"#3d6b2e",l4:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+
+const DATA={t:"TRANSPLANTATION",sub:"PM_2P notes · HSCT (bone marrow transplant) + solid organ transplant with focus on LIVER · offered when other options have failed; often life-saving · AUTOLOGOUS (self), ISOGENEIC/syngeneic (identical twin), ALLOGENEIC (same species, most common), XENOGENEIC (other species)",c:[
+
+ {t:"1 · Transplant immunology",color:C.im,c:[
+  {t:"Immune players",sub:"APCs (dendritic cells, macrophages, activated B cells, endothelium) · T cells · B cells/antibodies · innate cells (NK, monocytes, neutrophils)"},
+  {t:"MHC = HLA (chromosome 6p)",sub:"CLASS I (HLA-A, -B, -C): all nucleated cells + platelets → endogenous antigens to CD8+ · CLASS II (DP, DQ, DR): APCs and activated cells → exogenous antigens to CD4+ · inherited as haplotypes (codominant) → tissue type · MINOR histocompatibility antigens (e.g. H-Y) matter in GVHD after HSCT"},
+  {t:"HLA typing",sub:"Serological (complement-dependent lymphocytotoxicity; antigen level; largely replaced) → MOLECULAR (PCR, allele level; required for unrelated donors) · match grades: 12/12 (A, B, C, DRB1, DQB1, DPB1), 10/10, 8/8 (A, B, C, DRB1), 6/6 (A, B, DRB1) · each mismatch ≈ −10% overall survival in allo-HSCT (notes)"},
+  {t:"Mismatch direction",sub:"GRAFT-vs-HOST direction: patient has alleles the donor lacks → donor T cells attack host · HOST-vs-GRAFT direction: donor has alleles the patient lacks → rejection"},
+  {t:"Allorecognition",sub:"DIRECT: host T cells see intact donor MHC on donor APCs → ACUTE rejection · INDIRECT: donor MHC shed, processed and presented by host APCs → chronic rejection"},
+  {t:"Matching by organ"+A,sub:"HSCT: HLA match is crucial · KIDNEY: ABO + HLA + anti-HLA antibodies/crossmatch (positive crossmatch → hyperacute risk) · LIVER: ABO + crossmatch, NO HLA matching (hepatocytes low MHC I, no MHC II)"+V}]},
+
+ {t:"2 · Rejection & GVHD concepts",color:C.rj,c:[
+  K("Hyperacute rejection",
+   ["Type II hypersensitivity: PRE-FORMED donor-specific antibodies (DSA) → complement → endothelial damage, thrombosis, fibrinoid necrosis; minutes (up to 7 days) · in HSCT: killing of CD34+ cells","DSA from previous TRANSFUSIONS (platelets carry MHC I → irradiated/leucodepleted products), PREGNANCY (mother → child-donor haplo), previous transplants"+A],
+   ["Crossmatch before transplant"],
+   ["Graft removal"],
+   ["Xenograft hyperacute rejection within minutes (natural antibodies)"]),
+  K("Acute rejection",
+   ["Type IV (T-cell, ± antibody) via direct/indirect presentation; week 1 to month 3 (peak 8–11 days) · HSCT: fever + rash at expected engraftment (days 10–20) with NO engraftment · solid organ: graft vasculitis, interstitial lymphocytic infiltrate"],
+   ["Solid organ: biopsy (liver: often asymptomatic, ↑ LFTs)"],
+   ["High-dose corticosteroids + escalate immunosuppression; antibody therapy if severe"],
+   null),
+  K("Chronic rejection",
+   ["Mixed type II + IV; CD4+ via indirect presentation → cytokines → intimal smooth-muscle proliferation, ARTERIOSCLEROSIS, fibrosis, atrophy → slow graft loss (months–years)"],
+   [],["Liver: usually re-transplant"],null),
+  {t:"GVHD (concept)",sub:"Type IV: donor immunocompetent T cells attack recipient tissues (mirror of rejection) · lymphocyte-rich grafts (bone marrow, also LIVER) · rash, jaundice, diarrhoea · details branch 8"}]},
+
+ {t:"3 · Immunosuppression",color:C.is,c:[
+  {t:"Strategies (notes)",sub:"Block lymphocyte proliferation (mycophenolate, CNI) · deplete lymphocytes (ATG, alemtuzumab, steroids) · block maturation/signalling (CNI, ruxolitinib) · block co-stimulation · modulate ischaemia–reperfusion · tolerance (sirolimus) · adoptive Treg therapy"},
+  {t:"Notes errors"+W,sub:"SIROLIMUS listed as a calcineurin inhibitor — it's an mTOR inhibitor (CNIs = ciclosporin, tacrolimus) · 'anti-CTLA-4' for co-stimulation blockade — that's ABATACEPT/belatacept (CTLA4-Ig); anti-CTLA-4 antibodies (ipilimumab) do the opposite (VeraHealth)"},
+  K("Drugs & side effects",
+   [],[],
+   ["TACROLIMUS/CICLOSPORIN (CNI, backbone): monitor trough levels; CYP3A4 interactions"+V,"MYCOPHENOLATE (antimetabolite)","mTOR inhibitors: sirolimus, everolimus","Steroids, ATG, post-transplant cyclophosphamide, rituximab"],
+   ["Tacrolimus: NEPHROTOXICITY, hypertension, post-transplant DIABETES, neurotoxicity (tremor, headache, PRES), HYPERkalaemia, HYPOmagnesaemia"+V,"Ciclosporin: also gingival hyperplasia, hirsutism"+A,"Mycophenolate: diarrhoea, cytopenias, infections, TERATOGENIC"+V,"mTOR inhibitors: poor WOUND HEALING, mouth ulcers, dyslipidaemia, proteinuria, oedema, PNEUMONITIS"+V,"Steroids: see Glucocorticoids map","All: infections, skin cancer, PTLD"])]},
+
+ {t:"4 · HSCT: types, indications, outcomes",color:C.h1,c:[
+  {t:"Definition",sub:"Infusion of haematopoietic stem cells to replace dysfunctional/depleted marrow → eradicate malignancy or replace defective cells (immunodeficiency, MDS, haemoglobinopathies)"},
+  K("Allogeneic HSCT",
+   ["Healthy matched donor · GRAFT-versus-TUMOUR (leukaemia) effect = main curative mechanism · donor cells also eliminate residual host haematopoiesis (helps engraftment)"],
+   [],
+   ["Indications (notes): AML 38%, ALL 16%, MDS/MPN 11%, NHL 8%, HL 2%; also myelofibrosis, severe aplastic anaemia, non-malignant marrow/immune disorders"+V],
+   ["Main risks: GVHD, infection, organ toxicity, NON-RELAPSE MORTALITY (NRM)"]),
+  K("Autologous HSCT"+A,
+   ["Patient's own cells collected, CRYOPRESERVED, reinfused after high-dose chemo · no GVHD, no GvT effect → lower toxicity, relapse is the main risk"],
+   [],
+   ["Commonest indications: MULTIPLE MYELOMA; relapsed/high-risk lymphoma (DLBCL, Hodgkin); selected germ-cell tumours"+V],
+   null),
+  K("Choosing allo-HSCT in AML (ELN risk)",
+   ["Balance RELAPSE risk vs NON-RELAPSE MORTALITY"],
+   [],
+   ["FAVOURABLE: no transplant in CR1 (70% alive at 10 y with chemo)","INTERMEDIATE: usually transplant (debated) (40% at 10 y without)","ADVERSE: transplant (10% at 10 y without; relapse 50–55% with chemo/auto vs 20–25% with allo, NRM < 20%)"],
+   ["Outcome factors: GVHD prophylaxis, conditioning (myeloablative, reduced-intensity, non-myeloablative), graft source, disease status/MRD, age, comorbidity, timing"]),
+  {t:"Outcomes"+A,sub:"No single figure — depends on disease status, age, comorbidity, donor, HLA match · recent trials: ~77–86% 1-year OS in selected allo-HSCT populations (BMT CTN 1703, ACCESS) (VeraHealth) · haplo/MUD have more GVHD and complications than matched related (notes)"}]},
+
+ {t:"5 · HSCT: donors & sources",color:C.h2,c:[
+  {t:"Stem cell sources",sub:"BONE MARROW (posterior iliac crest aspirates) · PERIPHERAL BLOOD (G-CSF mobilisation + apheresis; most used) · UMBILICAL CORD BLOOD (high progenitor concentration)"},
+  {t:"Donor search (1–6 months)",sub:"1 HLA-identical SIBLING (6/6): each sibling 25% chance → overall ~25–30% · 2 UNRELATED 8/8 in registry: 60–80% for Europeans, much lower for Asian/African patients · 3 alternatives: 7/8 mismatched unrelated, CORD BLOOD (4/6 acceptable; more infection, rejection, non-engraftment; no second donation), HAPLOIDENTICAL family donor (parents, children, siblings; ~95–100% find one; now among the most used) · urgent cases → cord or haplo (faster, ~1 month)"},
+  {t:"Registries"+W,sub:"Notes: 'CIBMTR' donor register — CIBMTR is an outcomes/research registry; donor registries are NMDP (US), IBMDR (Italy), DKMS, Anthony Nolan, linked by WMDA (VeraHealth)"},
+  {t:"Syngeneic (twin)",sub:"No GVHD, no immunosuppression, but MORE RELAPSE (no graft-vs-leukaemia)"}]},
+
+ {t:"6 · HSCT: procedure",color:C.h3,c:[
+  {t:"1 Mobilisation",sub:"G-CSF alone (no aplasia) or chemo + G-CSF (transient aplasia then WBC surge) · poor mobilisers (10–20%) → PLERIXAFOR (CXCR4 antagonist; notes write 'CRCX4')"+V},
+  {t:"2 Harvest",sub:"Bone marrow aspirates or APHERESIS after ~5 days of G-CSF (most used)"},
+  {t:"3 Processing/cryopreservation",sub:"Standard for autologous (notes: autologous only; allo grafts are sometimes cryopreserved too"+A+")"},
+  K("4 Conditioning",
+   ["High-dose chemo ± total body irradiation: kill residual disease, make 'space', immunosuppress the host · myeloablative vs reduced-intensity vs non-myeloablative"],
+   [],
+   ["Alkylators (MELPHALAN, BUSULFAN, thiotepa, nitrosoureas/BCNU), cytarabine, etoposide, TBI"],
+   ["Busulfan: seizures, VOD · melphalan: mucositis · TBI: lung, cataract, infertility, secondary cancer"+A]),
+  {t:"5 Infusion → aplasia",sub:"~2 weeks pancytopenia → antibacterial, antiviral, antifungal prophylaxis"},
+  {t:"6 Engraftment",sub:"First of 3 consecutive days with neutrophils > 0.5 × 10⁹/L"+V+" · GRAFT FAILURE < 3–5%: low CD34+ dose, insufficient conditioning, donor/marrow abnormalities, drugs, infections (CMV, HHV-6)"}]},
+
+ {t:"7 · HSCT complications",color:C.h4,c:[
+  {t:"Early (first 100 days)",sub:"Notes: relapse 22%, infections 20%, organ failure 15%, GVHD 10% of early complications · plus endothelial syndromes, CRS, macrophage activation syndrome"},
+  K("Sinusoidal obstruction syndrome / VOD",
+   ["Conditioning-related endothelial damage → non-thrombotic occlusion of hepatic sinusoids/venules · ~day 15, rare after 1 month · Budd-Chiari-like: painful hepatomegaly, weight gain, ascites, jaundice"],
+   ["Clinical — EBMT criteria (adults: bilirubin ≥ 2 mg/dL + 2 of painful hepatomegaly, weight gain > 5%, ascites, within 21 days)"+V],
+   ["DEFIBROTIDE (endothelial protection; mortality 20–50% → < 20%)"],
+   ["Defibrotide SE: bleeding"+A]),
+  K("Cytokine release syndrome",
+   ["Fever + hypotension/hypoxia/organ dysfunction from IL-6 etc.; common after haplo-HSCT with peripheral blood grafts (also CAR-T) · grades 1–5"],
+   [],
+   ["Supportive care; TOCILIZUMAB (anti-IL-6R); CORTICOSTEROIDS for severe/refractory"+V],
+   [W+" Notes: 'tocilizumab is the only drug' — steroids are also used (VeraHealth)"]),
+  K("Infections by phase",
+   ["Leading cause of non-relapse mortality","PRE-ENGRAFTMENT (day 0–15/30): neutropenia + mucositis → Gram+ (catheter), Gram− (gut), Candida","EARLY POST-ENGRAFTMENT (to day 100): CMV reactivation, EBV, HHV-6, Aspergillus/moulds","LATE (> day 100): encapsulated bacteria, VZV, Pneumocystis, Aspergillus (esp. with chronic GVHD)"],
+   ["CMV PCR surveillance"+V],
+   ["Prophylaxis: aciclovir (VZV/HSV), TMP-SMX (PJP), antifungals, LETERMOVIR (CMV-seropositive recipients, to day 100+)"+V+", amoxicillin/re-VACCINATION from ~3 months"],
+   ["TMP-SMX: rash, cytopenias, hyperkalaemia"]),
+  {t:"Post-transplant lymphoproliferative disorder",sub:"EBV-driven B-cell proliferation from immunosuppression (after HSCT or solid organ) → RITUXIMAB + reduce immunosuppression"}]},
+
+ {t:"8 · Graft-versus-host disease",color:C.gv,c:[
+  {t:"Risk factors",sub:"ACUTE: HLA disparity, FEMALE donor → MALE recipient (H-Y minor antigens), CMV+ donor, alloimmunised (multiparous) donor, intensive conditioning · CHRONIC: older age, inadequate prophylaxis, previous acute GVHD, peripheral blood graft"+A},
+  {t:"Pathogenesis (3 phases)",sub:"1 conditioning damage → cytokines (IL-1, IL-6, TNF) + DAMPs/PAMPs activate host APCs · 2 donor T-cell activation, expansion, migration · 3 effector: cytotoxic T cells damage SKIN, GUT, LIVER (same cells fight tumour) · chronic GVHD also B-cell/antibody-mediated, fibrotic"},
+  {t:"Classification",sub:"Classic ACUTE (< 100 days) · persistent/recurrent/LATE-onset acute (> 100 days, acute features only) · classic CHRONIC · OVERLAP (features of both) — defined by FEATURES, not just timing"},
+  K("Acute GVHD",
+   ["SKIN maculopapular rash (palms/soles"+A+"), GUT diarrhoea and pain, LIVER cholestatic jaundice"],
+   ["Grading (IBMTR/MAGIC); Minnesota risk: standard (NRM 12%, OS 60%) vs high (NRM 50%, OS 40%) · biopsy of skin/gut"+A],
+   ["1st: CORTICOSTEROIDS (methylprednisolone 2 mg/kg/day; topical for mild skin)"+V,"Steroid-refractory: RUXOLITINIB (JAK1/2) — REACH2: 62% vs 39% response at day 28"+P,"Later: ATG, extracorporeal photopheresis, mycophenolate, faecal microbiota, anti-TNF"],
+   ["Ruxolitinib SE: thrombocytopenia, anaemia, CMV reactivation"+P,"Steroids: infections, ~half respond only partially"]),
+  K("Chronic GVHD",
+   ["Any organ: skin (SCLERODERMA-like, contractures, ulcers), mouth and eyes (sicca), lungs (bronchiolitis obliterans"+A+"), gut, liver, fascia/muscle"],
+   [],
+   ["1st: steroids ± CNI · refractory: ruxolitinib (REACH3"+A+"), ibrutinib, belumosudil, photopheresis"+V],
+   null),
+  K("Prophylaxis",
+   [],[],
+   ["CALCINEURIN INHIBITOR (ciclosporin/tacrolimus) + MTX or mycophenolate = backbone","ATG (Europe; matched related/unrelated with peripheral blood grafts) — more immunosuppressive, ↑ CMV/EBV reactivation","POST-TRANSPLANT CYCLOPHOSPHAMIDE (PTCy) — standard in HAPLOIDENTICAL HSCT, now also MRD/MUD/MMUD (BMT CTN 1703: better GVHD-free relapse-free survival)"+V,"Reduce doses in renal/liver dysfunction or severe mucositis"],
+   [W+" Notes don't mention that PTCy was developed for haploidentical transplants"])]},
+
+ {t:"9 · Liver transplant: types & indications",color:C.l1,c:[
+  {t:"Types",sub:"Deceased donor (whole liver) · LIVING DONOR (LDLT, partial) · SPLIT liver (usually ex situ: small graft for a child + larger for an adult, or two adults)"},
+  K("Indications",
+   ["DECOMPENSATED chronic liver disease (ascites, variceal bleeding, encephalopathy, jaundice) · ACUTE LIVER FAILURE · HCC not resectable","Causes: viral, alcohol, MASLD/NASH (future commonest), autoimmune, PBC, PSC (IBD; ↑ CCA, CRC), drugs, Budd-Chiari, Wilson, haemochromatosis, α1-antitrypsin, metabolic disorders with normal liver (hyperoxaluria, familial amyloidosis, urea cycle, familial hypercholesterolaemia), tumours, polycystic liver, HHT, Caroli","Cirrhosis ~50% of transplants; HCC rising"],
+   [],[],null),
+  K("Acute liver failure",
+   ["Encephalopathy + INR ≥ 1.5 without prior liver disease · notes: HYPERACUTE < 7 d, ACUTE 7–21 d, SUBACUTE 21 d–26 wk","Paracetamol, idiosyncratic drugs, mushrooms (Amanita), hepatitis A/B/E, autoimmune, ischaemia, Wilson"],
+   ["Refer IMMEDIATELY; prognosis by King's College criteria — don't wait until met"+V],
+   ["HIGHEST priority (national urgency), also primary graft non-function within 7 days"],
+   ["Survival after transplant is excellent but lower than spontaneous recovery"])]},
+
+ {t:"10 · Allocation, referral, transplant oncology",color:C.l2,c:[
+  K("Waiting list",
+   ["1 URGENCY (ALF, re-transplant within 7 days) · 2 MELD for chronic disease, by BLOOD GROUP"],
+   ["MELD (6–40): creatinine, INR, bilirubin, sodium (MELD-Na) → 3-month mortality · objective, cause-independent · minimum ≥ 15 to benefit"],
+   [],
+   ["MELD underestimates risk in HCC, hepatopulmonary syndrome etc. → exception points · old criteria: Child-Pugh > 7, high-risk varices, 1-year survival < 90%"]),
+  {t:"Refer to a transplant centre when"+V,sub:"First clinically significant DECOMPENSATION (ascites, variceal bleed, encephalopathy, jaundice, SBP, hepatorenal syndrome) · MELD/MELD-Na ≈ ≥ 15 or rising · HCC potentially within criteria · ACUTE LIVER FAILURE (immediately) · selected acute-on-chronic liver failure"},
+  K("Transplant oncology",
+   [],[],
+   ["HCC — MILAN criteria: 1 nodule ≤ 5 cm or ≤ 3 nodules ≤ 3 cm, no vascular invasion or metastasis (Mazzaferro 1996: 4-year survival 85% within criteria)"+P,"Expanded: UP-TO-SEVEN (number + largest diameter ≤ 7), AFP integrated; AFP > 1000 ng/mL contraindicates (EASL); DOWNSTAGING with locoregional therapy"+V,"Unresectable COLORECTAL liver metastases, selected: TransMet — transplant + chemo 5-year OS 56.6% vs 12.6% chemo alone"+V,"PERIHILAR cholangiocarcinoma: Mayo protocol (neoadjuvant chemoradiation + staging) · very early INTRAHEPATIC CCA in protocols"+V],
+   ["Notes list unresectable CCA as an absolute contraindication — true outside protocols"+U]),
+  {t:"Transplant vs other treatment"+A,sub:"HCC on cirrhosis: transplant treats tumour AND cirrhosis (lowest recurrence) but needs organ, waiting time, lifelong immunosuppression · resection/ablation if liver function good · cost: surgical risk, rejection, infection, cancer, drug toxicity, organ shortage (waiting-list deaths)"}]},
+
+ {t:"11 · Contraindications & donors",color:C.l3,c:[
+  {t:"Absolute (notes)",sub:"Active extrahepatic cancer (or < 5 years from treatment) · unresectable CCA (outside protocols) · multi-organ failure · severe portopulmonary hypertension (mPAP ≥ 45 mmHg) unresponsive · severe cardiopulmonary disease · severe osteoporosis with fractures · uncontrolled infection/sepsis · ACTIVE alcohol/drug abuse · irreversible neurological damage, severe psychiatric disease · lack of social support"},
+  {t:"Notes errors"+W,sub:"'HIV' — not absolute: selected patients on effective ART with controlled viral load are transplanted · 'HBV-DNA > 20,000 IU/mL' — not absolute: suppressed with nucleos(t)ide analogues before and after · 'Hepatopulmonary syndrome SatO2 < 50%' — the parameter is PaO2; HPS is an INDICATION (exception points if PaO2 < 60 mmHg); PaO2 < 50 = high risk, not automatic exclusion (VeraHealth, EASL 2024)"+P},
+  {t:"Relative",sub:"Portal vein thrombosis, previous abdominal surgery, obesity (BMI > 30, steatosis), methadone treatment"},
+  {t:"Donors",sub:"Mostly BRAIN-DEAD (DBD) donors · DCD (donation after circulatory death): notes say forbidden in Italy"+W+" — it IS practised in Italy with a 20-min no-touch period + normothermic regional perfusion (NRP) ± HOPE (VeraHealth) · STANDARD vs EXTENDED CRITERIA donors (older, steatotic, DCD: worse function or disease transmission risk, but better than not transplanting)"},
+  K("Living donor",
+   ["Remnant liver must be ≥ 30% of native volume (donate ≤ 70%) · no liver disease or conditions impairing regeneration · graft-to-recipient weight ratio (GRWR) > 0.8 (≥ 1 if steatosis, donor > 50 y, high MELD)"],
+   [],[],
+   ["Donor: regeneration mostly in 2 weeks, near-original size by 6 months, labs normal by 3 months · complications: bile leak, wound infection, UTI, incisional hernia"])]},
+
+ {t:"12 · Surgery & post-transplant course",color:C.l4,c:[
+  {t:"Procedure",sub:"J-shaped right subcostal (or Mercedes-Benz) incision → exclude contraindications → mobilise and isolate IVC, portal vein, hepatic artery, bile duct → hepatectomy → anastomoses (IVC supra/infra-hepatic or piggyback, portal vein with 'growth factor', hepatic artery, bile duct — Roux-en-Y or duct-to-duct) → haemostasis → closure"},
+  {t:"Intraoperative problems",sub:"BLEEDING (portal hypertension, coagulopathy, low platelets, previous surgery) · haemodynamic/metabolic: clamping → hypotension, K⁺ and acid release on REPERFUSION, splanchnic congestion → venovenous bypass, piggyback, temporary portocaval shunt"},
+  {t:"Immunosuppression",sub:"Induction then maintenance: TACROLIMUS + mycophenolate ± steroids · acute cellular rejection usually doesn't reduce liver graft survival (regeneration)"},
+  K("Complications",
+   ["EARLY ALLOGRAFT DYSFUNCTION (Olthoff): bilirubin ≥ 10 mg/dL or INR ≥ 1.6 on day 7, or AST/ALT > 2000 in first 7 days — causes: steatotic/fibrotic/DCD grafts, GRWR < 0.8, arterial problems"+V,"PRIMARY NON-FUNCTION: irreversible failure → urgent re-transplant","HEPATIC ARTERY THROMBOSIS (→ relisting), PORTAL VEIN THROMBOSIS (grades I–IV; thrombectomy, renoportal or cavoportal anastomosis)","SMALL-FOR-SIZE syndrome: too little graft for portal flow → jaundice, coagulopathy, ascites","BILIARY leaks/strictures (anastomotic; non-anastomotic = ischaemic)","Bleeding, infection (incl. opportunistic), rejection, recurrent HBV/HCV, PTLD, SKIN CANCER (commonest malignancy)"],
+   [],[],
+   [W+" Notes say primary non-function is 'caused by' haemodynamic instability, coagulopathy, hypoglycaemia, lactic acidosis, renal failure — these are its MANIFESTATIONS"]),
+  {t:"Outcomes",sub:"Survival ~90% at 1 year, 85% at 3 years · LDLT recipients have more complications"}]},
+
+ {t:"13 · Other organs & future",color:C.b,c:[
+  {t:"Kidney"+V,sub:"Better survival and quality of life than DIALYSIS (best pre-emptive, living donor) · ABO, HLA match, DSA, CROSSMATCH (positive → hyperacute risk; desensitisation/paired exchange)"},
+  {t:"Heart"+V,sub:"End-stage heart failure despite optimal therapy · CI: uncontrolled cancer/infection, irreversible pulmonary hypertension, multi-organ failure"},
+  {t:"Lung"+V,sub:"End-stage lung disease worsening despite maximal therapy, able to rehabilitate · single vs double; heart–lung for selected cases"},
+  {t:"Future perspectives",sub:"MACHINE PERFUSION — HOPE (hypothermic oxygenated), NMP (normothermic), NRP — already in clinical use, especially DCD/extended grafts (EASL 2024)"+V+" · decellularised/RECELLULARISED liver scaffolds · xenotransplantation, tolerance induction"+A}]},
+
+ {t:"14 · Syllabus fit & sources",color:C.syl,c:[
+  {t:"→ Tuberculosis & Antibiotics maps",sub:"Screen donor/recipient for latent TB (TST/IGRA) and treat before immunosuppression; rifampicin induces CYP3A4 → ↓ tacrolimus/ciclosporin/sirolimus levels; macrolides (clarithro/erythro) ↑ them; aminoglycosides/vancomycin add to CNI nephrotoxicity — see TUBERCULOSIS map branch 5 and ANTIBIOTICS map branches 10–12"},
+  {t:"BMT syllabus",sub:"Transplant immunology ✓ · modern approach ✓ (donor search, PTCy, haplo, ruxolitinib) · commonest indications ✓ allogeneic; AUTOLOGOUS and outcome figures thin in notes → added (†/V)"},
+  {t:"Solid organ syllabus",sub:"Principles, liver focus ✓ · indications/outcomes: liver ✓, other organs not in notes → brief added · transplant oncology: Milan only in notes → expanded (V) · referral to transplant centre: partial → added (V) · advantages/disadvantages vs other treatments: not explicit → added (†) · future perspectives ✓"},
+  {t:"Sources",sub:"EASL liver transplantation 2024, doi 10.1016/j.jhep.2024.07.032"+P+" · Mazzaferro 1996 (Milan), doi 10.1056/NEJM199603143341104"+P+" · REACH2 2020 (ruxolitinib), doi 10.1056/NEJMoa1917635"+P+" · VeraHealth checks on HSCT drugs/PTCy/CRS/indications/infections and liver contraindications/DCD/referral/oncology"+V}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

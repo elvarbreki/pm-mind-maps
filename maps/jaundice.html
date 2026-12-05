@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaundice Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Jaundice</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. Gilbert, ERCP, PBC)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",appr:"#2f5fa8",pre:"#c0262d",hep:"#c2412d",inh:"#8a5a00",chol:"#c77d0a",ext:"#2b7a8c",mal:"#8e2a6e",inv:"#0f7a4a",sym:"#3d6b2e",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"JAUNDICE",sub:"Yellow skin, sclerae and mucosae from bilirubin deposition · first question: unconjugated or conjugated? Then: hepatocellular or cholestatic? Then: are the ducts dilated?",c:[
+
+ {t:"1 · Definition, anatomy & physiology",color:C.def,c:[
+  {t:"Definition (notes)",sub:"Yellowish discoloration of skin, sclerae and mucous membranes due to bilirubin deposition · scleral icterus at bilirubin > 2–3 mg/dL · skin at > 4–5 mg/dL (normal total < 1–1.2 mg/dL)"},
+  {t:"Pseudo-jaundice"+A,sub:"Carotenaemia (carrots, hypothyroidism, anorexia): yellow palms/soles, SCLERAE SPARED, normal bilirubin · also quinacrine, busulfan"},
+  {t:"Bilirubin metabolism"+A,c:[
+   {t:"1 · Production",sub:"Haem (80% from senescent RBCs in spleen/macrophages) → biliverdin (haem oxygenase) → unconjugated bilirubin (UCB) · insoluble, bound to albumin, NOT filtered by kidney → never in urine"},
+   {t:"2 · Uptake & conjugation",sub:"Hepatocyte uptake (OATP) → conjugation with glucuronic acid by UGT1A1 → conjugated (direct) bilirubin, water-soluble · defective in Gilbert, Crigler–Najjar"},
+   {t:"3 · Excretion (rate-limiting)",sub:"Canalicular transporter MRP2 → bile · defective in Dubin–Johnson (MRP2) · Rotor (OATP1B storage/reuptake) · conjugated bilirubin IS filtered → dark urine"},
+   {t:"4 · Gut",sub:"Bacteria → urobilinogen → 80% stercobilin (brown stool) · 20% reabsorbed (enterohepatic) → some to urine as urobilinogen · obstruction: no bilirubin reaches gut → pale stool, urobilinogen ↓"}]},
+  {t:"Liver anatomy"+A,sub:"8 Couinaud segments (functional, by portal vein/hepatic artery/bile duct branches; middle hepatic vein separates right and left liver along Cantlie line) · dual blood supply: portal vein 75%, hepatic artery 25% (bile ducts depend on the hepatic artery → ischaemic cholangiopathy) · portal triad: portal vein, hepatic artery, bile duct"},
+  {t:"Biliary tree anatomy"+A,sub:"Right + left hepatic ducts → confluence (hilum) → common hepatic duct + cystic duct → common bile duct (≤ 6 mm; up to ~8–10 mm after cholecystectomy/elderly) → joins pancreatic duct → ampulla of Vater (sphincter of Oddi) in D2 · Calot triangle: cystic duct, common hepatic duct, inferior liver edge (cystic artery inside) → critical view of safety in cholecystectomy"},
+  {t:"Thirds of the biliary tree (notes)",sub:"Upper third: polycystic liver, Caroli, HCC, oriental cholangiohepatitis, hepatic artery thrombosis, haemobilia, iatrogenic injury, Klatskin tumour, sclerosing cholangitis, papillomas · middle third: cholangiocarcinoma, sclerosing cholangitis, papillomas, gallbladder cancer, choledochal cyst, parasites, Mirizzi, nodal compression (breast cancer, lymphoma), iatrogenic injury, cystic fibrosis, benign stricture · lower third: pancreatic head, ampulla, distal CBD stones, chronic pancreatitis"},
+  {t:"Liver physiology (syllabus)"+A,sub:"Synthesis: albumin (t½ ~20 d → chronic), clotting factors (VII t½ 6 h → INR = fastest marker of acute failure) · bile production (bile acids → fat & vitamin A, D, E, K absorption) · detoxification (ammonia → urea; drugs via CYP450) · glucose (glycogen, gluconeogenesis → hypoglycaemia in ALF) · storage (iron, copper, B12)"}
+ ]},
+
+ {t:"2 · Approach & liver function",color:C.appr,c:[
+  {t:"History (notes)",sub:"Associated symptoms · urine and stool colour · DRUGS (incl. herbals, paracetamol), alcohol, food · previous gallstones · + travel, IV drugs, sexual history, transfusions, tattoos, family history, weight loss, pruritus"+A},
+  {t:"Symptoms (notes)",sub:"Nausea, vomiting, abdominal pain, pruritus, fever"},
+  {t:"Associated features by cause (notes)",sub:"Cholestasis: pale stools, dark urine, pruritus, steatorrhoea, weight loss, RUQ pain, hepatomegaly · haemolysis: pallor, fatigue, exertional dyspnoea (+ splenomegaly, normal-coloured urine) · acute liver failure: anorexia, fatigue, nausea, abdominal pain (+ encephalopathy, coagulopathy)"},
+  {t:"Examination (notes)",sub:"Liver, spleen, gallbladder, abdominal masses, signs of chronic liver disease (spider naevi, palmar erythema, ascites, gynaecomastia, caput medusae, asterixis) · Courvoisier sign: palpable NON-tender gallbladder + painless jaundice → malignant distal obstruction (pancreatic head), not stones"+A},
+  {t:"Lab pattern (notes table)",c:[
+   {t:"Prehepatic",sub:"Indirect ↑↑ · direct normal · AST/ALT normal · ALP/GGT normal · urine colour normal (dark only in haemoglobinuria) · urine bilirubin absent · urobilinogen ↑↑ · stool dark"},
+   {t:"Intrahepatic",sub:"Indirect ↑ · direct ↑ · AST/ALT ↑ · ALP/GGT ↑ · dark urine · urine bilirubin ↑ · urobilinogen normal/↑ · stool variable"},
+   {t:"Extrahepatic",sub:"Indirect normal · direct ↑↑ · AST/ALT normal (may spike early with a passing stone) · ALP/GGT ↑↑ · very dark urine · urine bilirubin ↑↑ · urobilinogen ↓ · stool pale, clay-coloured"}]},
+  {t:"Enzyme patterns"+A,sub:"R ratio = (ALT/ULN) ÷ (ALP/ULN): ≥ 5 hepatocellular · ≤ 2 cholestatic · 2–5 mixed · ALT > AST: viral, drugs, autoimmune, NAFLD · AST:ALT > 2: alcohol (also cirrhosis) · transaminases > 1,000: viral, ischaemic (shock liver, LDH very high), paracetamol/toxin, acute stone passage, AIH, Wilson (fulminant: ALP LOW) · isolated ALP ↑ with normal GGT → bone, pregnancy"},
+  {t:"Haemolysis screen"+A,sub:"↑ LDH, ↓ haptoglobin, ↑ reticulocytes, peripheral smear (spherocytes, schistocytes, bite cells), direct antiglobulin (Coombs) test"},
+  {t:"Assessing liver function (syllabus)"+A,c:[
+   {t:"True function tests",sub:"INR/PT (not corrected by vitamin K if liver failure; corrected if cholestasis/malabsorption) · albumin · bilirubin · glucose · ammonia/encephalopathy · ALT, AST, ALP, GGT are injury markers, NOT function"},
+   {t:"Child–Pugh (A 5–6, B 7–9, C 10–15)",sub:"Bilirubin, albumin, INR, ascites, encephalopathy · predicts surgical risk and survival in cirrhosis"},
+   {t:"MELD / MELD 3.0",sub:"MELD: bilirubin, INR, creatinine (+ Na = MELD-Na) · MELD 3.0 adds female sex and albumin, caps creatinine at 3.0 → better 90-day mortality prediction, now used for US transplant allocation"+U+P},
+   {t:"Acute liver failure definition",sub:"INR ≥ 1.5 + hepatic encephalopathy in a patient without prior cirrhosis, illness < 26 weeks"}]},
+  {t:"Algorithm (notes flowcharts)",c:[
+   {t:"Step 1 · Fractionate bilirubin",sub:"Normal bilirubin → pseudo-jaundice · indirect ↑ → ↑LDH/↓haptoglobin? YES: haemolysis, haematoma, ineffective erythropoiesis · NO: Gilbert, Crigler–Najjar I/II · direct ↑ → step 2"},
+   {t:"Step 2 · Enzymes",sub:"↑ AST/ALT (hepatocellular): ALT > AST → hepatitis A/B/C, drugs/toxins, AIH · AST > ALT → alcohol, ALF, decompensated cirrhosis, HCC · ↑ ALP/GGT (cholestasis) → step 3 · all normal → Dubin–Johnson, Rotor"},
+   {t:"Step 3 · Ultrasound: dilated ducts?",sub:"NOT dilated (intrahepatic cholestasis): pregnancy (hCG), infection/sepsis, drugs, PBC (AMA), PSC (MRCP), infiltrative, post-op → liver biopsy if unclear · DILATED (biliary obstruction): stones, tumours (pancreas, bile duct, gallbladder), PSC, pancreatitis"}]}
+ ]},
+
+ {t:"3 · Prehepatic (unconjugated) causes",color:C.pre,c:[
+  {t:"Mechanisms (notes)",sub:"Haemolysis · ineffective erythropoiesis · drugs impairing hepatic uptake (rifampicin, probenecid, ribavirin) · + resorbing large haematoma, portosystemic shunt"+A+" · bilirubin rarely > 4–5 mg/dL unless liver disease coexists"+A},
+  K("G6PD deficiency",
+   ["X-linked; Mediterranean, African, Asian men","↓ regeneration of glutathione → oxidative stress → episodic haemolysis","Triggers: infection, fava beans, drugs"],
+   ["Smear: bite cells, Heinz bodies (supravital stain)","G6PD assay — falsely normal during acute crisis (reticulocytes have more enzyme) → repeat at 2–3 months"+A],
+   ["Remove trigger, supportive care, transfusion if severe"+A,"Avoid oxidant drugs: primaquine, tafenoquine, dapsone, rasburicase, methylene blue (high risk); nitrofurantoin, high-dose sulfonamides best avoided"+A+V],
+   ["Test G6PD before primaquine, tafenoquine, dapsone, rasburicase"]),
+  K("Sickle cell disease (RBC structural defect)",
+   ["Chronic haemolysis, vaso-occlusive crises, pigment gallstones (jaundice + RUQ pain → also think stones)"],
+   ["Smear (sickle cells), Hb electrophoresis/HPLC"],
+   ["Hydroxyurea; crisis: analgesia (opioids), fluids, O₂ if hypoxic; transfusion/exchange for acute chest syndrome, stroke"+A],
+   []),
+  K("Autoimmune haemolytic anaemia",
+   ["IgG warm (extravascular, spleen) or IgM cold agglutinins (complement, intravascular/liver)","Associations: Mycoplasma, EBV (cold), autoimmune disease (SLE), lymphoma/CLL, drugs"],
+   ["DAT positive (IgG ± C3 in warm; C3 only in cold) · spherocytes · ↑LDH, ↓haptoglobin, ↑retics"+A],
+   ["Warm: prednisolone 1 mg/kg/day, taper once stable; rituximab (375 mg/m² weekly × 4 or 1 g days 1 and 15) early if severe, refractory, relapse or steroid-dependent; folic acid"+A+V,"Cold agglutinin disease: keep warm, warmed blood products; rituximab 375 mg/m² weekly × 4 first-line; rituximab–bendamustine or sutimlimab (anti-C1s) if severe/refractory; steroids ineffective"+A+V,"Transfuse if needed (don't withhold for crossmatch difficulties)"+A],
+   ["Look for underlying lymphoma/CLL"]),
+  K("Microangiopathic haemolytic anaemia",
+   ["Mechanical RBC damage by microthrombi","TTP, HUS, DIC, HELLP (also malignant hypertension, prosthetic valves)"],
+   ["SCHISTOCYTES on smear, thrombocytopenia, DAT negative · ADAMTS13 < 10% → TTP · PLASMIC score"+A],
+   ["TTP: urgent plasma exchange + steroids + caplacizumab (see Purpura map)"+A,"HELLP: deliver"+A,"DIC: treat cause"],
+   ["Avoid platelet transfusion in TTP unless life-threatening bleeding"]),
+  K("Thalassaemia (ineffective erythropoiesis)",
+   ["Microcytic anaemia, splenomegaly, bone changes (major)"],
+   ["Hb electrophoresis (↑HbA2 in β-thal trait), normal/high ferritin (vs iron deficiency)"],
+   ["Major: transfusions + iron chelation (deferasirox, deferoxamine); luspatercept"+A],
+   []),
+  K("Pernicious anaemia (ineffective erythropoiesis)",
+   ["Autoimmune atrophic gastritis → anti-intrinsic factor/parietal cell antibodies → no B12 absorption in terminal ileum","Megaloblastic anaemia, mild jaundice ('lemon-yellow'), glossitis, neuropathy, subacute combined degeneration"],
+   ["Macrocytosis, hypersegmented neutrophils, ↓B12 (↑methylmalonic acid, homocysteine), anti-IF antibodies · ↑LDH (intramedullary haemolysis)"+A],
+   ["IM hydroxocobalamin 1 mg × 6 doses over 2 weeks (alternate days), then every 2–3 months lifelong (more often if neurological)"+A],
+   ["Folate alone can worsen neurological damage","Watch hypokalaemia in the first days of treatment"]),
+  K("Sideroblastic anaemia",
+   ["Ineffective haem synthesis; congenital (ALAS2) or acquired (alcohol, lead, isoniazid, copper deficiency, MDS)","Usually microcytic; secondary iron overload"],
+   ["Ringed sideroblasts in BONE MARROW (Prussian blue); basophilic stippling; ↑ferritin"],
+   ["Remove cause; pyridoxine (B6) for congenital/isoniazid-related"+A],
+   [])
+ ]},
+
+ {t:"4 · Inherited hyperbilirubinaemias",color:C.inh,c:[
+  K("Gilbert syndrome",
+   ["~5–10% of population, UGT1A1 ↓ (~30% activity)","Mild intermittent jaundice with stress: fasting, illness, exertion, dehydration, menstruation"],
+   ["Isolated unconjugated bilirubin (usually < 4–5 mg/dL), normal enzymes, NO haemolysis (normal Hb, retics, LDH, haptoglobin) · genetic test rarely needed"],
+   ["No treatment — reassurance; avoid prolonged fasting"+V],
+   ["Increased toxicity of irinotecan, atazanavir (UGT1A1)"+A]),
+  K("Crigler–Najjar syndrome",
+   ["Type I: UGT1A1 absent → severe neonatal jaundice, kernicterus · Type II: reduced activity → milder"],
+   ["Unconjugated bilirubin very high (I: > 20 mg/dL; II: 6–20) · phenobarbital response distinguishes II (falls) from I (no response)"],
+   ["Type I: intensive phototherapy, plasma exchange for crises, liver transplant (definitive); phenobarbital ineffective"+A+V,"Type II: phenobarbital 2–5 mg/kg/day"+A+V],
+   []),
+  K("Dubin–Johnson syndrome",
+   ["Absent canalicular transport protein MRP2 → can't excrete bilirubin glucuronides into bile canaliculi","Benign conjugated hyperbilirubinaemia, worse with OCP/pregnancy"],
+   ["Conjugated ↑, normal enzymes · BLACK liver (pigment) · ↑urinary coproporphyrin I fraction"+A],
+   ["No treatment needed"+A],
+   []),
+  K("Rotor syndrome"+A,
+   ["Similar to Dubin–Johnson but liver NOT pigmented (OATP1B1/1B3 defect → impaired reuptake/storage)"],
+   ["Conjugated ↑, normal enzymes, ↑total urinary coproporphyrin"],
+   ["No treatment"],
+   [])
+ ]},
+
+ {t:"5 · Hepatocellular (mixed) causes",color:C.hep,c:[
+  K("Hepatitis A"+A,
+   ["Faecal–oral (food, water, travel), incubation 2–6 weeks","Prodrome (fever, malaise, anorexia) → jaundice; usually self-limiting, never chronic"],
+   ["Anti-HAV IgM"],
+   ["Supportive; avoid alcohol and hepatotoxins · ALF (rare, older age) → transplant centre"+V,"Prevention: vaccine; post-exposure vaccine or immunoglobulin within 2 weeks"],
+   []),
+  K("Hepatitis B"+A,
+   ["Blood, sex, perinatal; chronicity: 90% neonates, < 5% adults","Acute hepatitis, chronic hepatitis → cirrhosis, HCC (even without cirrhosis)","Extrahepatic: polyarteritis nodosa, membranous GN"],
+   ["HBsAg (infection), anti-HBc IgM (acute), HBeAg, HBV DNA, anti-HBs (immunity) · window period: only anti-HBc IgM"],
+   ["Acute: observation; antiviral (TDF 300 mg or entecavir 0.5 mg, 1 mg if decompensated) only if severe/protracted (persistent jaundice, coagulopathy, ascites, ALF) or transplant evaluation"+V,"Chronic: tenofovir disoproxil 300 mg, tenofovir alafenamide 25 mg or entecavir 0.5 mg daily (TAF/entecavir if renal or bone disease) · WHO 2024 widened criteria: ≥ F2 fibrosis or cirrhosis regardless of ALT/DNA; HBV DNA ≥ 2,000 IU/mL + ALT > ULN; persistent ALT ↑ if DNA unavailable; co-infection, family history of HCC/cirrhosis, immunosuppression, extrahepatic disease"+U+V,"HCC surveillance: US ± AFP every 6 months if cirrhosis/high-risk"],
+   ["Screen HBV before chemo/rituximab/anti-TNF → reactivation prophylaxis","Entecavir dose higher (1 mg) if lamivudine-resistant/decompensated"]),
+  K("Hepatitis C"+A,
+   ["Blood (IVDU, transfusions before 1990s), usually asymptomatic acute phase; chronic in ~75%","Cirrhosis, HCC; cryoglobulinaemia, porphyria cutanea tarda, lichen planus"],
+   ["Anti-HCV → HCV RNA (confirms active infection) · fibrosis staging (elastography)"],
+   ["Pan-genotypic DAAs, cure (SVR) > 95%: sofosbuvir/velpatasvir 400/100 mg daily × 12 weeks or glecaprevir/pibrentasvir 300/120 mg daily with food × 8 weeks (no cirrhosis or Child A)"+V,"Treat everyone with viraemia, incl. acute infection"+V],
+   ["Check drug interactions (amiodarone + sofosbuvir → bradycardia; PPIs, statins, antiepileptics)","Glecaprevir/pibrentasvir CI in decompensated cirrhosis (protease inhibitor)","Test HBV before DAAs (reactivation)"]),
+  K("Hepatitis D & E"+A,
+   ["HDV: only with HBV (co-/superinfection) → most severe course","HEV: faecal–oral (genotype 1–2) or pork/game (3–4); severe in PREGNANCY (ALF, mortality up to 20–25%); chronic in immunosuppressed"],
+   ["Anti-HDV / HDV RNA · anti-HEV IgM, HEV RNA"],
+   ["HDV: bulevirtide (EU) ± peginterferon"+V,"HEV: supportive; chronic HEV (RNA > 3 months, immunosuppressed) → reduce immunosuppression, then ribavirin 600 mg bid × 12 weeks (extend 16–24 if RNA persists; teratogenic, haemolysis)"+V],
+   []),
+  K("Alcohol-associated hepatitis"+A,
+   ["Heavy drinking until < 8 weeks before, jaundice onset, tender hepatomegaly, fever, ↑WBC","AST:ALT > 2 (AST rarely > 400)"],
+   ["Severity: Maddrey DF ≥ 32 or MELD > 20 = severe · exclude infection (cultures, ascitic tap), GI bleed, AKI"],
+   ["Abstinence, nutrition (protein 1.2–1.5 g/kg, thiamine), treat alcohol withdrawal"+V,"Severe: prednisolone 40 mg/day × 28 days (short-term survival benefit); Lille score at day 7 ≥ 0.45 = non-response → stop · IV NAC × 5 days may be added"+V,"Pentoxifylline: NOT recommended (no benefit)"+U+V,"Early liver transplant in selected non-responders (specialist centres)"+V],
+   ["Steroids contraindicated: active infection, uncontrolled GI bleeding, AKI/HRS (relative)"]),
+  K("Drug-induced liver injury (DILI)"+A,
+   ["Paracetamol (dose-dependent) vs idiosyncratic: amoxicillin–clavulanate (most common, cholestatic, delayed), isoniazid, nitrofurantoin, methotrexate, statins, azathioprine, anabolic steroids, herbals","Patterns: hepatocellular, cholestatic, mixed (R ratio)"],
+   ["Diagnosis of exclusion; RUCAM/RECAM causality score · Hy's law: ALT > 3 × ULN + bilirubin > 2 × ULN (no cholestasis) → ~10% mortality"],
+   ["STOP the drug; supportive; refer if jaundice/INR ↑"+V,"Paracetamol: N-acetylcysteine (see card below)"],
+   ["Re-challenge contraindicated after severe DILI"]),
+  K("Paracetamol overdose & acute liver failure"+A,
+   ["Often asymptomatic for 24 h → nausea → hepatotoxicity peaks 72–96 h","Risk ↑: chronic alcohol, malnutrition, enzyme inducers"],
+   ["4-h (or later) paracetamol level on the treatment nomogram line (UK: 100 mg/L at 4 h; US Rumack–Matthew 150 mg/L) · LFT, INR, creatinine, glucose, lactate, pH"],
+   ["N-acetylcysteine: 3-bag 21-h regimen (150 mg/kg over 1 h, 50 mg/kg over 4 h, 100 mg/kg over 16 h) or SNAP 12-h (100 mg/kg over 2 h, then 200 mg/kg over 10 h) — fewer reactions"+U+V,"Nomogram invalid for staggered/repeated supratherapeutic ingestion, unknown time or > 24 h → give NAC if concern · SNAP 12-h stop only if paracetamol < 20 mg/L, INR ≤ 1.3, ALT < 100 and not doubled"+V,"Activated charcoal if < 1–2 h"+V,"ALF: ICU, transplant centre referral; King's College criteria (paracetamol): pH < 7.30 after resuscitation, OR all of INR > 6.5 + creatinine > 3.4 mg/dL + grade III–IV encephalopathy (modified: lactate > 3.5 early / > 3.0 after resuscitation) · non-paracetamol: INR > 6.5, or 3 of 5 (unfavourable aetiology, age < 10 or > 40, jaundice→encephalopathy > 7 d, bilirubin > 17.6 mg/dL, INR > 3.5)"+V,"ALF care: ICU, airway for grade III–IV encephalopathy, head up, hypertonic saline if raised ICP risk, CRRT, glucose, treat infection; FFP only for bleeding/procedures; NAC also in early non-paracetamol ALF"+A+V],
+   ["NAC anaphylactoid reaction: stop/slow, antihistamine, restart — NOT a contraindication"]),
+  K("Autoimmune hepatitis"+A,
+   ["Young/middle-aged women; other autoimmune disease; acute or chronic"],
+   ["↑IgG, ANA/anti-smooth muscle (type 1), anti-LKM1 (type 2, children) · liver biopsy (interface hepatitis, plasma cells) · simplified IAIHG score"],
+   ["Prednisolone 0.5–1 mg/kg/day (40–60 mg) or budesonide 9 mg/day (only if no cirrhosis and not acute severe) + azathioprine 50 mg → 1–2 mg/kg/day after ~2 weeks (check TPMT/NUDT15 first)"+V,"Maintenance ≥ 2–3 years; 2nd line mycophenolate, tacrolimus"+V],
+   ["Budesonide useless in cirrhosis (portosystemic shunting)","Azathioprine: myelosuppression, pancreatitis, hepatotoxicity"]),
+  K("Wilson disease"+A,
+   ["Age 5–35; ATP7B; liver disease + neuropsychiatric (tremor, dysarthria), Kayser–Fleischer rings","Fulminant: Coombs-negative haemolysis + ALF, ALP LOW, ALP:bilirubin < 4, AST:ALT > 2.2"],
+   ["↓ceruloplasmin, ↑24-h urinary copper, slit lamp, liver copper, ATP7B genetics"],
+   ["Chelation for symptomatic disease: D-penicillamine 250 mg → 0.75–1.5 g/day (+ pyridoxine) or trientine 750–1,500 mg/day (better tolerated); zinc 50 mg elemental tid for maintenance/presymptomatic"+V,"Fulminant Wilson → urgent transplant"+V],
+   ["Penicillamine: nephrotic syndrome, lupus-like, marrow suppression, neurological worsening early"]),
+  K("Haemochromatosis"+A,
+   ["HFE C282Y homozygosity; men > 40, women post-menopause","Fatigue, arthropathy (2nd–3rd MCP), bronze skin, diabetes, cirrhosis, cardiomyopathy, hypogonadism"],
+   ["Transferrin saturation > 45% + ↑ferritin → HFE genotype · MRI liver iron; biopsy if ferritin > 1,000"],
+   ["Venesection 400–500 mL every 1–2 weeks (if Hb allows) to ferritin ~50–100 µg/L, then maintenance every 2–4 months"+V],
+   ["Avoid iron and vitamin C supplements, raw shellfish (Vibrio)"]),
+  {t:"Other hepatocellular",sub:"Ischaemic hepatitis (shock liver: ALT > 1,000 + very high LDH, rapid fall) · EBV, CMV, HSV (pregnancy, immunosuppressed) · MASLD/NASH · cirrhosis of any cause (decompensation)"+A}
+ ]},
+
+ {t:"6 · Intrahepatic cholestasis",color:C.chol,c:[
+  {t:"Classification (notes)",sub:"Non-obstructive intrahepatic: impaired bile formation or secretion (drugs, sepsis, pregnancy, TPN, infiltrative) · obstructive intrahepatic: biliary obstruction within the liver (PBC, PSC, tumours, metastases) · obstructive extrahepatic: between liver and duodenum"},
+  K("Primary biliary cholangitis",
+   ["Middle-aged women (9:1); fatigue, generalised PRURITUS (often first), RUQ pain, hepatosplenomegaly, xanthelasma","Sicca, thyroid disease, osteoporosis","Autoimmune destruction of SMALL intrahepatic ducts"],
+   ["↑ALP + anti-mitochondrial antibodies (AMA-M2, > 90%) → biopsy usually not needed · ANA-sp100/gp210 if AMA-negative"+A],
+   ["First line: ursodeoxycholic acid 13–15 mg/kg/day lifelong (improves survival)"+V,"Inadequate response at 12 months (ALP > 1.67 × ULN or bilirubin ↑): add a PPAR agonist — elafibranor 80 mg or seladelpar 10 mg daily (approved 2024); bezafibrate off-label"+U+V,"Obeticholic acid (5 → 10 mg): EU conditional authorisation revoked 2024; availability elsewhere varies · CI in decompensated cirrhosis/portal hypertension (liver failure risk)"+U,"PPAR agonists: not in decompensated cirrhosis; monitor LFTs, CK/myalgia (elafibranor), fractures"+V,"Pruritus, osteoporosis, fat-soluble vitamins; transplant for end-stage"],
+   ["Notes list PBC among 'obstructive extrahepatic' causes — it is an INTRAHEPATIC (small-duct) disease"+W]),
+  K("Primary sclerosing cholangitis",
+   ["Young men, 70% have IBD (ulcerative colitis)","Fatigue, pruritus, hepatosplenomegaly, recurrent cholangitis","Stricturing of intra- AND extrahepatic ducts"],
+   ["MRCP: multifocal strictures + dilatations ('beaded') · p-ANCA (non-specific) · ↑IgG4 → exclude IgG4 cholangiopathy (steroid-responsive)"+A],
+   ["No proven drug: UDCA not routine; selected patients 13–23 mg/kg/day, continue only if ALP responds at 12 months; high-dose (28–30 mg/kg) HARMFUL"+V,"MRCP for diagnosis/surveillance; ERCP only for cholangitis, relevant strictures, worsening cholestasis or tissue: balloon dilation + brushings; stent only temporarily (remove in 2–4 weeks)"+V,"Transplant for end-stage/recurrent cholangitis"+V],
+   ["Surveillance: MRI/MRCP every 6–12 months ± CA19-9 (cholangiocarcinoma, gallbladder)"+V,"Colonoscopy from PSC diagnosis if IBD (annual)"+V,"Gallbladder polyps ≥ 8 mm → cholecystectomy"+A]),
+  K("Drug-induced cholestasis"+A,
+   ["Amoxicillin–clavulanate, flucloxacillin, macrolides, azathioprine, oestrogens/OCP, anabolic steroids, chlorpromazine, TMP-SMX, TPN"],
+   ["History, exclude obstruction with US"],
+   ["Stop drug; cholestyramine for pruritus"],
+   ["Can persist for weeks–months after stopping (vanishing bile duct syndrome rarely)"]),
+  K("Intrahepatic cholestasis of pregnancy"+A,
+   ["3rd trimester, PRURITUS of palms/soles (worse at night), no rash","Resolves after delivery; recurs"],
+   ["↑ fasting/non-fasting serum bile acids (≥ 10–19 µmol/L), ± ALT ↑ · exclude pre-eclampsia, HELLP, AFLP"],
+   ["UDCA for symptoms (no proven fetal benefit)"+V,"Timing of delivery by bile acids: ≥ 100 µmol/L → 35–36 weeks (stillbirth risk); 40–99 → 38–39 weeks"+V],
+   []),
+  {t:"Sepsis/infection",sub:"Cholestasis of sepsis (cytokines), also bacterial cholangitis, TB, abscess · treat the infection"},
+  {t:"Infiltrative & neoplastic",sub:"Sarcoidosis, amyloidosis, lymphoma, diffuse metastases, HCC · ALP ↑ out of proportion · imaging + biopsy"},
+  {t:"Post-operative cholestasis",sub:"Multifactorial: hypotension, transfusion (haemolysis), sepsis, drugs, TPN · also bile duct injury (see branch 7)"}
+ ]},
+
+ {t:"7 · Extrahepatic obstruction — benign",color:C.ext,c:[
+  K("Choledocholithiasis",
+   ["Biliary colic + jaundice (fluctuating), dark urine, pale stool","Most are secondary (from the gallbladder); primary (brown pigment) in dilated ducts/infection","Complications: cholangitis, gallstone pancreatitis"],
+   ["US: dilated CBD ± stone (sensitivity for the stone only ~50–70%)","ASGE 2019 risk: HIGH = CBD stone on US/imaging, OR ascending cholangitis, OR bilirubin > 4 mg/dL + dilated CBD (> 6 mm with gallbladder) → ERCP directly · INTERMEDIATE = abnormal LFTs, age > 55, dilated CBD → EUS or MRCP (or IOC/laparoscopic exploration) · LOW = none → cholecystectomy"+A+V,"MRI (less invasive, no same-session ERCP) vs EUS (more accurate for small stones, ERCP same session) are the most accurate tests (notes)"],
+   ["ERCP with sphincterotomy + stone extraction (± balloon dilation, lithotripsy for large stones) — therapeutic only, avoid diagnostic ERCP"+V,"Gallstone pancreatitis WITHOUT cholangitis: no early ERCP; MRCP/EUS if obstruction persists"+A+V,"Alternative: laparoscopic cholecystectomy with intraoperative cholangiography + CBD exploration (single-stage)"+V,"Then laparoscopic cholecystectomy in the SAME admission, at the latest within 2 weeks (fewer recurrent biliary events; delay for severe pancreatitis/sepsis)"+A+V],
+   ["ERCP complications: post-ERCP pancreatitis (most common), bleeding, perforation, cholangitis"]),
+  K("Acute cholangitis",
+   ["Charcot triad: fever, jaundice, RUQ pain (~50–70%) · Reynolds pentad: + hypotension, confusion → severe"],
+   ["TG18 diagnosis: inflammation + cholestasis + imaging (dilatation/cause) · grade I–III (see Abdominal Pain map) · blood cultures"],
+   ["Antibiotics (e.g. piperacillin–tazobactam) + biliary DRAINAGE: as soon as possible in septic shock/severe, within 48–72 h if moderate, elective if mild (ESGE)"+A+V,"ERCP first-line; PTBD if ERCP fails/not possible"+A],
+   ["Cholangitis IS an emergency — the notes' 'drainage not required upfront' applies to non-infected obstruction (e.g. tumour) only"+W]),
+  K("Mirizzi syndrome",
+   ["Gallstone impacted in the cystic duct or Hartmann pouch → extrinsic compression of the common hepatic duct → obstructive jaundice; may erode → cholecystocholedochal fistula","RUQ pain, fever, jaundice"],
+   ["US: stone in the gallbladder neck, dilated CHD with normal CBD · MRCP/ERCP define fistula · Csendes: I compression only · II fistula < 1/3 of circumference · III 1/3–2/3 · IV complete destruction · V + cholecystoenteric fistula (Va without, Vb with gallstone ileus)"+A+V],
+   ["Type I: laparoscopic cholecystectomy if safe — subtotal/fundus-first often safer · II–III: subtotal cholecystectomy + repair over T-tube/choledochoplasty, larger defects Roux-en-Y hepaticojejunostomy · IV: biliary-enteric reconstruction · V: + enterolithotomy/fistula repair · ERCP stenting to decompress before surgery"+A+V],
+   ["Notes say the stone 'impacts in the gallbladder wall' — it impacts in the cystic duct / Hartmann pouch and compresses the CHD"+W,"High risk of bile duct injury; consider gallbladder cancer (association)"]),
+  K("Chronic pancreatitis / pseudocyst",
+   ["Alcohol, smoking; chronic pain, steatorrhoea, diabetes","Fibrotic distal CBD stricture or pseudocyst compression → jaundice"],
+   ["CT (calcifications), MRCP, EUS · exclude cancer (CA19-9, EUS-FNB)"],
+   ["Biliary stricture: fully covered SEMS (ERCP) or surgical bypass (hepaticojejunostomy)"+A,"Symptomatic pseudocyst ≥ 4 weeks: EUS-guided drainage (LAMS)"+A],
+   []),
+  K("Iatrogenic bile duct injury"+A,
+   ["After cholecystectomy (0.3–0.5% lap): clips/ligature on CBD, thermal or vascular injury, bile leak (from cystic stump, ducts of Luschka, anastomoses)","Early: pain, fever, bile leak, jaundice · late: stricture, cholangitis"],
+   ["US/CT (collection), HIDA (leak), MRCP (anatomy, Strasberg classification), ERCP"],
+   ["Leak: ERCP sphincterotomy + stent; drain collections"+A,"Transection/major stricture: Roux-en-Y hepaticojejunostomy in an expert HPB centre (delayed if sepsis)"+A],
+   ["Notes' 'complications': post-surgical cholestasis from clips, ligature, vascular or thermal injury, anastomotic leak"]),
+  {t:"Choledochal cyst",sub:"Cystic/fusiform CBD dilation (Todani I most common), RUQ pain, mass, jaundice (classic triad in children) · risk of cholangiocarcinoma → complete surgical excision + hepaticojejunostomy"},
+  {t:"Other benign",sub:"Parasites (Ascaris, Clonorchis, Fasciola, hydatid) · IgG4-related sclerosing cholangitis (steroids) · AIDS cholangiopathy · haemobilia · benign idiopathic stricture"+A}
+ ]},
+
+ {t:"8 · Malignant obstruction & surgical approach",color:C.mal,c:[
+  {t:"Principles (notes)",sub:"Obstructive jaundice is usually NOT an emergency → complete staging and diagnosis BEFORE any drainage (stents cause artefacts on MRCP/CT, hide the extent of stenosis and compromise staging) · jaundiced patients have higher postoperative risk: sepsis, haemorrhage (vitamin K deficiency), poor wound healing, renal failure (hepatorenal/cholaemic nephropathy)"},
+  K("Pancreatic head adenocarcinoma",
+   ["Painless progressive jaundice, weight loss, Courvoisier gallbladder, new-onset diabetes, back pain (advanced), steatorrhoea, migratory thrombophlebitis (Trousseau)","Also: neuroendocrine tumours, cystic tumours (IPMN)"],
+   ["Pancreas-protocol CT (multiphase) = staging test of choice: resectable / borderline / locally advanced (vessel contact: SMA, coeliac, SMV/PV) / metastatic"+A,"EUS-FNB for tissue (needed before neoadjuvant/palliative chemo)"+A,"CA19-9: prognostic/follow-up, falsely ↑ in obstruction/cholangitis, absent in Lewis-negative (~5–10%)"+A,"Double-duct sign on US/CT (dilated CBD + pancreatic duct)"],
+   ["Resectable: pancreatoduodenectomy (Whipple: head of pancreas, duodenum, distal CBD + gallbladder, regional nodes; ± pylorus-preserving) → adjuvant mFOLFIRINOX 6 months (or gemcitabine–capecitabine if unfit)"+A+V,"Borderline/locally advanced: neoadjuvant (m)FOLFIRINOX or gemcitabine–nab-paclitaxel → restage → surgery"+A+V,"Unresectable (vessel or organ involvement, metastases): palliative endoscopic (or percutaneous) metal stent to prevent cholangitis and liver failure + chemotherapy"+V,"Localised/benign lesions: limited resection (ampullectomy, enucleation)"],
+   ["Preoperative drainage NOT routine (DROP trial: serious complications 74% with drainage vs 39% early surgery)"+P+V,"Drain if: cholangitis, neoadjuvant therapy planned, surgery delayed, intense pruritus, bilirubin > 250 µmol/L (≈ 14.6 mg/dL), renal dysfunction, delay > 2 weeks → endoscopic route; 10-mm covered SEMS for neoadjuvant/long interval (far fewer reinterventions than plastic), plastic acceptable for a short interval · avoid UNCOVERED SEMS until malignancy confirmed"+U+V]),
+  K("Distal cholangiocarcinoma & ampullary tumours",
+   ["Painless jaundice; ampullary: intermittent jaundice, occult bleeding (silver stool), may be found early","Duodenal tumours reaching the papilla; peri-pancreatic nodes (metastatic, lymphoma)"],
+   ["CT/MRCP, EUS, ERCP with brushings/biopsy (ampulla: duodenoscopy + biopsy)"],
+   ["Pancreatoduodenectomy · ampullary adenoma: endoscopic papillectomy"+A,"Adjuvant capecitabine (BILCAP) for biliary tract cancer"+A],
+   []),
+  K("Perihilar cholangiocarcinoma (Klatskin)",
+   ["Painless jaundice, pruritus, weight loss; PSC is a major risk factor","Gallbladder NOT palpable (obstruction above the cystic duct)"],
+   ["CT + MRCP BEFORE stenting · CA19-9 · Bismuth–Corlette classification (= the notes' 'types'): I common hepatic duct only · II confluence · IIIa + right hepatic duct · IIIb + left hepatic duct · IV both hepatic ducts (or multifocal)"+A+V],
+   ["Resection by type: I–II bile duct resection + lymphadenectomy (+ usually caudate) · IIIa right hepatectomy + caudate · IIIb left hepatectomy + caudate · IV usually unresectable · + hepaticojejunostomy; portal vein embolisation if remnant small · Bismuth type alone doesn't decide resectability (vessels, atrophy, nodes, remnant)"+A+V,"Preoperative drainage NOT routine; if needed (cholangitis, severe jaundice, small future remnant, extended hepatectomy, neoadjuvant, long wait) drain the FUTURE REMNANT with removable plastic stents or nasobiliary drain — ERCP preferred when feasible, PTBD/combined for complex Bismuth III–IV"+U+V,"Transplant (Mayo protocol) for unresectable perihilar CCA ≤ 3 cm, no metastases/nodes, NO transperitoneal biopsy: neoadjuvant chemoradiation → operative staging → transplant (selected centres, often PSC)"+V,"Unresectable: drainage of > 50% (ideally ≥ 70%) of viable liver"+V+" + gemcitabine–cisplatin + durvalumab (or pembrolizumab)"+A],
+   ["Avoid draining atrophic segments (cholangitis risk)","Biopsy of hilar lesions often negative — brushings/FISH"]),
+  K("Gallbladder cancer",
+   ["Elderly women, gallstones, porcelain gallbladder, polyps > 10 mm, PSC, anomalous pancreatobiliary junction","Usually advanced when jaundiced (hilar invasion)"],
+   ["US, CT/MRI; incidental after cholecystectomy"],
+   ["Early: radical cholecystectomy (+ liver bed segments IVb/V + nodes); re-resection if incidental ≥ T1b"+A,"Jaundice usually = unresectable → stent + chemo-immunotherapy"+A],
+   ["Notes: gallbladder cancer listed as '8%, very rare'"]),
+  K("Liver tumours (HCC, metastases)",
+   ["HCC in cirrhosis/HBV; jaundice late (hilar invasion, tumour thrombus, liver failure)","Diffuse metastases → intrahepatic cholestasis"],
+   ["Multiphase CT/MRI: arterial enhancement + washout (LI-RADS 5) = HCC without biopsy; AFP"+A],
+   ["BCLC-guided: resection, ablation, transplant (Milan criteria), TACE, systemic (atezolizumab–bevacizumab, durvalumab–tremelimumab)"+A],
+   ["Jaundice from liver failure usually excludes curative therapy"])
+ ]},
+
+ {t:"9 · Investigations & procedures",color:C.inv,c:[
+  {t:"Abdominal ultrasound — first level (notes)",sub:"Prehepatic: normal ducts ± hepatomegaly/splenomegaly · intrahepatic: cirrhosis (nodular surface, portal hypertension, ascites), hepatitis (hepatomegaly), dilated intrahepatic ducts ('double-barrel shotgun' sign) · extrahepatic: dilated CBD, DOUBLE-DUCT sign, cause (stones, mass, cyst)"},
+  {t:"CT abdomen (notes)",sub:"If US inconclusive · cirrhosis, inflammation, dilated ducts, level and cause of obstruction, staging · non-calcified (cholesterol) stones can be missed"},
+  {t:"MRCP (notes)",sub:"Highest sensitivity for obstruction; most reliable non-invasive view of biliary tree and gallbladder · no therapy · CI: pacemakers (some), claustrophobia"},
+  {t:"Endoscopic US (notes)",sub:"Higher specificity, best for small distal CBD stones and pancreatic/ampullary masses · allows FNA/FNB · ERCP in the same session if stones found · EUS-guided biliary drainage when ERCP fails"+A},
+  {t:"ERCP (notes)",sub:"Visualisation + THERAPY: sphincterotomy, stone extraction, stenting, brushings · no longer a purely diagnostic test · complications: pancreatitis (3–10%) most common, cholangitis, bleeding, perforation"},
+  {t:"Post-ERCP pancreatitis prophylaxis"+A,sub:"Rectal indomethacin or diclofenac 100 mg immediately before/after ERCP in all without contraindication · lactated Ringer's (3 mL/kg/h + 20 mL/kg bolus) especially if NSAIDs contraindicated and no fluid-overload risk · short 5-Fr pancreatic stent for high-risk procedures (difficult cannulation, precut, ampullectomy) · guidewire cannulation"+V},
+  {t:"PTC / PTBD (notes)",sub:"Percutaneous transhepatic cholangiography/biliary drainage: hilar (Bismuth III–IV) strictures, failed ERCP, altered anatomy (Roux-en-Y) · allows percutaneous lithotripsy · external drain discomfort, bleeding, bile leak"},
+  {t:"Biliary drainage — when (notes + update)",sub:"NOT routinely before surgery and NOT before staging · YES: cholangitis (urgent), neoadjuvant therapy, delayed surgery, severe pruritus/very high bilirubin, palliation · palliation of confirmed unresectable distal obstruction: 10-mm SEMS > plastic (longer patency; plastic OK if survival very short) · failed ERCP: EUS-guided drainage (choledochoduodenostomy/hepaticogastrostomy) preferred over PTBD in expert centres"+V},
+  {t:"Other tests",sub:"HIDA scan (cholecystitis, bile leak) · liver biopsy (unexplained cholestasis/hepatitis, AIH) · elastography (fibrosis) · serology/autoantibodies: viral markers, AMA, ANA, ASMA, IgG/IgG4, ceruloplasmin, ferritin/transferrin saturation"+A}
+ ]},
+
+ {t:"10 · Symptomatic & supportive treatment",color:C.sym,c:[
+  K("Cholestatic pruritus"+A,
+   ["Generalised, worse at night, palms/soles; not linked to bilirubin level"],
+   ["Exclude obstruction (relieve it if present → best treatment)"],
+   ["1st: cholestyramine 4 g once–twice daily, up to 16 g/day (1 h before or 4–6 h after other drugs, incl. UDCA)"+V,"2nd: rifampicin 150 mg bid → up to 300 mg bid (monitor LFTs — hepatotoxic; enzyme inducer → interactions)"+V,"3rd: naltrexone 12.5–25 mg → 50 mg/day (withdrawal-like reaction; CI with opioids, acute hepatitis/liver failure)"+V,"4th: sertraline 25–50 → 75–100 mg/day"+V,"PBC: bezafibrate (FITCH trial) · IBAT inhibitors (maralixibat, odevixibat) for paediatric genetic cholestasis (Alagille, PFIC); in adults (linerixibat) still investigational"+U+V],
+   ["Antihistamines only sedative effect"]),
+  {t:"Fat-soluble vitamins & coagulopathy"+A,sub:"Cholestasis → ↓ vitamin A, D, E, K → night blindness, osteomalacia/osteoporosis (DEXA in PBC/PSC), neuropathy, ↑INR · vitamin K 10 mg IV corrects INR in 24 h if cholestasis (NOT if liver failure) → give before procedures/surgery"},
+  {t:"Before surgery in jaundice"+A,sub:"Correct INR (vitamin K), hydration (renal protection), nutrition, treat cholangitis, perioperative antibiotics · Child–Pugh/MELD to estimate risk in cirrhosis"},
+  {t:"Post-surgical complications (notes)",sub:"Cholestasis from clip, ligature, vascular or thermal injury to the main duct · biliary leak from anastomoses (hepaticojejunostomy, after Whipple) · also pancreatic fistula, delayed gastric emptying, post-pancreatectomy haemorrhage after Whipple"+A}
+ ]},
+
+ {t:"11 · Quick differentiators",color:C.diff,c:[
+  {t:"Gilbert vs haemolysis",sub:"Both unconjugated · Gilbert: normal Hb, retics, LDH, haptoglobin, triggered by fasting/illness · haemolysis: anaemia, ↑retics, ↑LDH, ↓haptoglobin, smear abnormal"},
+  {t:"Stones vs malignancy",sub:"Stones: pain, fluctuating jaundice, fever (cholangitis), shrunken gallbladder · malignancy: PAINLESS progressive jaundice, weight loss, Courvoisier gallbladder (distal), double-duct sign"},
+  {t:"Distal vs hilar obstruction",sub:"Distal (pancreas, ampulla, distal CCA, CBD stone): whole tree + gallbladder dilated · hilar (Klatskin): intrahepatic ducts dilated, CBD and gallbladder normal/collapsed"},
+  {t:"PBC vs PSC",sub:"PBC: women, AMA+, small intrahepatic ducts, MRCP normal, UDCA effective · PSC: men + UC, p-ANCA, beaded intra-/extrahepatic ducts on MRCP, no proven drug, cholangiocarcinoma risk"},
+  {t:"Dubin–Johnson vs Rotor",sub:"Both conjugated with normal enzymes, benign · Dubin–Johnson: black liver, MRP2 · Rotor: normal liver colour"},
+  {t:"Alcoholic vs viral hepatitis",sub:"Alcohol: AST:ALT > 2, AST < 400, ↑GGT, macrocytosis · viral: ALT > AST, transaminases often > 1,000"},
+  {t:"Hepatocellular vs cholestatic",sub:"R ≥ 5 hepatocellular (ALT ≫ ALP) · R ≤ 2 cholestatic (ALP, GGT ≫ ALT) → ultrasound for ducts"}
+ ]},
+
+ {t:"12 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"Anatomy of liver and biliary tract",sub:"Branch 1 (added) ✓"},
+  {t:"Liver physiology",sub:"Branch 1 (bilirubin metabolism, synthetic function) ✓"},
+  {t:"Commonest causes of hepatitis and jaundice",sub:"Branches 3–8 (viral A–E, alcohol, DILI/paracetamol, AIH, Wilson, haemochromatosis added) ✓"},
+  {t:"Conjugated vs unconjugated",sub:"Branches 1–4 ✓"},
+  {t:"Endoscopic and radiological procedures",sub:"Branch 9 (ERCP, EUS, PTBD, stents, post-ERCP pancreatitis prophylaxis) ✓"},
+  {t:"Surgical approach to hepatic, biliary and pancreatic tumours",sub:"Branch 8 (Whipple, hilar resection, Mayo transplant, BCLC, palliation) ✓"},
+  {t:"Assess liver function · differential · investigations",sub:"Branch 2 (Child–Pugh, MELD 3.0, R ratio, flowcharts) + branches 9 and 11 ✓"},
+  {t:"Sources for updates",sub:"PubMed: <a href='https://doi.org/10.1056/NEJMoa0903230' target='_blank'>DROP trial, NEJM 2010</a> · <a href='https://doi.org/10.1053/j.gastro.2021.08.050' target='_blank'>MELD 3.0, Gastroenterology 2021</a> · VeraHealth answers 25 Nov 2026 (citing ASGE 2019 choledocholithiasis, ESGE 2019 CBD stones and post-ERCP pancreatitis, ESGE/NCCN pancreatic and biliary cancer, EASL 2022 PSC, EASL/AASLD PBC 2024–2025, EASL/AASLD HBV, WHO 2024 HBV, EASL HCV, ACG/EASL alcohol-associated hepatitis, BSH AIHA, UK/US paracetamol guidance, RCOG/SMFM ICP)"}
+ ]}
+]};
+
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

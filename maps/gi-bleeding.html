@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GI Bleeding Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>GI Bleeding</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. Blatchford, varices, TIPS)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",init:"#c0262d",ugi:"#2f5fa8",var:"#8e2a6e",ucause:"#2b7a8c",lcause:"#c2412d",lgi:"#c77d0a",dx:"#8a5a00",fu:"#0f7a4a",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"GI BLEEDING",sub:"Resuscitate first, risk-stratify, find the source (upper vs lower), stop it, treat the cause",c:[
+
+ {t:"1 · Definitions & presentation",color:C.def,c:[
+  {t:"Upper GI bleeding (UGIB)",sub:"Source PROXIMAL to the ligament of Treitz (4th part of duodenum). Falling incidence thanks to PPIs and H. pylori eradication"},
+  {t:"Lower GI bleeding (LGIB)",sub:"Source DISTAL to Treitz. 1–2% of emergencies; rising with DOAC use"},
+  {t:"Prognosis",sub:"Depends on COMORBIDITIES more than the bleed: coronary disease, chronic kidney disease, cancer, cirrhosis, dialysis"},
+  {t:"How it presents",c:[
+   {t:"Haematemesis",sub:"Vomiting fresh blood or 'coffee grounds' → usually UGIB"},
+   {t:"Melaena",sub:"Black tarry stool → usually UGIB (or right colon / small bowel)"},
+   {t:"Haematochezia",sub:"Fresh blood per rectum → LGIB, OR a brisk UGIB (~10–15% of severe haematochezia is upper"+A+") — look for shock and high urea"},
+   {t:"Occult bleeding",sub:"Iron-deficiency anaemia, positive FOBT"},
+   {t:"Hypovolaemic shock",sub:"Tachycardia, hypotension, confusion, syncope"}]}
+ ]},
+
+ {t:"2 · Initial assessment & risk scores",color:C.init,c:[
+  {t:"Triage (Italian codes, notes)",sub:"RED: shock — immediate · YELLOW: haemodynamic changes, haematemesis/coffee-ground vomit, melaena or rectal bleeding < 24 h · BLUE/GREEN: stable, melaena/rectal bleeding > 24 h. Shock = hypotension + tachycardia, SHOCK INDEX (HR/SBP) > 1, cold clammy skin, altered consciousness; early change = orthostatic drop ≥ 20 mmHg, shock index 0.7–1"},
+  {t:"Basic management (both upper and lower)",sub:"ABCDE, protect airway (intubate if massive haematemesis/encephalopathy"+A+") · NPO · TWO large-bore IVs · CBC, type & screen, coagulation, liver panel, urea/creatinine · fluids · risk stratification · hold/reverse anticoagulants · consider IV PPI (or octreotide/terlipressin if varices possible)"},
+  {t:"Labs",sub:"Hb (may be normal early!), platelets, INR, liver tests. HIGH UREA/CREATININE RATIO → upper source (blood digested and absorbed)"},
+  {t:"Transfusion"+U,sub:"RESTRICTIVE: transfuse at Hb < 7 g/dL (target 7–9); < 8 (target ≥ 10) with cardiovascular disease; massive transfusion protocol if exsanguinating (ESGE 2021, ACG 2023, Baveno VII). Over-transfusion raises portal pressure in varices"},
+  {t:"Risk scores"+U,c:[
+   {t:"Glasgow-Blatchford (UGIB, before endoscopy)",sub:"Urea, Hb, SBP, pulse, melaena, syncope, liver disease, heart failure. Score ≤ 1 → very low risk → OUTPATIENT management (ESGE 2021)"},
+   {t:"Rockall (UGIB, after endoscopy)",sub:"Age, shock, comorbidity, diagnosis, stigmata → rebleeding/mortality"+A},
+   {t:"Oakland (LGIB)",sub:"Score ≤ 8 → safe discharge with outpatient investigation (BSG 2019; ACG 2023 endorses risk tools)"},
+   {t:"Forrest classification (ulcer at endoscopy)",sub:"Ia spurting · Ib oozing · IIa visible vessel · IIb adherent clot · IIc flat spot · III clean base → endoscopic therapy for Ia, Ib, IIa; IIb: irrigate/remove the clot, then treat the vessel; IIc and III: no therapy"+V}]},
+  {t:"Antithrombotics"+U,sub:"ASPIRIN for secondary prevention: continue if possible; if stopped, restart immediately for low-risk stigmata and by ~day 3 for high-risk ulcers · aspirin for PRIMARY prevention: usually stop · Routine reversal of anticoagulants is NOT recommended — only for life-threatening/ongoing bleeding · Warfarin: 4-factor PCC + IV vitamin K (FFP if no PCC) · Dabigatran: idarucizumab · Apixaban/rivaroxaban: andexanet alfa or 4-factor PCC · Restart anticoagulation within or soon after ~7 days, earlier if very high clot risk (ESGE/ACG 2021)"+V},
+  {t:"Tranexamic acid"+U,sub:"NOT recommended — no reduction in death, more venous clots (HALT-IT 2020)"}
+ ]},
+
+ {t:"3 · Upper GI bleeding management",color:C.ugi,c:[
+  {t:"Before endoscopy",sub:"High-dose IV PPI can be considered (ESGE) but must NOT delay endoscopy — ACG 2021 found insufficient evidence for or against"+V+" · ERYTHROMYCIN 250 mg IV 30–120 min before (empties the stomach, better view)"+V+" · reverse anticoagulants only for severe/ongoing bleeding"+V},
+  {t:"Timing of endoscopy"+U,sub:"After resuscitation, within 24 h. URGENT endoscopy (≤ 12 h) is NOT recommended — no better outcomes (ESGE 2021; your notes say < 6 h). Exception: suspected VARICEAL bleeding → within 12 h"},
+  {t:"Unstable patient (flowchart)",sub:"EGD with haemostasis if a source is found → refractory instability → interventional radiology + surgery → CTA + ANGIOEMBOLISATION or surgical haemostasis"},
+  {t:"Stable patient (flowchart)",sub:"EGD → source found: endoscopic haemostasis · not found: colonoscopy → not found: small-bowel work-up (push enteroscopy, Meckel scan, capsule, angiography)"},
+  {t:"Endoscopic haemostasis",c:[
+   {t:"Indications",sub:"High-risk stigmata: ACTIVE bleeding, non-bleeding VISIBLE VESSEL, adherent clot"},
+   {t:"Methods",sub:"Injection (adrenaline, saline, sclerosants, glue) · thermal (cautery) · mechanical CLIPS (↓ rebleeding ~78%) · over-the-scope clips for severe/recurrent bleeding · polypectomy for a bleeding polyp"},
+   {t:"Current rule"+U,sub:"Active ulcer bleeding: ADRENALINE + a SECOND method (thermal or clip) — never adrenaline alone · refractory: haemostatic powder/spray or over-the-scope clip (ESGE 2021)"}]},
+  {t:"After endoscopy"+U,sub:"High-dose PPI for 72 h: 80 mg IV bolus + 8 mg/h infusion, OR intermittent high-dose IV/oral twice daily (ESGE 2021) → then oral PPI twice daily for 2 weeks (ACG 2021)"+V},
+  {t:"Rebleeding",sub:"Repeat endoscopy (over-the-scope clip) → transcatheter angiographic EMBOLISATION → SURGERY (< 5%: duodenal artery ligation, oversewing, resection)"},
+  {t:"Then treat the cause",sub:"H. pylori test-and-treat, stop NSAIDs, oncology…"}
+ ]},
+
+ {t:"4 · Variceal bleeding",color:C.var,c:[
+  {t:"Background",sub:"Varices in 1/3 of cirrhotics; 1/3 of bleeds are fatal. Risk factors: severe liver disease, platelets < 88,000, palpable spleen, platelet count/spleen diameter ratio < 909"},
+  {t:"VARICEAL BLEED (notes)",c:[
+   {t:"V — Vasoconstrictors",sub:"Terlipressin (only one shown to improve bleeding control), octreotide/somatostatin; vasopressin + nitroglycerin (too many side effects). Start BEFORE endoscopy, continue 2–5 days (Baveno VII)"+U+V+" · octreotide 50 µg IV bolus + 50 µg/h"},
+   {t:"A — Antibiotics",sub:"Infection in ~66% of cirrhotics who bleed → CEFTRIAXONE 1 g/day for up to 7 days (Baveno VII)"+U},
+   {t:"R — Resuscitation",sub:"Avoid over-expansion (raises portal pressure). RESTRICTIVE transfusion: Hb 7 → target 7–8 (Baveno VII)"+U},
+   {t:"I — ICU care",sub:"Massive bleeding (e.g. aorto-enteric fistula); airway protection"},
+   {t:"C/E — Endoscopy",sub:"After resuscitation, WITHIN 12 h; BAND LIGATION for oesophageal varices (cyanoacrylate glue for gastric varices"+A+")"},
+   {t:"AL — Alternative/rescue",sub:"TIPS · uncontrolled bleeding: self-expanding oesophageal metal stent is PREFERRED as bridge (as effective, safer) over the Sengstaken-Blakemore tube (≤ 24 h; aspiration and pressure-injury risk) (Baveno VII"+U+")"+V},
+   {t:"B — Beta-blockers",sub:"NON-selective (propranolol, nadolol, or CARVEDILOL — preferred by Baveno VII"+U+") to prevent rebleeding"},
+   {t:"Surgery",sub:"Portosystemic shunts · gastric disconnection (obsolete) · liver transplant"}]},
+  {t:"Pre-emptive TIPS"+U,sub:"High-risk patients (Child-Pugh C < 14, Child B > 7 with active bleeding at endoscopy, or HVPG > 20 mmHg) → covered TIPS within 72 h (ideally < 24 h) improves survival (Baveno VII)"+V},
+  {t:"Also",sub:"Lactulose to prevent hepatic encephalopathy"+A+" · hold diuretics/antihypertensives"+A},
+  {t:"Secondary prevention",sub:"Non-selective beta-blocker + band ligation. Notes say 'PPIs life-long after variceal bleeding'"+W+" — not standard: long-term PPI is NOT indicated; stop once a variceal source is confirmed unless another indication (short course only for post-banding ulcer). Rebleeding despite beta-blocker + EVL → consider TIPS"+V}
+ ]},
+
+ {t:"5 · Upper GI causes",color:C.ucause,c:[
+  K("Peptic ulcer (28–59%)",
+    ["Epigastric pain (may be painless), melaena/haematemesis","Duodenal: H. pylori · gastric: NSAIDs"],
+    ["EGD + Forrest class; H. pylori biopsy/urease test (false negatives during bleeding → retest"+A+")"],
+    ["Endoscopic haemostasis + high-dose PPI; H. pylori eradication (bismuth quadruple 14 days"+U+"); stop NSAIDs","Gastric ulcer: repeat endoscopy at 1–3 months (healing, exclude cancer)"]),
+  K("Erosive oesophagitis / gastritis / duodenitis (1–47%)",
+    ["Reflux, NSAIDs, alcohol, critical illness"+A],
+    ["EGD"],
+    ["PPI, remove cause"+A]),
+  K("Mallory-Weiss tear",
+    ["Haematemesis after repeated forceful vomiting/retching (alcohol)"],
+    ["EGD: longitudinal tear at the GE junction"],
+    ["Usually stops alone; PPI, antiemetic; endoscopic haemostasis if active"+A]),
+  K("Dieulafoy lesion",
+    ["Massive, recurrent, painless bleeding"+A],
+    ["EGD: abnormal large submucosal artery through a tiny mucosal defect (often proximal stomach)"],
+    ["Endoscopic mechanical therapy (clip or band) or contact thermal therapy; adrenaline only as an adjunct; embolisation or surgery if this fails"+V]),
+  K("Angiodysplasia / vascular ectasia",
+    ["> 60 y; recurrent occult or overt bleeding","Associated: von Willebrand disease, AORTIC STENOSIS (Heyde syndrome), end-stage kidney disease"],
+    ["Endoscopy: multiple tortuous ectatic thin-walled vessels (right colon commonest); angiography = gold standard"],
+    ["Argon plasma coagulation (thermal) for accessible lesions; iron; recurrent/multifocal: small-bowel work-up, long-acting octreotide if endoscopy insufficient"+V,"Heyde syndrome: aortic valve replacement (TAVI or surgical) is the definitive treatment"+V]),
+  K("Aorto-enteric fistula",
+    ["History of AORTIC GRAFT/aneurysm; 'HERALD' bleed then massive bleeding","Usually 3rd part of duodenum; BRIGHT RED blood despite upper source"],
+    ["CTA; EGD to the 3rd/4th duodenum"+A],
+    ["EMERGENCY: urgent CTA + immediate vascular surgery; endoscopy can't exclude it; graft-directed surgery or endovascular bridge + broad-spectrum antibiotics"+V]),
+  {t:"Others",sub:"Varices (branch 4) · portal hypertensive gastropathy · GAVE ('watermelon stomach'"+A+") · oesophageal/gastric cancer · haemobilia (after liver biopsy/trauma: jaundice + pain + bleeding"+A+") · hiatal hernia (Cameron lesions) · coagulopathies"}
+ ]},
+
+ {t:"6 · Lower GI causes",color:C.lcause,c:[
+  K("Diverticular bleeding",
+    ["Elderly; PAINLESS, often large-volume haematochezia (≈ 50% of painless LGIB)","West: sigmoid/descending colon; East: ascending colon"],
+    ["CTA if active/severe; colonoscopy"],
+    ["~80% STOP SPONTANEOUSLY; endoscopic clips/bands; embolisation; surgery if recurrent/massive"]),
+  K("Angiodysplasia / AV malformation",
+    ["Elderly; caecum, ascending colon, sigmoid; often recurrent"],
+    ["Colonoscopy; angiography"],
+    ["90% stop spontaneously, 25–85% recur; endoscopic argon plasma coagulation"]),
+  K("Colitis (ischaemic, IBD, infectious, radiation)",
+    ["PAINFUL bloody diarrhoea","Ischaemic: elderly, watershed areas (SPLENIC FLEXURE, sigmoid) · infectious: anywhere"],
+    ["CT; colonoscopy + biopsy; stool cultures"],
+    ["Ischaemic: supportive, fluids, ± antibiotics; surgery if gangrene · UC: 6–8% need surgery · treat cause"+A]),
+  K("Colorectal neoplasia (polyps, cancer)",
+    ["Change in bowel habit, weight loss, iron-deficiency anaemia; right side → occult/melaena"+A],
+    ["Colonoscopy + biopsy"],
+    ["Polypectomy (incl. post-polypectomy bleeding: clips); surgery/oncology"]),
+  K("Haemorrhoids / anal fissure",
+    ["Bright red blood on paper/stool surface; hard stools, constipation; fissure = pain on defecation"],
+    ["DRE, anoscopy; flexible sigmoidoscopy (colonoscopy if > 40–50 or red flags"+A+")"],
+    ["Fibre, fluids, topical treatment; banding/surgery"+A]),
+  K("Small-bowel bleeding (incl. Meckel)",
+    ["Young: Meckel diverticulum (painless bleeding, ectopic gastric mucosa) · AV malformations · enteritis, tumours"],
+    ["After negative EGD + colonoscopy: CAPSULE endoscopy, CT enterography, push/balloon enteroscopy, Meckel (technetium) scan, angiography"],
+    ["Endoscopic therapy or surgery (Meckel resection)"+A]),
+  {t:"By age (notes)",sub:"Young: IBD, AV malformations, Meckel · < 40: Crohn, small-bowel tumours, enteritis, CRC · middle age: vascular anomalies, small-bowel tumours · ELDERLY: DIVERTICULA, cancer, AV malformations"},
+  {t:"Painless vs painful",sub:"Painless → ~50% diverticular (also angiodysplasia, haemorrhoids) · painful → IBD, colitis (ischaemic, infectious)"}
+ ]},
+
+ {t:"7 · Lower GI bleeding management",color:C.lgi,c:[
+  {t:"Basic management",sub:"ABCDE, liberal resuscitation if unstable, 2 large-bore IVs, NPO, type & screen, risk-stratify (Oakland), hold/reverse anticoagulation; call surgery/IR early if severe"},
+  {t:"Unstable patient (flowchart)",sub:"First RULE OUT AN UPPER SOURCE (melaena/haematochezia + shock + previous UGIB, cirrhosis, PUD, high urea ratio) → NG aspirate if unclear (blood/coffee grounds = upper) → upper likely: EGD · lower likely: colonoscopy if stabilises, ANGIOGRAPHY if refractory → angioembolisation, intra-arterial vasopressin or surgery"},
+  {t:"Current approach"+U,sub:"Severe/ongoing LGIB: CT ANGIOGRAPHY first to localise, then catheter embolisation of a positive bleed (ACG 2023)"},
+  {t:"Stable patient (flowchart)",sub:"Low-risk scant haematochezia (isolated, < 40 y, no IBD/cancer features) → DRE + sigmoidoscopy → specific treatment · otherwise colonoscopy → EGD → small-bowel work-up"},
+  {t:"Colonoscopy timing"+U,sub:"Most inpatients: NON-urgent colonoscopy after bowel prep — urgent colonoscopy < 24 h does not reduce rebleeding (ACG 2023). Options in notes: emergency without prep, urgent after NG washout, or elective after prep"},
+  {t:"Surgery",sub:"< 5%: when endoscopy and radiology fail; locate the site first (blind subtotal colectomy is a last resort"+A+")"}
+ ]},
+
+ {t:"8 · Diagnostic tools",color:C.dx,c:[
+  {t:"History",sub:"Onset, duration, colour/amount of blood, pain, dizziness/syncope; previous procedures (polypectomy, aortic graft, biopsy); drugs (NSAIDs, steroids, aspirin, anticoagulants)"},
+  {t:"Nasogastric aspirate",sub:"Severe bleeding with unclear source: red blood = active, coffee grounds = slower/inactive. Not perfect (duodenal bleed can give a clear aspirate; aorto-enteric bleeding is bright red)"},
+  {t:"Upper endoscopy (EGD)",sub:"To the duodenal papilla: diagnosis, biopsy, haemostasis"},
+  {t:"Colonoscopy",sub:"Colonic mucosa; diagnosis + haemostasis (clips, polypectomy)"},
+  {t:"CT angiography",sub:"Localises active bleeding (≥ ~0.3–0.5 ml/min"+A+"); first test in severe LGIB"},
+  {t:"Catheter angiography",sub:"Diagnosis + EMBOLISATION (≥ ~0.5–1 ml/min"+A+"); places endoscopes can't reach; rebleeding after endoscopic therapy; unstable patients who can't be prepped"},
+  {t:"Tagged red cell scan",sub:"Most sensitive for slow bleeding (~0.1 ml/min"+A+"), poor localisation, not available in emergencies"},
+  {t:"Small bowel",sub:"Capsule endoscopy, CT enterography, push/balloon enteroscopy, Meckel scan"}
+ ]},
+
+ {t:"9 · Complications & follow-up",color:C.fu,c:[
+  {t:"Complications",sub:"Hypovolaemic shock · hepatic encephalopathy (cirrhosis: protein load from blood) · aspiration pneumonia · myocardial ischaemia from anaemia"+A},
+  {t:"PPI after ulcer bleeding",sub:"High dose then standard dose for a duration depending on the cause; gastric ulcer → check endoscopy after 1–3 months"},
+  {t:"Antithrombotics",sub:"Aspirin restart within 3–5 days; anticoagulants ~7 days after control; review need for NSAIDs (add PPI if must continue)"+U},
+  {t:"Varices",sub:"Non-selective beta-blocker + band ligation programme; consider TIPS/transplant referral"}
+ ]},
+
+ {t:"10 · Quick differentiators",color:C.diff,c:[
+  {t:"Melaena + high urea/creatinine ratio",sub:"Upper source"},
+  {t:"Haematochezia + shock",sub:"Could be a brisk UPPER bleed — consider EGD first"},
+  {t:"Cirrhotic, massive haematemesis",sub:"Varices → terlipressin + ceftriaxone + banding < 12 h"},
+  {t:"Vomiting/retching → then haematemesis",sub:"Mallory-Weiss"},
+  {t:"Aortic graft + small 'herald' bleed",sub:"Aorto-enteric fistula — emergency CTA/surgery"},
+  {t:"Elderly, painless large haematochezia",sub:"Diverticular bleed (usually stops)"},
+  {t:"Elderly + aortic stenosis + recurrent bleeding",sub:"Angiodysplasia (Heyde syndrome)"},
+  {t:"Elderly, abdominal pain then bloody diarrhoea, AF/vascular disease",sub:"Ischaemic colitis (splenic flexure)"},
+  {t:"Child/young adult, painless bleeding",sub:"Meckel diverticulum → technetium scan"},
+  {t:"Bright red blood on paper, pain on defecation",sub:"Anal fissure"},
+  {t:"Glasgow-Blatchford 0–1",sub:"Outpatient endoscopy"}
+ ]},
+
+ {t:"11 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"Bleeding manifestations",sub:"Branch 1 ✓"},
+  {t:"Most frequent causes, upper and lower",sub:"Branches 5–6 ✓"},
+  {t:"Severity; stable vs unstable; sources; priorities; upfront treatment",sub:"Branches 2, 3, 7 ✓"},
+  {t:"Endoscopic and radiological treatment",sub:"Branches 3, 4, 7, 8 ✓"},
+  {t:"Surgical approach",sub:"Branches 3, 4, 7 ✓"},
+  {t:"Sources for updates",sub:"<a href='https://doi.org/10.1055/a-1369-5274' target='_blank'>ESGE non-variceal UGIB guideline 2021</a> · <a href='https://doi.org/10.14309/ajg.0000000000002130' target='_blank'>ACG lower GI bleeding guideline 2023</a> · <a href='https://doi.org/10.1016/j.jhep.2021.12.022' target='_blank'>Baveno VII 2022</a> · <a href='https://doi.org/10.1016/S0140-6736(20)30848-5' target='_blank'>HALT-IT, Lancet 2020</a> · VeraHealth answer 24 Nov 2026 citing ACG 2021, ESGE 2021/2026, Baveno VII, ACG 2023, BSG 2019"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

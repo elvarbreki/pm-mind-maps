@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obesity — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Obesity &amp; Metabolic Syndrome</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. EOSS, tirzepatide, dumping)…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={df:"#2f5fa8",ep:"#5b4bc4",cl:"#a83279",cx:"#c0262d",sy:"#8e2a6e",ms:"#7a5c2e",dx:"#2b7a8c",st:"#c77d0a",ls:"#1f8a70",rx:"#0f7a4a",bs:"#c2412d",adj:"#3d6b2e",pa:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+
+const DATA={t:"OBESITY & METABOLIC SYNDROME",sub:"PM_16S notes (5th-year 'Overweight and obesity') · obesity = excess fat tissue that raises health risk · CHRONIC RELAPSING disease · treatment ladder: lifestyle → nutrition + psychological support → drugs → bariatric surgery (+ rehabilitation in advanced stages)",c:[
+
+ {t:"1 · Definitions & classification",color:C.df,c:[
+  {t:"Obesity",sub:"Excessive accumulation of fat tissue that results in increased health risk"},
+  {t:"BMI classes (kg/m²)",sub:"Underweight <18.5 · healthy 18.5–24.9 · OVERWEIGHT 25–29.9 · OBESITY class 1 30–34.9 · class 2 35–39.9 · class 3 ≥40"},
+  {t:"Asian populations"+A,sub:"Lower cut-offs: commonly overweight ≥23, obesity ≥25 (some guidelines ≥27.5) · waist ≥90 cm men, ≥80 cm women"+V},
+  {t:"Abdominal (central) obesity",sub:"Waist ≥102 cm in men, ≥88 cm in women (European/IDF thresholds lower: 94/80"+A+") · better marker of cardiometabolic risk than BMI"},
+  {t:"2025 Lancet Commission"+U,sub:"BMI is only a SURROGATE → confirm excess adiposity (waist, waist-to-height, waist-to-hip, or body-fat measurement; assumed if BMI >40) · PRECLINICAL obesity = excess adiposity, organs still work normally · CLINICAL obesity = chronic illness with organ dysfunction or limitation of daily activities due to adiposity"+P+V},
+  K("Metabolic syndrome (ATP III / AHA–NHLBI)",null,
+   ["≥3 of 5 (or on drug treatment for that item):","Fasting glucose ≥100 mg/dL","BP ≥130 systolic or ≥85 diastolic","Triglycerides ≥150 mg/dL","HDL <40 mg/dL men, <50 mg/dL women","Waist ≥102 cm men, ≥88 cm women"+V],null,
+   ["Screen ALL overweight/obese patients for metabolic syndrome","Cluster of conditions that ↑ risk of CVD and type 2 diabetes"])]},
+
+ {t:"2 · Epidemiology",color:C.ep,c:[
+  {t:"Worldwide over time (WHO 2022)"+A,sub:"≈2.5 billion adults overweight, ≈890 million with obesity (≈16% of adults) · adult obesity MORE THAN DOUBLED since 1990 · obesity in children/adolescents ≈QUADRUPLED"+V},
+  {t:"USA (notes)",sub:"Adults ≈40% (recent estimate ≈42%) · adolescents 12–19 y ≈20% · notes say ♀ > ♂ — NHANES 2017–2020 found no significant overall sex difference; differences appear by ethnicity and for severe obesity"+W+V},
+  {t:"Italy"+A,sub:"Lower than USA; ≈44% overweight + obesity combined in a European survey (not obesity alone)"+V},
+  {t:"Metabolic syndrome",sub:"Adults ≈35% (USA), ♀ ≈ ♂, rises with age (≈55% at ≥60 y) · adolescents 6–11.5%, ♂ > ♀ · obese children/adolescents → high risk of adult obesity and complications"},
+  {t:"Social & other risk factors"+A,sub:"Low income, food insecurity, low education/health literacy · obesogenic environment (cheap ultraprocessed food, poor walkability, sedentary work) · short sleep/shift work · stress, depression, adverse childhood experiences · genetics · DRUGS (branch 9) · endocrine causes (hypothyroidism, Cushing, PCOS, hypothalamic) — multifactorial, not individual 'failure'"+V}]},
+
+ {t:"3 · Clinical features",color:C.cl,c:[
+  {t:"Features of obesity / metabolic syndrome",sub:"↑ weight for height · large waist · HIGH BP · fatigue, poor exercise tolerance · musculoskeletal pain · skin: (pseudo)ACANTHOSIS NIGRICANS (insulin resistance), ACROCHORDONS (skin tags), INTERTRIGO"},
+  {t:"Posture",sub:"Abdominal mass shifts centre of mass forward → ↑ spinal flexion moment → ↑ compression + shear on lumbar discs → LOW BACK PAIN · pelvic floor deficiency → INCONTINENCE · poor diaphragm action, HYPER-LORDOSIS with stiff upper thorax (accessory muscles contracted) · diaphragm pushed up → ↓ lung volume, ↑ work of breathing"},
+  {t:"Gait",sub:"Very WIDE base of support (↓ stability) + slower anticipatory movements at gait initiation → falls"},
+  K("Pain — 5 origins",["MECHANICAL: joint load, altered mechanics/posture","CHEMICAL: adipose tissue is endocrine → adipokines (leptin, adiponectin, resistin) + IL-6, CRP → low-grade chronic inflammation → diabetes, hypertension, cancer · histology: CROWN-LIKE STRUCTURES (macrophages around dying adipocytes)","PSYCHOLOGICAL: depression → more pain","SLEEP: fragmented sleep (OSAS, insomnia) + desaturation → amplified pain","LIFESTYLE: pain → inactivity → worse → KINESIOPHOBIA"],null,null,
+   ["Notes list VITAMIN D among pro-inflammatory adipokines/cytokines — WRONG: vitamin D is a secosteroid hormone (often LOW in obesity), not a cytokine"+W+V])]},
+
+ {t:"4 · Complications (Mechanical · Metabolic · Mental)",color:C.cx,c:[
+  {t:"Mechanical",sub:"OSAS · HYPOVENTILATION (obesity hypoventilation syndrome"+A+") · INCONTINENCE · OSTEOARTHRITIS (overload, early cartilage degeneration)"},
+  {t:"Metabolic / organ",sub:"CV: hypertension, ischaemic heart disease, AF, heart failure · T2 DIABETES · STEATOSIS (MASLD"+A+") · hypogonadism, infertility, PCOS · CANCER (e.g. endometrial, colorectal, breast post-menopause, oesophageal adenocarcinoma, kidney"+A+") · THROMBOSIS · GOUT · CHOLELITHIASIS · asthma · STROKE · CKD"+A},
+  {t:"Mental",sub:"Depression · anxiety · eating disorders: BINGE-EATING disorder, bulimia · DEMENTIA: OSAS nocturnal desaturation linked to cognitive decline"},
+  {t:"Notes error",sub:"Notes list ANOREXIA NERVOSA as a 'binge-eating disorder' — anorexia is a RESTRICTIVE eating disorder; binge-eating disorder = binges without compensation; bulimia = binges + compensatory behaviour"+W+V},
+  {t:"Syllabus framing",sub:"Obesity = major risk factor for CARDIOVASCULAR, RESPIRATORY (OSAS, OHS, asthma), METABOLIC and NEOPLASTIC disease"}]},
+
+ {t:"5 · Sympathetic overdrive",color:C.sy,c:[
+  {t:"Trigger",sub:"↑ body mass, dyslipidaemia and/or OSAS shift sympathovagal balance → sympathetic overdrive"},
+  {t:"Vascular",sub:"Smooth-muscle hypertrophy/proliferation, medial thickening, endothelial dysfunction, ARTERIAL STIFFNESS, HYPERTENSION, ↑ BP variability, ↑ peripheral resistance"},
+  {t:"Cardiac",sub:"Myocyte hypertrophy, LV HYPERTROPHY, ↑ ARRHYTHMIAS, tachycardia"},
+  {t:"Metabolic",sub:"INSULIN RESISTANCE, hyperinsulinaemia, dyslipidaemia"},
+  {t:"Renal",sub:"Renal vasoconstriction, Na+/fluid retention, glomerulosclerosis, MICROALBUMINURIA, RAAS activation"}]},
+
+ {t:"6 · Musculoskeletal: sarcopenic obesity & frailty",color:C.ms,c:[
+  {t:"Sarcopenic obesity",sub:"↓ strength, sarcopenia, frailty (up to inability to do basic tasks) · causes: FAT INFILTRATION of muscle (↓ contraction efficiency) + chronic INFLAMMATION and INSULIN RESISTANCE (↓ protein synthesis, ↓ muscle volume)"},
+  {t:"Bone & tendon",sub:"Osteoporosis risk ↑ (U-shaped relation with BMI: very low and very high) · hyperglycaemia disorganises tendon structure + extra load → TENDON RUPTURE"},
+  {t:"Frailty",sub:"Metabolic, bone, musculoskeletal and endocrine features of frailty syndrome"}]},
+
+ {t:"7 · Clinical evaluation & investigations",color:C.dx,c:[
+  {t:"History",sub:"Weight history and previous attempts · contributing factors (diet, activity, sleep, stress, eating behaviour) · CURRENT MEDICATIONS (weight-gaining drugs) · SECONDARY causes · comorbidities, mental health, function"},
+  {t:"Examination",sub:"BMI · WAIST circumference (or waist-to-height) · BLOOD PRESSURE · acanthosis, striae (Cushing), goitre, hirsutism"+A},
+  K("Investigations (least → most invasive)"+A,null,
+   ["Fasting glucose and/or HbA1c","Fasting LIPID profile","ALT/liver tests (MASLD) → liver ultrasound/elastography if abnormal","Creatinine/eGFR ± urine albumin-to-creatinine ratio (diabetes, HTN, CKD)","TARGETED only: TSH if suggestive; cortisol tests if Cushing suspected; androgens/PCOS work-up; uric acid if gout/stones","OSAS: STOP-BANG → polysomnography","ECG/echo if cardiac symptoms; body composition (DXA/BIA) if needed"],null,
+   ["Secondary-cause testing driven by history/exam, not blanket — routine TSH not required in everyone"+V])]},
+
+ {t:"8 · Staging & where to treat",color:C.st,c:[
+  {t:"Edmonton Obesity Staging System (EOSS)",sub:"Considers MEDICAL, MENTAL and FUNCTIONAL status · 0 = no risk factors · 1 = subclinical risk factors · 2 = established disease · 3 = severe disease/end-organ damage · 4 = end-stage · stages 0–1 → lifestyle; higher stages → rehabilitation"},
+  {t:"SIO (Italian Society for Obesity) consensus",sub:"Allocates the setting (outpatient → inpatient rehabilitation) by obesity degree, comorbidities, risk of comorbidities and previous inpatient rehabilitation"},
+  {t:"SIO treatment algorithm (EOSS × BMI × age)",sub:"Stage 0–1 with BMI <30 → LIFESTYLE · moving up BMI/stage → PHARMACOLOGICAL therapy (in T2DM prefer antidiabetics that cause weight loss, e.g. GLP-1 analogues) → BARIATRIC SURGERY (mostly <60 y, BMI ≥35–40 or stage 2–3) · stage 4 → REHABILITATION (physical, neurological, cardiopulmonary, psychiatric) · 'S' = surgery in selected cases with favourable risk/benefit (often >60 y)"}]},
+
+ {t:"9 · Goals & lifestyle (first-line)",color:C.ls,c:[
+  {t:"Goals",sub:"Prevent morbidity/mortality (↓ CV risk) · reduce weight · normalise lipids, BP, glucose · even 5–10% weight loss improves risk factors"+A},
+  {t:"Chronic relapsing disease",sub:"Notes: '>50% regained within 2 y and almost all by 5 y' — too categorical; regain is common and often substantial within 1 year (e.g. ≈2/3 regained 1 year after stopping semaglutide), so long-term treatment is usually needed"+W+V},
+  K("Physical activity",null,null,
+   ["ADAPTED to condition, age, BMI, comorbidities","≥150 min/week MODERATE AEROBIC activity (ACSM)","Effects: counteracts muscle hypotonia/hypotrophy, restores joint mobility, ↑ cardiorespiratory fitness and energy expenditure, ↑ fat-free/fat mass ratio","SARCOPENIA: RESISTANCE training + protein-rich diet 1–1.5 g/kg ideal body weight (notes say 'hypercaloric')"],null),
+  K("Diet",null,null,
+   ["HYPOCALORIC: 500–1000 kcal/day deficit","↓ sodium, cholesterol, saturated and trans fats","↑ fruit, vegetables, low-fat dairy, fish, whole grains","Nutrition therapy + PSYCHOLOGICAL/behavioural support"],null),
+  {t:"Additional measures",sub:"Stop smoking · moderate alcohol · review weight-gaining drugs (next node)"},
+  {t:"Drugs causing weight gain → alternatives",sub:"ANTIDIABETICS insulin, sulfonylureas, meglitinides → metformin, GLP-1 RA, SGLT2i · β-BLOCKERS → ACEi, ARB, CCB · ANTIDEPRESSANTS paroxetine, amitriptyline/nortriptyline, venlafaxine/duloxetine, MIRTAZAPINE → fluoxetine, sertraline, (es)citalopram, imipramine, BUPROPION · ANTIPSYCHOTICS clozapine, OLANZAPINE, quetiapine, risperidone → possibly ziprasidone · ANTIEPILEPTICS gabapentin, pregabalin, VALPROATE, vigabatrin, carbamazepine → neutral lamotrigine, levetiracetam, phenytoin; weight-losing topiramate, zonisamide, felbamate · injectable contraceptives → oral · CORTICOSTEROIDS → NSAIDs/DMARDs"}]},
+
+ {t:"10 · Drug treatment",color:C.rx,c:[
+  {t:"Indication & follow-up",sub:"BMI ≥30, or ≥27 with ≥1 weight-related complication, as an ADJUNCT to lifestyle"+V+" · start low, escalate by tolerance · review every 1–3 months · continue if ≥5% loss after ~3 months at maintenance dose and safe; otherwise reassess/switch"+V},
+  K("Semaglutide (GLP-1 RA)"+U,["Nausea, vomiting, diarrhoea, constipation (mostly during escalation)","Gallbladder disease, pancreatitis (warning), dehydration → AKI"],null,
+   ["2.4 mg s.c. ONCE WEEKLY · ↑ satiety, ↓ appetite, slows gastric emptying","≈15% weight loss at 68 weeks (STEP 1)"+P],
+   ["CI: personal/family MEDULLARY THYROID CA or MEN2, pregnancy · prior pancreatitis = precaution"+V]),
+  K("Tirzepatide (GIP + GLP-1 RA)"+U,["GI effects (during escalation), gallbladder disease, pancreatitis warning, AKI from dehydration"],null,
+   ["5–15 mg s.c. ONCE WEEKLY","≈15–21% weight loss at 72 weeks (SURMOUNT-1)"+P],["Same CI as GLP-1 RA (MTC/MEN2, pregnancy)"+V]),
+  K("Liraglutide (GLP-1 RA)",["As other GLP-1 RA"],null,["3 mg s.c. DAILY · ≈5–8% loss · beneficial in T2DM"],["Notes list only liraglutide as GLP-1 agonist — semaglutide and tirzepatide are now the most effective options"+W]),
+  K("Orlistat (lipase inhibitor)",["STEATORRHOEA, faecal urgency/oily leakage, flatulence","Fat-soluble vitamin (A, D, E, K) deficiency → supplement apart from dose"+V],null,
+   ["120 mg orally TID with fatty meals","Modest effect (≈3% over lifestyle) · safe for most; useful with diabetes/dyslipidaemia"],["CI: chronic malabsorption, cholestasis, pregnancy"+V]),
+  K("Phentermine/topiramate (sympathomimetic)",["Paraesthesia, dry mouth, insomnia, mood/cognitive effects, TACHYCARDIA, ↑ creatinine, metabolic acidosis, kidney stones, angle-closure GLAUCOMA"+V],null,
+   ["Titrate from 3.75/23 mg to 7.5/46 mg daily (max 15/92) · ≈8–10% loss"+V],["CI: CARDIOVASCULAR disease, UNCONTROLLED HYPERTENSION (notes), PREGNANCY (teratogenic), glaucoma, hyperthyroidism · NOT EMA-authorised as combination (FDA only)"+V]),
+  K("Naltrexone/bupropion (opioid antagonist + NDRI)",["Nausea, constipation, headache, insomnia","↑ BP and heart rate","Seizures (bupropion)","SUICIDAL thoughts warning (notes)"],null,
+   ["16/180 mg BID at maintenance · ≈4–6% over placebo"+V],
+   ["CI: uncontrolled HTN, SEIZURE disorder, anorexia/bulimia, abrupt alcohol/benzodiazepine withdrawal, MAOIs, chronic OPIOID use, pregnancy"+V,"Notes call 'suppress appetite' a SIDE EFFECT — it is the intended MECHANISM"+W])]},
+
+ {t:"11 · Bariatric (metabolic) surgery",color:C.bs,c:[
+  {t:"Indications (ASMBS/IFSO 2022)"+A+U,sub:"BMI ≥35 → recommended REGARDLESS of comorbidities · BMI 30–34.9 WITH METABOLIC disease (esp. T2DM) → consider · Asians: offer from BMI ≥27.5 · selected ADOLESCENTS · no fixed upper age — individual risk/frailty"+P+V+" · (old NIH 1991 rule: ≥40, or ≥35 + comorbidity — superseded)"},
+  {t:"Contraindications / reasons to defer"+A,sub:"Active uncontrolled substance use · untreated/unstable psychiatric illness or severe eating disorder · unable to consent or adhere to LIFELONG follow-up and supplements · prohibitive operative risk (unstable CVD, end-stage lung disease, decompensated cirrhosis) · pregnancy · correctable secondary cause — mostly RELATIVE"+V},
+  K("Sleeve gastrectomy (most common)",null,null,
+   ["Removes ~80% of stomach incl. FUNDUS → small tube","↓ volume + ↓ GHRELIN, faster emptying, ↑ GLP-1/PYY"+V,"≈25% total weight loss at 1 y, ≈20–25% at 5 y"+V],
+   ["Notes: 'restrictive' only — it is also HORMONAL"+W+V,"Late: GERD (→ oesophagitis, Barrett), stenosis, weight regain, gallstones · pre-existing GERD/hiatal hernia → prefer bypass"+V]),
+  K("Roux-en-Y gastric bypass",null,null,
+   ["Small gastric pouch → Roux limb of jejunum; duodenum + proximal jejunum bypassed","Restriction + rapid distal nutrient delivery + ↑ GLP-1/PYY + bile-acid/microbiota changes + some malabsorption"+V,"≈30% loss at 1 y, ≈25–30% at 5 y; higher T2DM remission than sleeve"+V],
+   ["Notes: purely 'malabsorptive' — outdated; it is a COMBINED procedure"+W+V,"Late: DUMPING (early: vasomotor/GI minutes after meal; late: hypoglycaemia 1–3 h after carbs), MARGINAL ULCER, stenosis, INTERNAL HERNIA (Petersen), deficiencies of IRON, B12, folate, CALCIUM/VITAMIN D, thiamine, alcohol-use disorder"+V]),
+  {t:"Other procedures",sub:"ADJUSTABLE GASTRIC BAND: now largely obsolete (poor long-term results, reoperations) · one-anastomosis gastric bypass (bile reflux) · biliopancreatic diversion/duodenal switch: most potent, most malabsorptive (protein, fat-soluble vitamins)"+V},
+  {t:"Results",sub:"Greater, more durable weight loss and T2DM remission than medical therapy · SOS study (non-randomised): ≈23% lower mortality over ~24 years"+V},
+  {t:"Complications",sub:"EARLY: leak (sleeve ≈1–7%, RYGB ≈0.6–4.4%), bleeding, infection/abscess, VTE, pulmonary, AKI · LATE: procedure-specific (above) + gallstones, nutritional deficiencies → LIFELONG supplements and follow-up"+V}]},
+
+ {t:"12 · Adjuvant treatments",color:C.adj,c:[
+  {t:"Whole-body vibration",sub:"Helps patients reluctant to exercise · >6 weeks: ↑ cardiac autonomic function, ↓ arterial stiffness, ↓ fat mass, ↑ leg strength, better glucose control"},
+  {t:"Aquatic exercise",sub:"High-intensity training with body-weight support → ↓ joint pain (supported by ACR) · faster gains in max aerobic capacity · underwater bikes/treadmills measure output"},
+  K("Whole-body cryostimulation",["CI: severe cardiac disease (angina, IHD), UNCONTROLLED HYPERTENSION, open wounds, active infection · cancer = relative (special consideration)"],null,
+   ["−110/−140 °C chamber, 2–3 min, minimally dressed (core temperature unchanged)","Peripheral vasoconstriction → blood to core → ↑ stroke volume/BP → baroreflex → ↓ sympathetic, ↑ parasympathetic → ↑ muscle blood flow, recovery","Anti-inflammatory, analgesic, metabolic · ↑ IRISIN → white→brown fat → ↑ thermogenesis"],
+   ["Effects as stated in the notes — I did not verify the cryostimulation claims against trials"])]},
+
+ {t:"13 · Obesity in post-acute patients",color:C.pa,c:[
+  {t:"Orthopaedic",sub:"↑ infections and pre/intra/post-operative complications → longer stay, higher costs"},
+  {t:"Neurological — 'obesity paradox'",sub:"After stroke: obese patients have ↓ mortality and ↓ haemorrhagic transformation · similar functional disability · BMI has no prognostic value after IV thrombolysis (function, death, ICH)"},
+  {t:"Chronic disability",sub:"Higher obesity rate, especially SPINAL CORD INJURY (muscle loss + fat gain → ↑ cardiometabolic risk)"}]},
+
+ {t:"14 · Syllabus checklist",color:C.syl,c:[
+  {t:"→ Weight Loss map",sub:"UNINTENTIONAL weight loss (>5% in 6–12 months): causes, work-up, malnutrition (GLIM), refeeding syndrome — see UNINTENTIONAL WEIGHT LOSS map"},
+  {t:"Definition / epidemiology over time / social risk factors",sub:"✓ branches 1–2 (trends over time and social factors added †)"},
+  {t:"Obesity as CV, respiratory, metabolic, neoplastic risk",sub:"✓ branches 3–6"},
+  {t:"Bariatric surgery: indications, types, mechanisms, results, complications",sub:"✓ branch 11 — notes only gave types; indications, results and complications added †"},
+  {t:"Lifestyle first / dietary and drug treatment",sub:"✓ branches 9–10 (doses, modern GLP-1 drugs and side effects added †)"},
+  {t:"Clinical evaluation and investigations",sub:"✓ branch 7 (investigations added †) · NOT covered: 'Weight loss' (unintentional) — separate 5th-year topic, still needs notes · cross-links: Hypertension, Back Pain, Dyspnea (OSAS/OHS)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

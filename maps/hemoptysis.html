@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hemoptysis Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hemoptysis</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. BAE, c-ANCA, decubitus)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+      <span><span class="upd">update</span> = changed to current guideline</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",appr:"#2f5fa8",stab:"#c0262d",dx:"#8a5a00",pulm:"#2b7a8c",card:"#c2412d",vasc:"#8e2a6e",haem:"#c77d0a",other:"#4d6b2a",tx:"#0f7a4a"};
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"HEMOPTYSIS",sub:"Coughing up blood from below the larynx: stabilise, protect the healthy lung, localise, stop the bleeding, treat the cause",c:[
+
+ {t:"1 · Definition & classification",color:C.def,c:[
+  {t:"Definition",sub:"Expectoration of blood from the lower respiratory tract (BELOW the larynx): from blood-streaked sputum to frank blood"},
+  {t:"Epidemiology",sub:"0.1% of outpatient visits and admissions; massive hemoptysis = 5–15% of cases"},
+  {t:"Sources of bleeding",c:[
+   {t:"Bronchial arteries — 90%",sub:"High-pressure systemic circulation → most bleeds, and the target of embolisation"},
+   {t:"Pulmonary arteries — 5%"},
+   {t:"Other systemic arteries — 5%"},
+   {t:"Diffuse alveolar haemorrhage (DAH)",sub:"Bleeding from the microcirculation (capillaries, arterioles, venules): hypoxaemia + alveolar infiltrates; hemoptysis in only ~60%. Mostly immune vasculitis or connective tissue disease"}]},
+  {t:"Most common causes",sub:"1. Infection (TB = leading cause worldwide) · 2. Lung cancer (although only a minority of lung cancers bleed)"},
+  {t:"Types",c:[
+   {t:"Frank hemoptysis",sub:"Blood only"},
+   {t:"Blood-tinged sputum",sub:"Blood with a lot of sputum"},
+   {t:"Massive",sub:"No universal definition: 100–1000 ml/24 h OR > 100 ml/h. Dead space is only 100–200 ml → small volumes can drown the patient"},
+   {t:"Life-threatening",sub:"ANY volume causing airway compromise, impaired gas exchange or haemodynamic instability"},
+   {t:"Non-massive",sub:"< 100 ml, no distress or instability, no red flags; usually self-limiting — but investigate if it's not the first episode"},
+   {t:"Catamenial",sub:"Recurs with menstruation; thoracic endometriosis; rare but urgent"},
+   {t:"Cryptogenic",sub:"No cause found on CT or bronchoscopy: notes give 10–30% in the text but 50% (high-income countries) in the table"+W}]},
+  {t:"Pseudo-hemoptysis (not from the lungs)",c:[
+   {t:"Hemoptysis vs pseudo-hemoptysis",secs:[
+     ['tx','Lung',["TRUE hemoptysis: known lung disease, cough","Frothy, ALKALINE blood; seen on bronchoscopy / tracheal suction"]],
+     ['dx','GI',["Haematemesis: GI or liver disease (signs of liver disease)","COFFEE-GROUND blood, food remnants, ACIDIC pH; blood on gastric suction"]],
+     ['s','ENT',["Upper airway: previous epistaxis, NO cough","Mucosal bleeding seen on nasopharyngoscopy"]],
+     ['ci','!',["Serratia marcescens: red-orange pigment mimics blood (hospital patients)","Cocaine: epistaxis and DAH"]]]}]}
+ ]},
+
+ {t:"2 · Approach (step by step)",color:C.appr,c:[
+  {t:"1 · ABCDE",sub:"Treat even SMALL volumes as life-threatening at first. Confirm it's true hemoptysis, not pseudo-hemoptysis"},
+  {t:"2 · Protect the healthy lung",sub:"Lateral decubitus with the BLEEDING SIDE DOWN, so blood doesn't flood the good lung"},
+  {t:"3 · Look for infection and cancer risk",sub:"Cancer risk factors: age > 40, smoking, volume > 30 ml"},
+  {t:"4 · CXR + initial labs"},
+  {t:"5 · Decide severity",c:[
+   {t:"Massive",sub:"STABILISE FIRST, then localise. Still unstable → straight to bronchoscopy (finds the site and can stop the bleeding). Stabilised → chest CT first, then consider bronchoscopy"},
+   {t:"Non-massive",sub:"Conservative management; further tests guided by clinical suspicion"}]},
+  {t:"6 · Identify and treat the cause"},
+  {t:"Severity assessment",c:[
+   {t:"Estimate",sub:"Volume and rate of blood loss; airway, haemodynamics, gas exchange"},
+   {t:"Red flags",sub:"Ventilated on admission · history of cancer, aspergillosis, chronic alcohol use · pulmonary artery involvement · > 1 quadrant affected on CXR"},
+   {t:"ICU admission",sub:"Massive hemoptysis · instability or severe anaemia · severe chronic lung disease · previous lung surgery"}]}
+ ]},
+
+ {t:"3 · Stabilising massive hemoptysis",color:C.stab,c:[
+  {t:"A–B · Airway & breathing",c:[
+   {t:"Intubate if the airway is compromised",sub:"LARGE endotracheal tube (> 8.5 mm) so a bronchoscope can pass and clots can be suctioned"},
+   {t:"O₂ or mechanical ventilation as needed"},
+   {t:"Lung isolation",sub:"1. Lateral decubitus, bleeding side down · 2. Definitive isolation under bronchoscopy (e.g. selective intubation of the healthy main bronchus or bronchial blocker"+A+")"}]},
+  {t:"C · Circulation",c:[
+   {t:"Large-bore IV access + blood group / crossmatch"},
+   {t:"Fluids and emergency transfusion as needed"},
+   {t:"Stop the bleeding",sub:"Reverse anticoagulants; consider a haemostatic agent (e.g. tranexamic acid"+A+")"}]},
+  {t:"Then",sub:"Localise (CT / bronchoscopy) → bronchial artery embolisation as soon as stable → surgery only if that fails"}
+ ]},
+
+ {t:"4 · Diagnostics",color:C.dx,c:[
+  {t:"History",c:[
+   {t:"Age, smoking"},
+   {t:"Episode",sub:"Onset, duration, amount, previous episodes, infection or cancer symptoms, flare of chronic disease"},
+   {t:"Past history",sub:"Lung disease (CF, COPD, TB), cancer, heart/kidney disease, recent surgery, immobilisation, trauma"},
+   {t:"Drugs",sub:"Aspirin, NSAIDs, anticoagulants"},
+   {t:"Exposures",sub:"Asbestos · travel (TB, parasites)"},
+   {t:"Family history",sub:"Brain aneurysm, nosebleeds/hemoptysis → hereditary haemorrhagic telangiectasia"}]},
+  {t:"Exam: sign → think of",c:[
+   {t:"Many telangiectasias",sub:"Hereditary haemorrhagic telangiectasia (pulmonary AVMs)"},
+   {t:"Splinter haemorrhages",sub:"Vasculitis, endocarditis"},
+   {t:"Skin rash",sub:"Vasculitis / immune disease"},
+   {t:"Swollen, tender leg",sub:"DVT → pulmonary embolism"},
+   {t:"Loud P2, tricuspid or pulmonary regurgitation murmur, RV heave",sub:"Pulmonary hypertension"},
+   {t:"Diastolic rumble + opening snap",sub:"Mitral stenosis"},
+   {t:"Other murmurs",sub:"Congenital heart disease, endocarditis with septic emboli"}]},
+  {t:"Labs",c:[
+   {t:"Type & screen",sub:"For transfusion"},
+   {t:"ABG",sub:"Respiratory compromise"},
+   {t:"CBC",sub:"Anaemia, infection, low platelets"},
+   {t:"Metabolic panel",sub:"Kidney involvement (pulmonary-renal syndromes)"},
+   {t:"Liver panel + coagulation",sub:"Coagulopathy"},
+   {t:"CRP, procalcitonin, sputum culture",sub:"Infection is the commonest cause"},
+   {t:"Immunology",sub:"Anti-GBM → Goodpasture · c-ANCA → GPA · ANA → SLE"}]},
+  {t:"Imaging & localisation",c:[
+   {t:"CXR (PA/AP + lateral) — first",sub:"Airspace opacity from blood; mass, pneumonia, cavity, chronic lung disease"},
+   {t:"Chest CT with IV contrast",sub:"Ground-glass/alveolar opacity at the bleeding site; contrast extravasation, enlarged/tortuous vessels, AVMs; tumour, infection. BEST for finding the CAUSE"},
+   {t:"Bronchoscopy",sub:"Diagnostic AND therapeutic. Best for finding the SITE, less good than CT for the cause → often both needed. Flexible = first line; rigid = bigger instruments, needs general anaesthesia (better for massive bleeding"+A+")"},
+   {t:"Angiography (CTA or catheter)",sub:"If bleeding continues and the source is unknown; guides embolisation"},
+   {t:"Other",sub:"Echo (heart failure, valve disease, endocarditis, aneurysm) · spirometry (COPD)"}]},
+  {t:"Non-massive: what next",c:[
+   {t:"Opacity / infection on CXR",sub:"Oral antibiotics → repeat CXR in 6–8 weeks"},
+   {t:"Chest CT with contrast if",sub:"Mass or lung disease (COPD) · high cancer risk · recurrent hemoptysis · persistent opacity on follow-up CXR"},
+   {t:"Pulmonologist ± bronchoscopy if",sub:"Mass or lung disease · recurrent episodes · high cancer risk despite normal imaging"}]}
+ ]},
+
+ {t:"5 · Pulmonary causes",color:C.pulm,c:[
+  K("Bronchitis / pneumonia (most common)",
+    ["Cough, sputum streaked with blood","Fever, dyspnoea; crackles (pneumonia)"+A],
+    ["CXR opacity; CRP, procalcitonin, sputum culture"],
+    ["Oral antibiotics + repeat CXR in 6–8 weeks (notes)","Bronchitis: usually supportive"+A]),
+  K("Tuberculosis (leading cause worldwide)",
+    ["Chronic cough, night sweats, weight loss, fever"+A,"Risk factors: endemic travel, HIV, immunosuppression"+A],
+    ["CXR/CT: upper-lobe cavities"+A,"Sputum AFB smear, NAAT, culture"+A],
+    ["Isolation; RIPE × 2 months then RI × 4 months"+A,"Age ≥ 12: 4-month rifapentine-moxifloxacin regimen is an alternative (WHO 2022) <span class=upd>update</span>","BAE if massive"+A]),
+  K("Aspergillosis (aspergilloma)",
+    ["Fungus ball in an old cavity (post-TB, sarcoid); bleeding can be massive"+A,"A RED FLAG for severe hemoptysis (notes)"],
+    ["CT: mass in a cavity with an air crescent"+A,"Aspergillus serology/precipitins"+A],
+    ["BAE for bleeding; surgical resection is definitive"+A,"Antifungals (itraconazole, voriconazole) for chronic/invasive disease"+A]),
+  K("Bronchogenic carcinoma (2nd most common)",
+    ["Smoker, age > 40, weight loss"+A,"Persistent cough, recurrent hemoptysis"+A],
+    ["CT with contrast; bronchoscopy + biopsy (even if imaging is normal when risk is high)"],
+    ["Oncological treatment by stage"+A,"Bleeding: bronchoscopic therapy (laser, argon plasma, cautery), radiotherapy, BAE"+A]),
+  K("Bronchiectasis",
+    ["Chronic productive cough, large-volume purulent sputum, recurrent infections"+A],
+    ["High-resolution CT: dilated airways"+A],
+    ["Airway clearance; antibiotics for flares (cover Pseudomonas)"+A,"BAE for significant bleeding"+A]),
+  K("Cystic fibrosis",
+    ["Young patient; chronic infection, bronchiectasis, malabsorption"+A],
+    ["Sweat chloride; genetics"+A],
+    ["Antibiotics, airway clearance, CFTR modulators; BAE if massive"+A]),
+  K("Lupus pneumonitis (SLE)",
+    ["Fever, dyspnoea, pleuritic pain; other SLE features"+A],
+    ["ANA (+ anti-dsDNA); CT infiltrates"],
+    ["High-dose glucocorticoids ± immunosuppressants"+A])
+ ]},
+
+ {t:"6 · Cardiac causes",color:C.card,c:[
+  K("Congestive heart failure",
+    ["Pink, frothy sputum; orthopnoea, oedema, crackles"+A],
+    ["Echo; BNP; CXR congestion"+A],
+    ["Diuretics, treat the heart failure"+A]),
+  K("Mitral stenosis",
+    ["Dyspnoea, AF; diastolic rumble + opening snap"],
+    ["Echo"],
+    ["Diuretics, rate control, anticoagulation if AF"+A,"Balloon valvotomy or valve replacement"+A]),
+  K("Pulmonary hypertension",
+    ["Exertional dyspnoea; loud P2, TR/PR murmur, RV heave"],
+    ["Echo ± right heart catheterisation"+A],
+    ["Treat the cause; specialist PH therapy"+A])
+ ]},
+
+ {t:"7 · Vascular causes",color:C.vasc,c:[
+  K("Pulmonary embolism",
+    ["Pleuritic pain, sudden dyspnoea, DVT signs (swollen leg)","Hemoptysis from pulmonary infarction"+A],
+    ["CT (pulmonary angiography)"],
+    ["Anticoagulation — mild hemoptysis from infarction is NOT a reason to withhold it"+A],
+    ["Massive hemoptysis + PE: weigh bleeding risk; IVC filter if anticoagulation impossible"+A]),
+  K("Granulomatosis with polyangiitis (GPA)",
+    ["Early: chronic sinusitis, rhinitis, otitis media, saddle nose, eye/skin lesions","Late: lungs (cough, dyspnoea, HEMOPTYSIS) + rapidly progressive glomerulonephritis","35–55 years"],
+    ["c-ANCA / PR3","Biopsy: necrotising granulomatous inflammation","CXR/CT: multiple bilateral CAVITATING nodules"],
+    ["High-dose glucocorticoids + RITUXIMAB or cyclophosphamide; taper to 5 mg/day by 4–5 months; avacopan to spare steroids; rituximab maintenance (EULAR 2022) <span class=upd>update</span>","Plasma exchange NOT routine (PEXIVAS) — only considered in rapidly progressive GN <span class=upd>update</span>"],
+    ["Relapses are common"]),
+  K("Microscopic polyangiitis",
+    ["Kidney ~90% (pauci-immune GN + hypertension)","Lungs ~50%: pulmonary capillaritis with HEMOPTYSIS / DAH","Skin ~40%: palpable purpura","NO nose/sinus disease (unlike GPA)"],
+    ["p-ANCA / MPO in ~70%","Biopsy: fibrinoid necrosis, neutrophils, NO granulomas"],
+    ["Glucocorticoids + rituximab or cyclophosphamide; avacopan to spare steroids (EULAR 2022) <span class=upd>update</span>"]),
+  K("Goodpasture syndrome (anti-GBM)",
+    ["Pulmonary–renal syndrome: hemoptysis/DAH + rapidly progressive glomerulonephritis (haematuria)"+A],
+    ["Anti-GBM antibodies; kidney biopsy (linear IgG)"+A],
+    ["Plasmapheresis + glucocorticoids + cyclophosphamide"+A]),
+  K("Behçet disease",
+    ["Recurrent oral ulcers (first sign) + genital ulcers, uveitis, erythema nodosum","Vasculopathy: venous thrombosis, PULMONARY ARTERY ANEURYSMS → hemoptysis","Turkey/Japan, 20–40 y, HLA-B51"],
+    ["Positive pathergy test; autoantibodies absent","CT angiography for aneurysms"+A],
+    ["Vascular disease: systemic glucocorticoids + immunosuppressants (azathioprine, infliximab, cyclophosphamide…)","Embolisation of a bleeding aneurysm"+A],
+    ["Anticoagulation risky if pulmonary artery aneurysm"+A]),
+  K("AV malformation / hereditary haemorrhagic telangiectasia",
+    ["Telangiectasias, recurrent nosebleeds, family history","Hypoxaemia, paradoxical emboli (stroke, brain abscess)"+A],
+    ["CT; contrast (bubble) echo"+A],
+    ["Embolisation of the AVM"+A]),
+  K("Tracheo-innominate artery fistula",
+    ["Tracheostomy patient (classically 1–4 weeks after placement): small 'herald' bleed, then massive bleeding"+A],
+    ["Bronchoscopy if stable; often straight to theatre"+A],
+    ["Over-inflate the tracheostomy cuff / press the artery with a finger → emergency surgery"+A]),
+  K("Pulmonary artery rupture",
+    ["During pulmonary artery (Swan-Ganz) catheterisation"],
+    ["CT angiography"+A],
+    ["Lung isolation, embolisation or surgery"+A]),
+  {t:"Also",sub:"Pulmonary artery aneurysm · pulmonary vascular fistula · vessel–airway fistula"}
+ ]},
+
+ {t:"8 · Haematological, trauma, iatrogenic & other",color:C.haem,c:[
+  K("Coagulopathy / anticoagulants / low platelets",
+    ["Bleeding elsewhere (bruising, gums); on warfarin, DOAC, heparin, antiplatelets"+A],
+    ["Coagulation panel, platelets, liver panel"],
+    ["Reverse anticoagulation (notes): vitamin K + prothrombin complex concentrate for warfarin, specific reversal agents for DOACs"+A,"Platelet transfusion if low"+A],
+    ["Still look for an underlying lung lesion — anticoagulation unmasks it"+A]),
+  K("Diffuse alveolar haemorrhage",
+    ["Hypoxaemia, diffuse infiltrates; hemoptysis in only 60%","Falling Hb"+A],
+    ["Bronchoalveolar lavage progressively bloodier"+A,"Anti-GBM, ANCA, ANA"],
+    ["Treat the cause: high-dose steroids ± cyclophosphamide/rituximab, plasma exchange"+A]),
+  K("Catamenial hemoptysis",
+    ["Recurrent hemoptysis WITH menstruation (thoracic endometriosis)"],
+    ["Timing; CT/bronchoscopy during menstruation"+A],
+    ["Hormonal suppression (GnRH agonists, progestins) ± surgery"+A]),
+  {t:"Trauma",sub:"Lung contusion · airway trauma · foreign body"},
+  {t:"Iatrogenic",sub:"Lung biopsy · right heart / pulmonary artery catheterisation · airway stenting"},
+  {t:"Idiopathic pulmonary haemosiderosis",sub:"Recurrent DAH (children), iron-deficiency anaemia; steroids"+A},
+  {t:"Cocaine",sub:"Nosebleeds (pseudo-hemoptysis) and DAH"}
+ ]},
+
+ {t:"9 · Definitive therapy",color:C.tx,c:[
+  K("Bronchial artery embolisation (BAE)",
+    ["PREFERRED treatment for most massive hemoptysis","Minimally invasive"],
+    ["Bleeding vessel found on CTA or catheter angiography"],
+    ["Microparticles (resin, smaller than a grain of sand) or metal coils block the vessel","Do it AS SOON AS the patient is stabilised"]),
+  K("Bronchoscopic therapy",
+    ["Both finds and treats the bleeding"],
+    ["Fresh blood and clots, tumour, angioma, mucosal irritation"],
+    ["Cold saline, adrenaline, balloon tamponade, endobronchial blockers"+A]),
+  K("Surgery",
+    ["Last resort when BAE and other measures fail"],
+    ["—"],
+    ["Lobectomy or pneumonectomy"],
+    ["Only AFTER haemostasis — very high mortality if done during active bleeding"]),
+  {t:"Plus",sub:"Always treat the underlying cause (antibiotics, anti-TB drugs, immunosuppression, oncology…)"}
+ ]},
+
+ {t:"10 · Syllabus checklist",color:"#555b63",c:[
+  {t:"Definition, mechanism, commonest causes",sub:"Branch 1 ✓"},
+  {t:"Differential diagnosis: signs, symptoms, labs, investigations",sub:"Branches 4–8 ✓ (vasculitis cards now from the vasculitis notes)"},
+  {t:"Treatment by hypothesised diagnosis",sub:"Branches 3, 5–9 ✓"},
+  {t:"6th year — tuberculosis treatment",sub:"Separate lecture: RIPE regimen and side effects — isoniazid (hepatitis, neuropathy → give pyridoxine), rifampicin (hepatitis, orange body fluids, enzyme induction), pyrazinamide (hepatitis, gout), ethambutol (optic neuritis)"+A},
+  {t:"6th year — anticoagulants",sub:"Hemoptysis on warfarin/DOAC: reverse (vitamin K + PCC for warfarin; idarucizumab for dabigatran, andexanet for factor Xa inhibitors)"+A},
+  {t:"Exam reminder",sub:"Written part = a clinical vignette: rank the diagnoses by likelihood, list tests from least to most invasive, know the side effects of every drug you mention"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

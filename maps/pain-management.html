@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pain Management Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:62px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pain Management</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. tramadol, renal, pregnancy)">
+  <div class="legend">
+    <span><span class="pill st">1·2·3</span> steps</span>
+    <span><span class="pill s">Dose</span></span>
+    <span><span class="pill ci">CI</span> contraindications</span>
+    <span><span class="pill se">SE</span> side effects</span>
+    <span><span class="pill tx">Use</span> indication</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = check: notes look wrong</span>
+      <span><span class="upd">update</span> = changed to current guideline</span>
+      <span><span class="upd" style="background:#1f5f9e">V</span> = checked with VeraHealth · <span class="upd" style="background:#6b4fa0">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",prin:"#2f5fa8",cause:"#c2412d",drug:"#0f7a4a",opi:"#8e2a6e",adj:"#c77d0a",spec:"#2b7a8c",non:"#4d6b2a",comp:"#555b63"};
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>';
+const V=' <span class=upd style="background:#1f5f9e">V</span>', P=' <span class=upd style="background:#6b4fa0">P</span>', U=' <span class=upd>update</span>';
+// card: K(title, [[cls,label,[items]],...], sub)
+const K=(t,secs,sub)=>({t,secs,sub});
+const S=(a)=>['st','Step',a];
+
+const DATA={t:"PAIN",sub:"Step-wise treatment · doses · contraindications",c:[
+
+ {t:"1 · Types & assessment",color:C.def,c:[
+  {t:"By duration",c:[
+   {t:"Acute",sub:"< 3–6 months; warning signal (trauma, surgery, illness); protective"},
+   {t:"Chronic",sub:"> 3–6 months / beyond healing time; no protective role, a disease in itself"},
+   {t:"Acute-on-chronic / breakthrough",sub:"Sudden transient flare over controlled baseline pain; peaks in ~3 min, lasts ~30 min; idiopathic or incident (movement, eating, dressing changes). Up to 86% of chronic pain patients; typical of osteolytic lesions"},
+   {t:"End-of-dose pain",sub:"Regular, predictable return of pain as the drug wears off — NOT breakthrough pain"}]},
+  {t:"By mechanism",c:[
+   {t:"Nociceptive — somatic",sub:"Sharp, well localised (Aδ fibres). E.g. bone metastases, musculoskeletal"},
+   {t:"Nociceptive — visceral",sub:"Dull, diffuse, cramping (C fibres); hollow organs & capsules; referred pain; nausea, sweating, pallor"},
+   {t:"Neuropathic — peripheral",sub:"Trigeminal & postherpetic neuralgia, diabetic/chemo/HIV/alcohol neuropathy, root pain (sciatica), plexopathy, phantom limb"},
+   {t:"Neuropathic — central",sub:"Thalamic lesions, stroke, spinal cord injury, MS"},
+   {t:"Sympathetically mediated",sub:"Complex regional pain syndrome I & II"},
+   {t:"Inflammatory",sub:"Nociceptors sensitised by inflammatory mediators"},
+   {t:"Neuropathic features",sub:"Paraesthesia · dysaesthesia · allodynia · hyperalgesia · hyperpathia"}]},
+  {t:"Visceral pain syndromes & referred pain (syllabus)",c:[
+   {t:"Visceral pain: 5 features",sub:"Not evoked from all viscera (hollow organs + organ capsules only) · not always linked to injury (cutting bowel = no pain; bladder distension = pain) · diffuse, poorly localised · REFERRED · comes with autonomic/motor reflexes (nausea, sweating, muscle tension)"},
+   {t:"Evolution in time",sub:"1. True visceral pain: vague midline colic + nausea, sweating, pallor → 2. Referred pain to the matching dermatome → 3. Viscero-somatic/parietal pain: localised, tenderness, guarding, rigidity, rebound"},
+   {t:"Why pain is referred",sub:"Visceral and skin afferents converge on the same dorsal-horn neurons; the brain maps the pain to the better-represented skin (embryological migration)"},
+   {t:"Dermatomes",sub:"Foregut (oesophagus → proximal duodenum): greater splanchnic, T5–9 · midgut (→ transverse colon): lesser splanchnic, T8–11 · hindgut (→ anus, renal pelvis, ureter): least splanchnic, T12–L3"},
+   {t:"Pelvic pain line",sub:"Above / touching the peritoneum → sympathetic fibres; below it → parasympathetic pelvic splanchnic nerves"},
+   {t:"Classic referred pain",sub:"Right shoulder: cholecystitis, perforated ulcer · LEFT shoulder (Kehr sign): diaphragm irritation from haemoperitoneum (splenic rupture) · left chest/arm: MI · periumbilical: early appendicitis · flank → groin: ureteric stone"},
+   {t:"Heart",sub:"Pain fibres run with sympathetic cardiac nerves (cervical/thoracic) → left thoracic dermatomes; vagal fibres carry non-painful information"},
+   {t:"Treatment hint",sub:"Heat on the overlying skin can reduce referred visceral pain; treat the organ cause"}]},
+  {t:"Assessment",c:[
+   {t:"SOCRATES",sub:"Site · Onset · Character · Radiation · Associated symptoms · Timing · Exacerbating/relieving · Severity"},
+   {t:"Intensity scales",sub:"NRS 0–10 (most common) · VAS 0–100 mm (children) · verbal descriptor. Use to follow ONE patient over time, never to compare patients"},
+   {t:"Function",sub:"Brief Pain Inventory · APS questionnaire"},
+   {t:"Pain diary",sub:"Identifies peaks and triggers"}]}
+ ]},
+
+ {t:"2 · General principles",color:C.prin,c:[
+  {t:"WHO analgesic ladder",sub:"Originally for cancer pain, now all pain. Adjuvants + side-effect management at EVERY step",c:[
+   {t:"Step 1 — mild pain",sub:"Non-opioid (paracetamol, NSAID) ± adjuvant"},
+   {t:"Step 2 — mild-to-moderate",sub:"Weak opioid (codeine, tramadol, hydrocodone) + non-opioid ± adjuvant"},
+   {t:"Step 3 — moderate-to-severe",sub:"Strong opioid (morphine, oxycodone, fentanyl…) + non-opioid ± adjuvant"},
+   {t:"Step 4 (modified ladder)",sub:"Interventional: nerve block, PCA pump, intrathecal pump, spinal cord stimulation"},
+   {t:"Direction",sub:"Chronic pain → climb UP the ladder. Acute pain → start high and step DOWN"},
+   {t:"WHO 2018 cancer-pain guideline <span class=upd>update</span>",sub:"The ladder is now used as a teaching framework: choose analgesics by pain intensity — for moderate–severe pain a low-dose strong opioid can be started directly, without passing through step 2"}]},
+  {t:"How to escalate",c:[
+   {t:"Try an adjuvant before stronger drugs"},
+   {t:"ADD on top, don't substitute",sub:"Keep the non-opioid when adding an opioid — covers inflammatory + neuropathic components"},
+   {t:"If max weak opioid fails → swap to a strong opioid",sub:"Don't combine two opioids from step 2"},
+   {t:"Step 2's value is debated",sub:"Mainly availability worldwide, not better efficacy"}]},
+  {t:"Rules",c:[
+   {t:"By mouth",sub:"Oral route preferred (or transdermal)"},
+   {t:"By the clock",sub:"Continuous (cancer) pain → regular dosing round the clock; on-demand dosing is wrong (pain already present → higher dose needed)"},
+   {t:"Lowest effective dose, shortest time",sub:"Re-assess with pain scales regularly"},
+   {t:"Always manage side effects",sub:"Laxatives with opioids · antiemetics · PPI with frequent NSAIDs"}]}
+ ]},
+
+ {t:"3 · Step-wise treatment by cause",color:C.cause,c:[
+  K("Somatic / musculoskeletal pain",[
+    S(["1: Paracetamol or NSAID (ibuprofen, naproxen = first-line for mild–moderate)","2: + weak opioid (tramadol, codeine)","3: swap to strong opioid (morphine, oxycodone)"]),
+    ['tx','Add',["Topical NSAID (diclofenac gel) / lidocaine patch","Muscle relaxants (baclofen) if spasm","Heat / ice, physio, massage, TENS"]],
+    ['nb','Note',["Selective COX-2 inhibitor (celecoxib) if history of peptic ulcer"]]]),
+  K("Bone pain (incl. bone metastases)",[
+    S(["NSAIDs (strong inflammatory component) ± paracetamol","→ opioids per ladder (long-acting + rapid-onset fentanyl for incident breakthrough pain)"]),
+    ['tx','Add',["Corticosteroids (dexamethasone) — metastatic bone pain, spinal cord compression","Bisphosphonates (clodronate, pamidronate, zoledronate): relief within days–1 week","Radiotherapy"+A,"Percutaneous vertebroplasty for a tumour-weakened vertebra"]]]),
+  K("Visceral pain",[
+    S(["NSAIDs / paracetamol","→ opioids","Corticosteroids as adjuvant (e.g. capsule distension, obstruction)"]),
+    ['tx','Specific',["Biliary colic / pancreatitis / RUQ pain: NSAIDs preferred (opioids constrict the sphincter of Oddi)","Ureteric colic: NSAIDs"+A+"; opioids if severe","Pancreatic cancer: coeliac plexus block","Referred pain: heat on overlying skin may help"]],
+    ['ci','Avoid',["Opioids in suspected bowel obstruction","NSAIDs if suspected perforation, ulcer, bleeding"]]]),
+  K("Inflammatory pain (arthritis, gout, dysmenorrhoea)",[
+    S(["NSAIDs (anti-inflammatory dose)","Corticosteroids if needed (short courses)"]),
+    ['nb','Note',["Acute gout: NSAIDs yes, but NOT aspirin (alters uric acid)","Aspirin is anti-inflammatory only at 2.4–4 g/day"]]]),
+  K("Neuropathic pain",[
+    ['nb','Key',["Start EARLY — central sensitisation makes it persist","Responds poorly to NSAIDs; adjuvants work in 50–65%"]],
+    S(["1st line: TCA (amitriptyline) · SNRI (duloxetine, venlafaxine) · α2δ ligands (gabapentin, pregabalin)","2nd line (NeuPSIG 2025): lidocaine 5% plaster, capsaicin 8% patch or cream — your notes list lidocaine as 1st line <span class=upd>update</span>","3rd line (NeuPSIG 2025): botulinum toxin A, rTMS, opioids <span class=upd>update</span>","Opioids if needed: methadone (also NMDA antagonist) and oxycodone are most useful; tapentadol (μ + noradrenaline reuptake)"]),
+    ['tx','By cause',["Trigeminal neuralgia: carbamazepine","Postherpetic neuralgia: gabapentin/pregabalin, carbamazepine, lidocaine patch","Diabetic neuropathy: pregabalin, duloxetine","Spinal cord injury: pregabalin","Central neuralgia / spasticity: baclofen","Nerve compression: corticosteroids"]]]),
+  K("Phantom limb pain",[
+    ['nb','Dx',["Only after excluding other stump pain causes (infection, ischaemia, neuroma)"]],
+    S(["Multimodal: mirror therapy · TENS","NMDA antagonists (e.g. ketamine"+A+")","Adjuvants: TCAs, anticonvulsants"]),
+    ['tx','Prevent',["Perioperative regional anaesthesia reduces the risk"]]]),
+  K("Cancer pain",[
+    ['nb','Cause',["> 65% the tumour (infiltration, nerve/vessel compression)","~25% treatment (post-op, radiation, chemo neuropathy, mucositis)","< 10% other (infection, DVT, bed sores)"]],
+    S(["WHO ladder, round-the-clock dosing, oral route","Opioid-naive: start immediate-release, titrate, then switch to long-acting","Breakthrough: short/ultra-short-acting (sublingual/nasal fentanyl), 10–15% of the 24 h dose","Adjuvants: steroids, bisphosphonates, antidepressants, anticonvulsants","Refractory → intrathecal pump, nerve block, spinal cord stimulator, vertebroplasty, neurolysis"]),
+    ['tx','Goals',["Prevent episodes · reduce intensity · prevent side effects · function & quality of life","Address the emotional component (suffering → adjuvants)","Cannabinoids (THC) have evidence in cancer, MS, ALS pain"]]]),
+  K("Acute pain (trauma, fracture, post-op, ACS)",[
+    S(["Start at the level matching severity (step down as it improves)","Severe: IV opioid (morphine), e.g. fractures, ureteric colic, ACS","Opioids > 7 days rarely needed"]),
+    ['tx','Options',["IV patient-controlled analgesia (PCA): severe, time-limited pain","Regional anaesthesia / nerve blocks, epidural","Multimodal: paracetamol + NSAID to spare opioids"]],
+    ['ci','Avoid',["NSAIDs around CABG / recent MI; after bowel surgery (anastomotic leak); stop 1–3 days before surgery","Oxycodone not recommended peri-/post-op in opioid-naive patients"]]]),
+  K("Chronic non-cancer pain",[
+    S(["Non-drug + non-opioid + adjuvants first","Opioids ONLY if those fail","Trial basis, regular monitoring"]),
+    ['ci','Caution',["Screen for addiction risk (past substance use)","Avoid benzodiazepines with opioids (CNS & respiratory depression)","Tolerance → restrict opioid use"]]]),
+  K("Breakthrough vs end-of-dose",[
+    ['tx','BTP',["Rapid-onset opioid: sublingual / nasal fentanyl, or oral IR morphine","Dose = 10–15% of total daily long-acting dose; interval = time to peak effect"]],
+    ['tx','End-of-dose',["Increase the regular dose or shorten the interval"+A]]]),
+  K("Migraine",[
+    ['tx','Acute',["NSAIDs / paracetamol","Triptans (5-HT1B/1D agonists; 5-HT1F action on trigeminal nucleus matters)"]],
+    ['ci','Triptan CI',["Coronary artery disease, previous stroke, uncontrolled hypertension"+A]]])
+ ]},
+
+ {t:"4 · Non-opioid drugs",color:C.drug,c:[
+  K("Paracetamol (acetaminophen)",[
+    ['s','Dose',["500–1000 mg every 6 h"+A,"Max 3–4 g/day (liver damage above); minimum toxic dose 7.5 g/day","Also IV and suppository"]],
+    ['tx','Use',["Analgesic + antipyretic, NO anti-inflammatory effect","Drug of choice in pregnancy and in children with viral illness","Effective for mild-moderate pain if given regularly"]],
+    ['ci','CI',["Severe liver impairment / active liver disease, liver failure"]],
+    ['se','SE',["Minimal GI effects","Hepatotoxicity in overdose (NAPQI) → antidote N-acetylcysteine","Hypertension with regular use"]]]),
+  K("Ibuprofen",[
+    ['s','Dose',["Every 4–6 h, max 2400 mg/day (e.g. 400 mg every 6–8 h"+A+")"]],
+    ['tx','Use',["First-line for mild–moderate pain (with naproxen)"]],
+    ['ci','CI',["See NSAID contraindications"]]]),
+  K("Naproxen",[
+    ['s','Dose',["Every 12 h, max 1650 mg/day"]],
+    ['tx','Use',["First-line; with aspirin, does NOT raise CV risk"]]]),
+  K("Diclofenac",[
+    ['s','Dose',["Every 8–12 h, max 150 mg/day","Also topical gel/patch, IV/IM"]],
+    ['nb','Note',["Semi-selective (prefers COX-2)"]]]),
+  K("Indomethacin",[
+    ['s','Dose',["Every 8–12 h, max 200 mg/day","Suppository available"]],
+    ['tx','Use',["Also closes patent ductus arteriosus"]]]),
+  K("Ketorolac",[
+    ['s','Dose',["Parenteral; short courses only (≤ 5 days"+A+")"]],
+    ['ci','CI',["As NSAIDs; avoid in the perioperative period"]]]),
+  K("Tenoxicam",[['s','Dose',["Every 24 h, max 20 mg/day"]]]),
+  K("Celecoxib (COX-2 selective)",[
+    ['s','Dose',["Every 12 h, max 400 mg/day"]],
+    ['tx','Use',["Preferred 2nd-line; preferred over NSAIDs if peptic ulcer history"]],
+    ['ci','CI',["Caution in renal disease and cardiovascular disease (higher CV risk)"]]]),
+  K("Aspirin",[
+    ['s','Dose',["< 300 mg/day: antiplatelet","300–2400 mg/day: analgesic/antipyretic","2400–4000 mg/day: anti-inflammatory"]],
+    ['tx','Use',["Mainly antiplatelet: MI, stroke (not in first 24 h after thrombolysis), angina, PAD, stents, GCA","Kawasaki disease (only exception in children)"]],
+    ['ci','CI',["< 19 years with fever → Reye syndrome","Acute gout attack","Acute haemorrhage","Asthma with nasal polyps (AERD)"]]]),
+  {t:"NSAIDs — class rules",c:[
+   K("Contraindications",[['ci','CI',["Gastroduodenal ulcer","Acute haemorrhage, bleeding disorders, thrombocytopenia","Renal failure (care with HTN, diabetes)","Recent MI, unstable angina, heart failure; perioperative CABG","Surgery: stop 1–3 days before","PREGNANCY — avoid","Suspected bowel perforation","Caution: asthma, nasal polyps, chronic urticaria"]]]),
+   K("Side effects",[['se','SE',["GI ulcer, bleeding, perforation → PPI if long-term","↑ MI & stroke risk (not aspirin, naproxen)","Renal: ↓ GFR, oedema, ↑K, ↓Na, worse HTN, AKI, analgesic nephropathy","Asthma / AERD, urticaria, angioedema","Liver injury, aplastic anaemia"]],['nb','Note',["Ceiling effect → not for long-term use"]]])]}
+ ]},
+
+ {t:"5 · Opioids",color:C.opi,c:[
+  {t:"Weak opioids (step 2)",c:[
+   K("Codeine",[
+     ['s','Dose',["In Italy only with paracetamol (Tachidol) — paracetamol limits the dose","Notes: ceiling > 600 mg/day"+W+" (usual max ~240 mg/day"+A+")","Equianalgesic: 200 mg oral = 30 mg oral morphine"]],
+     ['ci','CI',["CYP2D6 ultra-rapid metabolisers (~10–15%) → toxic morphine levels; ~10% poor metabolisers → ineffective","Children"+A,"General opioid CIs"]],
+     ['se','SE',["Very constipating"]]]),
+   K("Tramadol",[
+     ['s','Dose',["Max 400 mg/day; 300 mg/day in the elderly","50–100 mg every 4–6 h"+A]],
+     ['tx','Mech',["Weak μ agonist + inhibits noradrenaline & serotonin reuptake (some neuropathic effect)"]],
+     ['ci','CI',["Epilepsy / seizure disorder (lowers threshold)","With SSRIs, SNRIs, TCAs, MAOIs → serotonin syndrome","History of substance abuse, suicide risk"]],
+     ['se','SE',["Serotonin syndrome, seizures","Respiratory depression only partly reversed by naloxone","Drowsiness, dizziness, nausea, constipation, orthostatic hypotension"]]])]},
+  {t:"Strong opioids (step 3)",c:[
+   K("Morphine — gold standard",[
+     ['s','Dose',["Equianalgesic: 30 mg oral = 10 mg IV; lasts 3–4 h","Start IV/oral immediate-release low dose, then sustained-release once pain is stable","Opioid-naive oral IR: 5–10 mg every 4 h"+A]],
+     ['ci','CI',["Renal failure (M3G/M6G metabolites accumulate)","General opioid CIs"]],
+     ['se','SE',["Excitatory effects from metabolites","Classic opioid effects (constipation, nausea, sedation)"]]]),
+   K("Oxycodone",[
+     ['s','Dose',["20–30 mg oral ≈ 30 mg oral morphine","IR or ER; no ceiling; titrate up and down slowly","Oxycodone 10–15 mg ≈ tapentadol 50–100 mg"]],
+     ['tx','Use',["μ + κ agonist; safer than morphine in renal impairment; useful in neuropathic pain"]],
+     ['ci','CI',["Not for peri-/post-op analgesia in opioid-naive patients"]]]),
+   K("Hydromorphone",[
+     ['s','Dose',["7.5 mg oral / 1.5 mg IV ≈ 30 mg oral morphine (~5× more potent)","Long half-life → once-daily formulations"]]]),
+   K("Fentanyl",[
+     ['s','Dose',["Patch: depot takes ~18 h; change every 48–72 h","Rapid-onset sublingual / nasal / buccal for breakthrough pain","Also IV, SC; ~100× morphine"]],
+     ['tx','Use',["Stable pain; patients who can't swallow; safe in renal failure; less constipation & nausea"]],
+     ['ci','CI',["Patch not for acute/unstable pain (hard to titrate) or opioid-naive patients"+A]],
+     ['nb','Note',["Notes say fentanyl 'does not act on μ receptors'"+W+" — it is a potent μ agonist"]]]),
+   K("Methadone",[
+     ['s','Dose',["2–5 mg oral; very variable equivalence (lasts 6–8 h+)","Long, unpredictable half-life → hard to titrate and rotate"]],
+     ['tx','Use',["Neuropathic pain (NMDA antagonist); opioid maintenance therapy; withdrawal"]],
+     ['ci','CI',["QT prolongation / torsades → caution in heart disease"]]]),
+   K("Tapentadol",[
+     ['s','Dose',["50–100 mg oral twice daily"]],
+     ['tx','Use',["μ agonist + noradrenaline reuptake inhibitor: nociceptive AND neuropathic"]]]),
+   K("Buprenorphine",[
+     ['tx','Use',["Partial agonist; relapse prevention in opioid use disorder; patches"+A]],
+     ['nb','Note',["Very high receptor affinity → reversal needs HIGH-dose naloxone"]]]),
+   {t:"Meperidine (pethidine)",sub:"300 mg oral / 100 mg IV ≈ 30 mg oral morphine; 2–3 h. No miosis"}]},
+  {t:"Formulations",c:[
+   {t:"Long-acting",sub:"Onset ~1 h, lasts ~12 h: ER morphine, ER oxycodone, methadone, fentanyl patch — for constant pain"},
+   {t:"Short-acting",sub:"Onset ~30 min: IV morphine, oral hydromorphone, codeine, oxycodone — titration & rescue"},
+   {t:"Ultra-short (rapid-onset opioids)",sub:"Sublingual / nasal fentanyl — breakthrough pain"}]},
+  {t:"Prescribing rules",c:[
+   {t:"Start oral or transdermal"},
+   {t:"Fixed dose interval = half-life; rescue interval = time to peak"},
+   {t:"Breakthrough dose = 10–15% of 24 h dose"},
+   {t:"Side effects → ↓ dose 25–50% and/or change route"},
+   {t:"No response or intolerable SE → opioid rotation (equianalgesic conversion)"},
+   {t:"Combine with non-opioids to reduce the dose"},
+   {t:"Watch for respiratory depression in first 72 h after start/increase"}]},
+  K("Opioid contraindications (class)",[
+    ['ci','CI',["Respiratory depression, (severe) asthma","Bowel obstruction","Biliary colic","Head injury (↑ ICP)","With benzodiazepines / alcohol","Epilepsy — tramadol"]]]),
+  K("Opioid side effects & management",[
+    ['se','SE',["Constipation (NO tolerance) → laxatives always; methylnaltrexone / naloxegol if resistant","Nausea (50% week 1) → metoclopramide, steroids, hydration","Miosis (no tolerance), sedation, respiratory depression","Itch/urticaria (histamine), bronchospasm","Urinary retention, biliary spasm, orthostatic hypotension","Low testosterone, amenorrhoea; tolerance, dependence"]]]),
+  {t:"Antagonists",c:[
+   K("Naloxone",[['s','Dose',["IV, IM, SC, IO, intranasal; rapid onset; half-life ~60 min → may need repeat doses","0.4 mg IV, titrated"+A]],['tx','Use',["Acute opioid overdose (CNS & respiratory depression)"]]]),
+   K("Naltrexone",[['s','Dose',["Oral/IM; long action 24–72 h"]],['tx','Use',["Relapse prevention after detox; alcohol use disorder"]]]),
+   {t:"Peripheral (methylnaltrexone, naloxegol, alvimopan, naldemedine)",sub:"Opioid-induced constipation / itch without reversing analgesia"}]}
+ ]},
+
+ {t:"6 · Adjuvants",color:C.adj,c:[
+  {t:"Antidepressants",sub:"Boost descending noradrenergic/serotonergic inhibition",c:[
+   K("Amitriptyline (TCA)",[
+     ['s','Dose',["25 mg tablets or drops (drops allow fine titration and faster mucosal absorption)","Start 10–25 mg at night, up to ~75 mg"+A]],
+     ['ci','CI',["Elderly (avoid tertiary amines)","Recent MI, arrhythmia, QT prolongation","Glaucoma, urinary retention"+A]],
+     ['se','SE',["Anticholinergic (dry mouth, overdose looks like atropine toxicity)","Orthostatic hypotension, tachycardia, QT/QRS prolongation"]]]),
+   {t:"Nortriptyline, clomipramine",sub:"Clomipramine 10/25/75 mg tablets, drops"},
+   K("Duloxetine (SNRI)",[
+     ['s','Dose',["30–60 mg tablets; usually 60 mg once daily"+A]],
+     ['ci','CI',["Uncontrolled hypertension","With other serotonergic drugs (tramadol, MAOIs)"]],
+     ['se','SE',["Hypertension, GI upset, sexual dysfunction"]]]),
+   K("Venlafaxine (SNRI)",[
+     ['s','Dose',["75 mg tablets (75–225 mg/day"+A+")"]],
+     ['ci','CI',["Uncontrolled hypertension"]],
+     ['se','SE',["Hypertension (↑ noradrenaline) — useful in dysautonomia with orthostatic hypotension"]]])]},
+  {t:"Anticonvulsants",sub:"Mainly chronic neuropathic; less effective in acute pain",c:[
+   K("Gabapentin",[
+     ['s','Dose',["100/200/300 mg tablets, three times daily; titrate"]],
+     ['tx','Use',["Postherpetic neuralgia"]],
+     ['ci','CI',["Reduce dose in renal impairment"+A,"Caution with opioids (sedation, respiratory depression)"+A]]]),
+   K("Pregabalin",[
+     ['s','Dose',["75 mg twice daily → up to 300–600 mg/day"+A]],
+     ['tx','Use',["Postherpetic neuralgia, diabetic neuropathy, spinal cord injury"]],
+     ['ci','CI',["Reduce dose in renal impairment"+A]]]),
+   K("Carbamazepine",[
+     ['s','Dose',["200/400 mg tablets twice daily; monitor blood levels"]],
+     ['tx','Use',["Trigeminal neuralgia; postherpetic neuralgia"]],
+     ['ci','CI',["Bone marrow depression","AV block; HLA-B*1502 (Asian ancestry); with MAOIs"+A]],
+     ['se','SE',["Dose-dependent bone marrow suppression → pancytopenia","Stevens-Johnson syndrome, hyponatraemia, CYP induction"+A]]])]},
+  {t:"Corticosteroids",sub:"Bone metastases, neuropathic, visceral pain, cord compression; spare opioids; short courses (1–3 weeks)",c:[
+   K("Dexamethasone",[
+     ['s','Dose',["Tablets 0.5/0.75 mg; IV/IM 4–8 mg/ml","0.5 mg/day up to 0.5 mg 3–4 times/day","Give in the MORNING (long half-life → insomnia)"]],
+     ['ci','CI',["Active infection, uncontrolled diabetes, active peptic ulcer"+A]],
+     ['se','SE',["Hyperglycaemia (esp. diabetes, pancreatic cancer)","Euphoria, psychosis; muscle wasting after 4–6 weeks"]]]),
+   {t:"Prednisone / prednisolone",sub:"Prednisone 5/25 mg tablets · prednisolone 4 mg tablets, 20/40/250 mg vials"}]},
+  {t:"Bisphosphonates",sub:"Bone pain: inhibit osteoclasts (long-term) + lower pain mediators (days)",c:[
+   K("Clodronate",[['s','Dose',["IM/IV; 100 mg/day (osteoporosis); up to 300 mg/day in 3-week cycles (bone metastases)"]]]),
+   K("Pamidronate",[['s','Dose',["15/30/60/90 mg vials; very slow IV infusion over 2–4 days (bone metastases)"]]]),
+   K("Bisphosphonates — CI & SE",[
+     ['ci','CI',["Hypocalcaemia; severe renal impairment"+A,"Oral: can't sit upright 30 min, oesophageal disease"+A,"Poor dental health / planned dental surgery"+A]],
+     ['se','SE',["Hypocalcaemia, hypophosphataemia","Osteonecrosis of the jaw (high-dose IV), atypical femur fracture","AF, renal impairment, eye inflammation","Oral: oesophagitis → full glass of water, upright 30 min","IV zoledronate: flu-like reaction 24–72 h"]]])]},
+  K("Muscle relaxants",[['tx','Use',["Pain with spasm/spasticity: baclofen (most common), cyclobenzaprine, methocarbamol"]],['ci','CI',["Baclofen: reduce in renal failure; don't stop abruptly"+A]]]),
+  K("Topical lidocaine",[['s','Dose',["Patch, jelly, ointment"]],['tx','Use',["Localised neuropathic pain (postherpetic) — now SECOND-line (NeuPSIG 2025) <span class=upd>update</span>"]]]),
+  {t:"Cannabinoids (THC)",sub:"CB1 agonist; chronic pain in cancer, MS, ALS"}
+ ]},
+
+ {t:"7 · Special patients",color:C.spec,c:[
+  {t:"Pregnancy",sub:"Paracetamol preferred; AVOID NSAIDs"},
+  {t:"Children / < 19 years",sub:"No aspirin (Reye) except Kawasaki; paracetamol preferred; codeine avoided"+A},
+  {t:"Renal impairment",sub:"Avoid NSAIDs/coxibs & morphine. Prefer fentanyl, oxycodone (or careful paracetamol). Reduce gabapentinoid & bisphosphonate doses"+A},
+  {t:"Liver disease",sub:"Paracetamol CI in severe disease / liver failure"},
+  {t:"Elderly",sub:"Tramadol max 300 mg/day; avoid TCAs; caution with NSAIDs"},
+  {t:"Peptic ulcer",sub:"Celecoxib + PPI; avoid NSAIDs"},
+  {t:"Cardiovascular disease",sub:"Avoid NSAIDs/coxibs (except naproxen/aspirin for risk); methadone → QT"},
+  {t:"Asthma / nasal polyps",sub:"Caution with NSAIDs & aspirin (AERD); opioids → bronchospasm"},
+  {t:"Epilepsy",sub:"Avoid tramadol"},
+  {t:"On SSRIs/SNRIs/TCAs",sub:"Avoid tramadol (serotonin syndrome)"},
+  {t:"Can't swallow",sub:"Fentanyl patch; suppositories (paracetamol, indomethacin, aspirin); parenteral"},
+  {t:"Bleeding risk / surgery",sub:"Stop NSAIDs 1–3 days before; avoid with coagulopathy"},
+  {t:"Addiction history",sub:"Avoid/limit opioids; caution tramadol"}
+ ]},
+
+ {t:"8 · Non-drug & interventional",color:C.non,c:[
+  {t:"Physical",sub:"Massage, heat/ice, desensitisation, osteopathic treatment, TENS (gate control), acupuncture"},
+  {t:"Psychological",sub:"Relaxation, CBT, education, hypnosis; reassurance changes perception"},
+  {t:"IV patient-controlled analgesia",sub:"Severe, difficult, time-limited acute pain"},
+  K("Epidural / spinal anaesthesia",[
+    ['tx','Use',["Lower-body surgery, labour, perioperative pain, chronic pain (spinal stenosis, disc herniation)","Local anaesthetic ± opioid / α2 agonist"]],
+    ['ci','Absolute CI',["Uncorrected hypovolaemia","Raised intracranial pressure","Infection at puncture site"]],
+    ['ci','Relative CI',["Coagulopathy","Spinal deformities","Sepsis / bacteraemia","Neurological deficits (disc prolapse, MS)"]]]),
+  {t:"Cancer pain procedures (step 4)",sub:"Intrathecal pump · nerve blocks (coeliac plexus) · spinal cord stimulator · vertebroplasty · neurolysis (last resort)"}
+ ]},
+
+ {t:"9 · Complications to know",color:C.comp,c:[
+  K("Paracetamol overdose",[
+    ['se','Course',["Day 1 nausea / no symptoms → RUQ pain, rising liver tests → liver failure; AKI in ~50%"]],
+    ['tx','Tx',["Activated charcoal < 4 h","Paracetamol level at 4 h","N-acetylcysteine (best 4–24 h)","Liver transplant if severe"]]]),
+  K("Opioid overdose",[['se','Signs',["Miosis, respiratory depression, coma"]],['tx','Tx',["Naloxone (repeat — short half-life)"]]]),
+  K("Reye syndrome",[
+    ['se','Signs',["Aspirin + viral illness < 19 y; 3–5 days after virus","Vomiting, encephalopathy, seizures; fatty liver","↑ AST/ALT, ↑ NH3, hypoglycaemia, ↑ INR"]],
+    ['tx','Tx',["Supportive: lower ICP, correct glucose"]]]),
+  K("Aspirin-exacerbated respiratory disease",[
+    ['se','Signs',["Samter triad: asthma, rhinosinusitis, nasal polyps"]],
+    ['tx','Tx',["Avoid NSAIDs; aspirin desensitisation; montelukast"]]]),
+  {t:"Serotonin syndrome",sub:"Tramadol, dextromethorphan + SSRIs/SNRIs/TCAs/MAOIs"}
+ ]},
+
+ {t:"10 · Pain physiology & pathways",color:"#3a4fb0",c:[
+  {t:"Definitions",c:[
+   {t:"Adaptive vs maladaptive pain",sub:"Adaptive = protective (nociceptive, inflammatory). Maladaptive = pain as a disease in itself (neuropathic, dysfunctional e.g. fibromyalgia)"},
+   {t:"Nociception → pain → suffering",sub:"Nociception = neural encoding of noxious stimuli (blocked by local anaesthetics) · pain = conscious perception (opioids) · suffering = emotional/affective response (adjuvants, psychology)"},
+   {t:"Allodynia",sub:"Pain from a stimulus that is normally NOT painful (light touch, clothes)"},
+   {t:"Hyperalgesia",sub:"MORE pain from a stimulus that is normally painful. Primary = at the injury site (peripheral sensitisation); secondary = surrounding undamaged tissue (central sensitisation)"},
+   {t:"Hyperpathia",sub:"Abnormally painful, often delayed and explosive reaction to a stimulus, usually with a raised threshold; may outlast the stimulus"+W+" The notes use 'not feeling a broken leg because of adrenaline' as an example — that is stress-induced analgesia, NOT hyperpathia (VeraHealth)"},
+   {t:"Pain matrix (5 groups, notes)",sub:"1 SENSORIMOTOR (thalamus, posterior insula, basal ganglia) · 2 SALIENCE (anterior midcingulate, anterior insula, amygdala) · 3 EMOTIONAL AROUSAL (amygdala, hippocampus, pregenual/subgenual ACC) · 4 DESCENDING MODULATION + central autonomic network (hypothalamus, PAG, locus coeruleus, amygdala, anterior insula, aMCC, mPFC) · 5 CENTRAL EXECUTIVE (dorsolateral PFC, posterior parietal)"},{t:"Nociception without pain (and vice versa)",sub:"Complete cord transection: the cord still processes nociceptor input, but no pain is felt above the lesion. Fesce: between nociception and pain there is a change of state of the nervous system; pain needs a brain"},{t:"Epidemiology (notes)",sub:"Pain in 61% of emergency patients, ~75% of GP patients; chronic pain 12–80% of the population (wide range by definition) → WHO priority"},{t:"Sympathetically maintained pain",sub:"CRPS I/II: inflamed tissue → sympathetic afferents ↑ efferent activity (positive feedback, keeps inflammation going) + altered afferents read as pain centrally · acute pain ↑ HR, RR, BP (overrides baroreflex)"}]},
+  {t:"4 steps of nociception",c:[
+   {t:"1. Transduction",sub:"Nociceptors = free nerve endings; TRP channels (TRPV1 heat/capsaicin, TRPA1, TRPM8 cold), ASICs, P2X. Stimulus → generator potential → action potential (Nav1.7/1.8)"},
+   {t:"2. Transmission",sub:"Aδ (myelinated, fast, sharp 'first pain') and C fibres (unmyelinated, slow, burning 'second pain') → dorsal horn → ascending tracts → thalamus → cortex"},
+   {t:"3. Modulation",sub:"Dorsal-horn gate (Aβ input inhibits via interneurons = gate control, basis of TENS) · wind-up · descending control"},
+   {t:"4. Perception",sub:"Cortical integration: location, intensity, emotion, memory"}]},
+  {t:"Dorsal horn (Rexed laminae)",c:[
+   {t:"Peptidergic C and Aδ",sub:"→ lamina I (marginal) and V; peptidergic C (SP, CGRP) also outer lamina II"},
+   {t:"Non-peptidergic C (IB4+)",sub:"→ inner lamina II"},
+   {t:"Aβ (touch)",sub:"→ laminae III–V; PKCγ interneurons in inner lamina II are the bridge used in allodynia"},
+   {t:"WDR neurons (lamina V)",sub:"Wide-dynamic-range: get both innocuous and noxious input + visceral convergence → basis of referred pain and wind-up"}]},
+  {t:"Ascending tracts",c:[
+   {t:"Spinothalamic (lateral / neospinothalamic)",sub:"2nd-order neuron crosses in the SPINAL CORD via the anterior white commissure within 1–2 segments, ascends contralaterally → VPL thalamus → S1/S2. Sensory-discriminative (where, how much)"+W+" Notes that say it crosses in the medulla are wrong for the body pathway (that's the dorsal column) (VeraHealth)"},
+   {t:"Spinoreticular / medial (paleospinothalamic)",sub:"Diffuse, largely bilateral → reticular formation, medial/intralaminar thalamus → cingulate, insula, amygdala. Affective-motivational, arousal, autonomic"},
+   {t:"Dorsal column visceral pathway",sub:"Some visceral (pelvic) pain travels in the dorsal funiculus — midline myelotomy can relieve pelvic cancer pain"},
+   {t:"Why cordotomy fails long-term",sub:"Bilateral/diffuse projections + plasticity → pain often returns after months"}]},
+  {t:"Peripheral sensitisation",c:[
+   {t:"Inflammatory soup",sub:"From mast cells, basophils, platelets, macrophages, neutrophils, endothelium, keratinocytes, fibroblasts: bradykinin, PGE2, H+, 5-HT, histamine, NGF, cytokines → act on nociceptor GPCRs, TRP channels, ASICs, K2P channels, receptor tyrosine kinases → lower threshold"},
+   {t:"Neurogenic inflammation / axon reflex",sub:"Activated C fibres release SP and CGRP antidromically → vasodilation, oedema, flare"},
+   {t:"NGF / BDNF",sub:"Neurotrophins drive long-term plasticity: ↑ channel expression, sprouting"}]},
+  {t:"Central sensitisation",c:[
+   {t:"Mechanism",sub:"Glutamate + SP → NMDA receptor activation (Mg2+ block removed) → ↑ dorsal-horn excitability, expanded receptive fields, ↓ GABA/glycine inhibition, glial activation. Not exclusively NMDA-dependent (VeraHealth)"},
+   {t:"Wind-up",sub:"Progressive increase in dorsal-horn response to repeated C-fibre stimulation (temporal summation) — contributes to, but is not the same as, central sensitisation"},
+   {t:"Clinical marker",sub:"Secondary hyperalgesia is NOT abolished by local anaesthetic at the original site → proves central mechanism"},
+   {t:"Therapeutic link",sub:"Ketamine (NMDA antagonist), gabapentinoids (α2δ), pre-emptive analgesia"}]},
+  {t:"Descending modulation",c:[
+   {t:"PAG → RVM (raphe magnus)",sub:"Endogenous opioids (enkephalins, endorphins) + serotonin → inhibit dorsal horn. RVM has 'off' cells (inhibit) and 'on' cells (facilitate) — control is bidirectional"},
+   {t:"Locus coeruleus",sub:"Noradrenaline → α2 receptors in dorsal horn → inhibition. Basis of TCA/SNRI and clonidine analgesia"},
+   {t:"Stress-induced analgesia",sub:"Soldier/athlete not feeling an injury — descending inhibition"}]},
+  {t:"Visceral specifics",c:[
+   {t:"Viscero-visceral hyperalgesia",sub:"Cross-sensitisation between organs sharing segments (e.g. diseased bladder → colon hypersensitive; dysmenorrhoea + IBS). Hypotheses (notes): A) ATP released in the ganglion by the neuron of the diseased organ sensitises a neighbouring neuron; B) one neuron innervates both organs"},{t:"Heart innervation",sub:"General visceral info → vagus → nucleus tractus solitarius (CV control); NOCICEPTIVE fibres → sympathetic cardiac nerves (cervical/thoracic chain) → angina referred to T1–T4/arm"},
+   {t:"Silent nociceptors",sub:"Most visceral afferents are inactive until inflammation 'wakes' them"}]}
+ ]},
+
+ {t:"11 · Anaesthetics & migraine drugs",color:"#6a4c93",c:[
+  K("Local anaesthetics",[
+    ['tx','Mech',["Block voltage-gated Na+ channels from inside (uncharged form crosses membrane) → no action potential","Sensitivity: small C and Aδ (pain, temperature, autonomic) blocked first → touch → motor last"]],
+    ['s','Dose',["Lidocaine max ≈ 3 mg/kg plain, 7 mg/kg with adrenaline"+A,"Bupivacaine max ≈ 2 mg/kg"+A]],
+    ['nb','Note',["Adrenaline added → vasoconstriction → longer block, less systemic absorption, less bleeding. Avoid end-arteries (fingers, penis) — classic teaching","Cocaine: only LA that is itself a vasoconstrictor (blocks NA reuptake)","Inflamed tissue (acidic) → more ionised drug → poor block"]],
+    ['se','SE',["LAST (local anaesthetic systemic toxicity): perioral numbness, tinnitus, metallic taste → seizures → arrhythmia, cardiac arrest (bupivacaine most cardiotoxic)"+A,"Tx LAST: stop injection, airway, benzodiazepine for seizures, 20% lipid emulsion"+A,"Allergy (esters > amides), methaemoglobinaemia (prilocaine)"+A]]]),
+  {t:"Neuraxial blocks",c:[
+   {t:"Spinal (subarachnoid)",sub:"Into CSF below L1–L2; small dose, fast dense block; hypotension, bradycardia; post-dural puncture headache"},
+   {t:"Epidural",sub:"Into epidural space (no CSF); larger volume, slower, segmental, catheter for labour/post-op analgesia"},
+   {t:"Accidental subdural",sub:"Between dura and arachnoid: slow, patchy, unexpectedly high sensory block with little motor block"},
+   {t:"Contraindications",sub:"See branch 8 (coagulopathy, infection at site, raised ICP, refusal)"}]},
+  K("General anaesthetics",[
+    ['tx','GABA-A',["Propofol (induction; SE hypotension, apnoea, injection pain, propofol infusion syndrome)"+A,"Thiopental (barbiturate)","Midazolam (benzodiazepine; reversed by flumazenil)"]],
+    ['tx','NMDA',["Ketamine: dissociative anaesthesia, analgesia, bronchodilation, preserved airway reflexes; SE hallucinations/emergence reactions, ↑ BP and HR, ↑ salivation"+A]],
+    ['tx','Inhaled',["N2O: NMDA antagonism + endogenous opioid release; analgesic. SE: B12 inactivation with prolonged use (myeloneuropathy), expands gas spaces (pneumothorax, bowel)"+A,"Volatiles (sevoflurane): malignant hyperthermia trigger"+A]]]),
+  K("Migraine-specific",[
+    ['tx','Acute',["NSAID/paracetamol → triptan (5-HT1B/1D agonist); gepants (CGRP-receptor antagonists) / lasmiditan if triptans contraindicated"+A]],
+    ['tx','Prevent',["Anti-CGRP monoclonal antibodies (erenumab = receptor; fremanezumab, galcanezumab, eptinezumab = ligand) after failure of oral preventives"]],
+    ['se','SE',["Anti-CGRP mAbs: injection-site reaction, constipation, ↑ BP (erenumab)"+A]]])
+ ]},
+
+ {t:"12 · Neuropathic pain (Peripheral Pain pt 2)",color:"#a1334f",c:[
+  {t:"Definition & epidemiology",sub:"Pain caused by a lesion or disease of the somatosensory nervous system (IASP). ~7–8% of the general population"},
+  {t:"Mechanisms",c:[
+   {t:"Peripheral",sub:"Ectopic discharges from damaged axons/neuromas (↑ Na-channel expression), nociceptor sensitisation, ephaptic transmission"},
+   {t:"Central",sub:"Central sensitisation, loss of inhibitory interneurons, deafferentation, cortical reorganisation"},
+   {t:"Burning feet / erythromelalgia",sub:"Small-fibre neuropathy; inherited forms from Nav1.7 (SCN9A) gain-of-function mutations"}]},
+  {t:"Positive symptoms & what they localise",c:[
+   {t:"Paraesthesia",sub:"Abnormal non-painful sensation (tingling) — large and small fibres"},
+   {t:"Dysaesthesia",sub:"Unpleasant abnormal sensation, spontaneous or evoked"},
+   {t:"Allodynia",sub:"Pain to light touch (dynamic mechanical) or cold → central sensitisation / Aβ rewiring"},
+   {t:"Hyperalgesia",sub:"↑ pain to pinprick/heat — sensitised C/Aδ"},
+   {t:"Hyperpathia",sub:"Raised threshold + explosive, delayed, outlasting pain — typical of deafferentation"},
+   {t:"Negative signs",sub:"Hypoaesthesia, loss of pinprick/temperature (small fibre) or vibration/position (large fibre) — neuropathic pain needs a sensory deficit in a neuroanatomical distribution"}]},
+  {t:"Common syndromes",sub:"Painful diabetic neuropathy · postherpetic neuralgia · trigeminal neuralgia · radiculopathy · post-surgical/traumatic nerve injury · HIV, chemotherapy, alcohol neuropathy · central post-stroke pain · SCI · MS"},
+  {t:"Diabetic painful neuropathies",c:[
+   {t:"Distal symmetric polyneuropathy",sub:"Commonest: stocking-glove burning, worse at night"},
+   {t:"Acute painful neuropathy of rapid glycaemic control (insulin neuritis)",sub:"After rapid HbA1c fall; severe, usually reversible"},
+   {t:"Diabetic lumbosacral radiculoplexus neuropathy (DLRPN, amyotrophy)",sub:"Acute asymmetric thigh pain then proximal weakness and weight loss; microvasculitis; slow partial recovery"},
+   {t:"Truncal radiculopathy, mononeuropathies",sub:"Thoracic band pain; CN III (pupil sparing), median nerve"}]},
+  {t:"Diagnosis",sub:"History + bedside sensory exam (cotton, pin, cold, vibration), screening questionnaires (DN4, LANSS), NCS/EMG (large fibres only — normal in small-fibre neuropathy), skin biopsy for IENFD, QST"+A},
+  K("Treatment — NeuPSIG 2015 (Finnerup, Lancet Neurol)",[
+    ['st','Step',["1st line: TCAs (amitriptyline), SNRIs (duloxetine, venlafaxine), pregabalin, gabapentin","2nd line: lidocaine 5% plaster, capsaicin 8% patch, tramadol","3rd line: strong opioids, botulinum toxin A (peripheral focal only)"]],
+    ['s','Dose',["Amitriptyline 10–25 mg at night → titrate to 75 mg"+A,"Duloxetine 60 mg/day"+A,"Pregabalin 75 mg bid → 300–600 mg/day; gabapentin 300 mg → 1.8–3.6 g/day in 3 doses"+A]],
+    ['se','SE',["TCA: anticholinergic (dry mouth, constipation, retention, glaucoma), orthostatism, QT/arrhythmia, sedation — avoid post-MI, elderly","SNRI: nausea, hypertension, hyponatraemia, serotonin syndrome","Gabapentinoids: dizziness, sedation, oedema, weight gain, misuse; reduce in renal failure; respiratory depression with opioids"]],
+    ['nb','Note',["Combination (e.g. gabapentinoid + TCA) if partial response (notes) — monitor additive sedation","Topicals + botulinum toxin only for peripheral neuropathic pain"]]]),
+  K("Carbamazepine — trigeminal neuralgia",[
+    ['tx','Use',["1st line for CLASSICAL trigeminal neuralgia (or oxcarbazepine)"]],
+    ['s','Dose',["Start 100–200 mg bid, titrate (usual 400–800 mg/day)"+A]],
+    ['se','SE',["Hyponatraemia (SIADH), aplastic anaemia/agranulocytosis, hepatotoxicity, SJS/TEN (HLA-B*15:02 in Asian ancestry), ataxia, diplopia, enzyme inducer (↓ OCP, warfarin), teratogenic"+A]],
+    ['nb','Note',[W+" Notes say carbamazepine is 'mostly for postherpetic neuralgia'. Wrong: PHN is treated with gabapentinoids, TCAs, lidocaine plaster/capsaicin. Carbamazepine is for trigeminal neuralgia (VeraHealth)",W+" Notes list 'Cymbalta' under anticonvulsants — Cymbalta is duloxetine, an SNRI"]]])
+ ]},
+
+ {t:"13 · Phantom limb & cancer pain syndromes",color:"#7a3b1d",c:[
+  {t:"After amputation — 3 different things",c:[
+   {t:"Stump (residual limb) pain",sub:"Pain in the stump itself: neuroma, poor prosthesis fit, infection, ischaemia, tumour recurrence, heterotopic bone"},
+   {t:"Phantom sensation",sub:"Non-painful awareness of the missing limb (almost everyone); telescoping"},
+   {t:"Phantom limb pain",sub:"Pain felt in the missing part: paroxysmal, cramping, twisting, burning; 60–80% of amputees; worse if severe pre-amputation pain"}]},
+  {t:"Mechanisms",sub:"Peripheral (neuroma ectopic firing) + spinal (central sensitisation, wind-up) + cortical reorganisation in S1/M1 (neighbouring areas invade the limb map) + psychological factors"},
+  {t:"Prevention",sub:"Notes: combined spinal/epidural + GA at amputation to block wind-up. "+'<span class=upd>update</span>'+" Evidence is conflicting — RCTs of pre-emptive epidural show no reliable long-term prevention; regional blocks help acute stump pain and reduce opioids (VeraHealth)"},
+  {t:"Treatment",sub:"Mirror therapy, graded motor imagery, prosthesis optimisation, desensitisation, psychology · gabapentinoids, TCAs/SNRIs, ketamine/memantine (specialist) · targeted muscle reinnervation / neuroma surgery, neuromodulation if refractory"},
+  {t:"Cancer pain syndromes",c:[
+   {t:"Bone metastases",sub:"Commonest cancer pain; NSAIDs + opioids; single-fraction RT relieves pain in most patients (notes 80–90%); bisphosphonates/denosumab; vertebroplasty"},
+   {t:"Metastatic epidural spinal cord compression",sub:"Back pain (often worse lying/at night) → weakness, sensory level, sphincter loss. Emergency: dexamethasone, WHOLE-spine MRI, then surgery + RT (Patchell 2005: surgery + RT kept more patients walking than RT alone) or RT alone if unfit"+A},
+   {t:"Treatment-related",sub:"Post-LP/post-dural puncture headache · mucositis · chemo neuropathy (taxanes, platinum, vinca) · radiation plexopathy, myelopathy, enteritis · post-surgical (post-mastectomy, post-thoracotomy)"},
+   {t:"Post-dural puncture headache",sub:"Orthostatic headache within days; lie flat, fluids, caffeine, simple analgesia; epidural blood patch if severe/persistent"+W+" Notes give paracetamol 1 g every 3 h = 8 g/day — unsafe. Max 1 g every 6 h, ≤ 4 g/day (≤ 3 g if liver risk) (VeraHealth)"},
+   {t:"Leptomeningeal carcinomatosis",sub:"Headache, multiple cranial neuropathies, radicular pain; MRI + CSF cytology"},
+   {t:"Batson's venous plexus",sub:"Valveless vertebral venous plexus → spread of prostate/breast cancer to the spine"+W+" notes spell it 'Baxton'"}]}
+ ]},
+
+ {t:"14 · Pain assessment & perioperative pain",color:"#2b6a6e",c:[
+  {t:"History mnemonics",sub:"SOCRATES (Site, Onset, Character, Radiation, Associated, Timing, Exacerbating/relieving, Severity) or OPQRSTU (Onset, Provoking/palliating, Quality, Region/radiation, Severity, Time/treatment, Understanding/impact)"},
+  {t:"Biopsychosocial impact",sub:"Social & recreational activity, mood, relationships, work, sleep, exercise; ADLs (bathe, dress, toilet, feed) and IADLs (shop, transport, meals, finances, medication)"},
+  {t:"Associated symptoms",sub:"Stiffness/swelling, cramps, colour/temperature change, sweating, skin-hair-nail changes (think CRPS), weakness, positive (dysaesthesia) or negative (numbness) sensory signs"},
+  {t:"Unidimensional scales",c:[
+   {t:"VAS",sub:"10 cm line, no pain → worst imaginable; score in mm"},
+   {t:"NRS",sub:"0–10 (verbal = VNRS); 1–3 mild, 4–6 moderate, 7–10 severe"},
+   {t:"VRS",sub:"5 adjectives: none, mild, moderate, intense, maximum"},
+   {t:"Wong-Baker FACES",sub:"Children ≥ 3 y and adults with communication problems; 0–10 in steps of 2"},
+   {t:"Choice",sub:"Can communicate → VRS/NRS/VAS; cannot → faces or observational scale"}]},
+  {t:"Multidimensional / observational",c:[
+   {t:"McGill Pain Questionnaire",sub:"Sensory, affective, evaluative descriptors; complex → rarely used clinically"},
+   {t:"Abbey Pain Scale",sub:"Dementia/non-verbal: 6 items (vocalisation, face, body language, behaviour, physiology, physical changes) 0–3 each → 0–2 none, 3–7 mild, 8–13 moderate, ≥ 14 severe (pragmatic cut-offs)"},
+   {t:"PAINAD",sub:"Advanced dementia: breathing, vocalisation, face, body language, consolability → 0–10"},
+   {t:"CPOT",sub:"ICU intubated/sedated: face, body movement, muscle tension, ventilator compliance or vocalisation → 0–8; > 2 suggests pain"},
+   {t:"Humanitas practice",sub:"NRS, Wong-Baker and PAINAD"}]},
+  {t:"Special populations",sub:"Elderly (undertreated: fear of interactions/opioids; dementia → behavioural cues: grimacing, vocalising, ↑ BP, HR, pupils) · cancer (severity underestimated) · children (family cohesion) · culture · ICU procedural pain · chronic pain syndromes (CRPS, sickle cell, fibromyalgia)"},
+  {t:"Italy 'Hospital without pain' (2001)",sub:"Focus on pain, staff training, public awareness. Law 38/2010 made pain recording in the chart mandatory"+A},
+  {t:"Perioperative pain",sub:"Post-op pain is not inevitable; poorly controlled acute pain → persistent post-surgical pain in 10–50%. Goals: relieve suffering, early mobilisation, shorter stay, satisfaction"},
+  {t:"Multimodal analgesia",sub:"Combine paracetamol + NSAID + regional/local anaesthesia ± adjuvants (ketamine, gabapentinoid, dexamethasone) to minimise opioids; plus non-drug: psychological (relaxation, CBT, music, distraction), physical (heat/cold, exercise, massage, positioning), alternative (acupuncture, TENS)"}
+ ]},
+
+ {t:"15 · Chronic pain & fibromyalgia (6th-year lesson 2)",color:"#9c2f6b",c:[
+  {t:"Chronic pain — definition",sub:"Pain that persists past normal healing time, losing the warning function; > 3 months (notes: 3–6, 3 is enough)"},
+  {t:"ICD-11 classes",sub:"CHRONIC PRIMARY pain: not explained by a disease/damage process, with distress or disability (fibromyalgia = chronic widespread pain) · CHRONIC SECONDARY pain: from persistent inflammation, structural change (osteoarthritis — more load/weight, more pain; spondylosis; after injury) or nervous system disease (Parkinson's, MS, peripheral neuropathy). Primary and secondary can coexist"+'<span class=upd>update</span>'},
+  {t:"Articular vs non-articular",sub:"ARTICULAR: OA, RA · NON-ARTICULAR generalised: FIBROMYALGIA (commonest), chronic fatigue syndrome, multiple bursitis-tendinitis (no tender points, responds to local injections, less impact on QoL) · regional: tendinitis, bursitis, nerve/vascular entrapment, flat foot, regional myofascial pain"},
+  {t:"Pain types (rheumatology view)",sub:"NOCICEPTIVE (tissue damage/inflammation, e.g. RA) · NEUROPATHIC (lesion of somatosensory system, nerve territory, e.g. carpal tunnel, zoster) · NOCIPLASTIC/functional (altered processing, no tissue or nerve lesion, widespread, many dermatomes — fibromyalgia) · MIXED (RA + FM overlap is common)"},
+  {t:"Glossary",sub:"NOCIPLASTIC: pain from altered nociception with no tissue damage or somatosensory lesion (IASP 2017) · CENTRAL SENSITISATION: CNS amplification, 'memory of pain' · TEMPORAL SUMMATION: repeated stimuli feel progressively worse (tender point 18 hurts more than point 2 — distract the patient) · DYSAESTHESIA · SMALL-FIBRE NEUROPATHY (Aδ/C; skin biopsy often inconclusive and doesn't change treatment) · DYSAUTONOMIA (tachycardia, syncope, OH; POTS patients often have FM) · CATASTROPHISING (pain seen as terrible/intolerable; patients don't die of pain but of inactivity, depression, obesity)"},
+  {t:"Definitions check"+W,sub:"The notes describe allodynia as 'a reduced threshold' and hyperalgesia as 'reduced pain threshold'. IASP: ALLODYNIA = pain from a normally NON-painful stimulus; HYPERALGESIA = MORE pain from a normally painful stimulus (VeraHealth)"},
+  {t:"Chronification",sub:"Pain generator (accident, injury) → recurrence → functional neuroplasticity → pain becomes a disease. Stage 1 acute localised → 2 changing characteristics → 3 medical entity. Cytokines (TNF-α, IL-6, IL-1β), astrocytes and DRG macrophages implicated; depression is IL-6 linked and bidirectional with pain"},
+  {t:"Inflammation?"+W,sub:"Notes: 'inflammation is not involved in chronic pain' — too absolute (the same notes list chronic pain from persistent inflammation). FM has no inflammatory lesion or biomarker, but low-grade neuro-immune mechanisms may contribute (VeraHealth)"},
+  {t:"Risk factors & epidemiology",sub:"Female, older age, low socioeconomic status, culture, job factors, abuse/violence, anxiety/depression (bidirectional) · notes: 40–50% have chronic pain at some point; ~20% at 20 y → ~80% at 70 y · US veterans: 44% chronic pain · Italian SF-36 study: physical AND mental QoL impaired · avoid endless specialist referrals without a diagnosis"},
+  K("Fibromyalgia — who & why",[
+    ['nb','Key',["Commonest cause of chronic widespread non-articular pain; prevalence 2–5% (notes); age 35–60","Risk: female, RA/SLE, family history, insomnia (doubles risk), depression/anxiety, inactivity, obesity (overweight women +60–70%); exercise protective","Triggers: car accident, surgery, infection, divorce/bereavement, sexual abuse (~1/3), assault; or none","Mechanism (hypothetical): CNS-generated pain; psychological trauma → limbic circuits, physical trauma → central sensitisation; HPA axis + sympathetic activation → vasoconstriction, muscle fatigue, hyperalgesia, sleep dysfunction, 'fibro fog'"]],
+    ['ci','Check',[W+" Notes say women 10× more often in one place and 'twice the risk' in another. With modern symptom-based criteria the ratio is ≈ 2–3 : 1; ~10:1 came from the old tender-point criteria (VeraHealth)"]]]),
+  K("Fibromyalgia — clinical picture",[
+    ['se','Signs',["Widespread pain (97.6%), neck and low back pain in almost all; 'everywhere'; SUITCASE SIGN (pile of normal tests)","Fatigue, morning stiffness, UNREFRESHING sleep, cognitive 'fog'","Non-dermatomal paraesthesia of hands/feet, tension/migraine headache, TMJ pain/bruxism","Sicca, blurred vision, vasomotor rhinitis, Raynaud (all with negative work-up)","IBS-like symptoms, dysmenorrhoea, urinary urgency, vulvodynia, hypotension/syncope","Depression/anxiety 25–65%, panic → non-cardiac chest pain, dyspnoea"]],
+    ['nb','Note',["Overlaps: RA/SLE in 20–30% (pain persists in remission), chronic back pain, IBS, TMJ disorder, PTSD (21% of PTSD patients)","Social cost: job loss, divorce 2–3× more"]]]),
+  K("Fibromyalgia — 18 tender points (9 pairs)",[
+    ['nb','Points',["Occiput (suboccipital insertions) · low cervical (anterior C5–C7) · trapezius (mid upper border) · supraspinatus (above medial scapular spine) · 2nd rib (costochondral junction) · lateral epicondyle (2 cm distal) · gluteal (upper outer quadrant) · greater trochanter (posterior) · knee (medial fat pad)"]],
+    ['nb','Note',["Pressure ≈ 4 kg/cm² (examiner's nail bed blanches); no longer required for diagnosis but still useful clinically"]]]),
+  K("Fibromyalgia — diagnosis",[
+    ['tx','Approach',["CLINICAL: history + exam + LIMITED tests to exclude mimics; patients see 2–4 doctors over ~2 years before diagnosis — explain it clearly","Baseline: FBC, ESR/CRP, TSH; CK if weakness/myopathy suspected"+A+V,"Exclude by context: hypothyroidism, polymyositis/myopathy (statins), PMR (> 50 y, high ESR), RA/SLE/SpA, radiculopathy or neuropathy (dermatomal paraesthesia), vitamin D deficiency"+A,"No broad autoimmune panels or MRI unless a specific disease is suspected"]],
+    ['st','Step',["ACR 1990 (classification): widespread pain > 3 months (left + right, above + below waist, axial) + ≥ 11/18 tender points","ACR 2010: WPI ≥ 7 + SSS ≥ 5, OR WPI 3–6 + SSS ≥ 9; ≥ 3 months; no other explanation","ACR 2016 revision: generalised pain in ≥ 4 of 5 regions + WPI ≥ 7/SSS ≥ 5 or WPI 4–6/SSS ≥ 9; FM can coexist with other diagnoses"+P,"AAPT 2019: pain in ≥ 6 of 9 sites + moderate–severe sleep problems OR fatigue, ≥ 3 months"+P]],
+    ['nb','Scores',["WPI 0–19 painful areas in the last week (shoulder girdles, upper/lower arms, hips, upper/lower legs, jaw, chest, abdomen, upper/lower back, neck)","SSS 0–12: fatigue + unrefreshed waking + cognitive symptoms (0–3 each) + somatic symptom burden (0–3)"]],
+    ['ci','Check',[W+" The notes call the WPI/SSS criteria 'AAPT 2010' — they are the ACR 2010 criteria; AAPT (2019) is different. Thresholds are ≥ 7 and ≥ 5, not > (VeraHealth)",W+" 'Repeat TSH every 6 months' has no guideline basis — repeat only if abnormal or new symptoms (VeraHealth)"]]]),
+  K("Fibromyalgia — treatment (EULAR 2016)",[
+    ['st','Step',["1. EDUCATION (most important: real, not degenerative, normal life expectancy, unlikely to resolve completely) + EXERCISE (only 'strong for': graded, low-impact aerobic — walking, swimming, yoga — + strength) + sleep hygiene","2. Non-responders, tailored: CBT/psychological therapy (mood, coping), drugs (severe pain or sleep problems), multimodal rehab (severe disability)","Harmless complementary therapies acceptable (placebo effect); benefits take months — regular follow-up"]],
+    ['tx','Drugs',["Weak for: LOW-DOSE AMITRIPTYLINE, DULOXETINE/milnacipran, PREGABALIN, TRAMADOL"+P,"Not recommended: NSAIDs, SSRIs, MAOIs (no efficacy) · STRONG AGAINST: strong opioids, corticosteroids"+P+V,"Paracetamol: listed in notes, but not an EULAR fibromyalgia recommendation"+V]],
+    ['s','Dose',["Amitriptyline 10–25 mg at night"+A,"Duloxetine 30 → 60 mg/day"+A,"Pregabalin 75 mg bid → 300–450 mg/day"+A]],
+    ['se','SE',["Amitriptyline: anticholinergic, sedation, weight gain, orthostatism, QT","Duloxetine: nausea, ↑ BP, hyponatraemia, sexual dysfunction, serotonin syndrome","Pregabalin: dizziness, somnolence, oedema, weight gain, misuse","Tramadol: nausea, dizziness, seizures, serotonin syndrome, dependence"]],
+    ['ci','Check',[W+" Notes call gabapentin/pregabalin 'α2-agonists' — they are α2δ calcium-channel ligands (clonidine is the α2-agonist)",W+" Notes call tramadol a 'muscle relaxant' — it's a weak μ-opioid + serotonin/noradrenaline reuptake inhibitor","Vitamin D deficiency association unproven as cause"]]]),
+  K("Chronic fatigue syndrome / ME",[
+    ['nb','Key',["Overlaps with FM (70% of FM patients meet CFS criteria); severe, often incapacitating fatigue + pain, poor sleep, cognitive problems, sore throat, tender nodes, chemical sensitivity","ABRUPT onset, often after a viral/flu-like illness or stress (FM is usually gradual)","Hallmark: POST-EXERTIONAL MALAISE (delayed worsening after effort)"+A+V]],
+    ['tx','Tx',["Energy management/PACING within the patient's limits; symptom treatment; CBT as support"+V]],
+    ['ci','Check',[U+" Notes: 'treatment coincides with FM' — NICE NG206 (2021) advises AGAINST graded exercise therapy / fixed incremental exercise in ME/CFS, unlike FM (VeraHealth)"]]])
+ ]},
+
+ {t:"16 · Syllabus checklist",color:"#555b63",c:[
+  {t:"Glucocorticoids (6th)",sub:"Full drug topic (doses, side effects, tapering, adrenal insufficiency, GIOP, rheumatology uses) is in the separate GLUCOCORTICOIDS map"},
+  {t:"Pain pathways & physiology",sub:"Branch 10 ✓ (PAIN parts 1–2; part 1 re-checked 4 Dec)"},
+  {t:"Nociceptive vs neuropathic",sub:"Branches 1 and 3 ✓"},
+  {t:"WHO ladder & drug families",sub:"Branches 2, 4–6 ✓"},
+  {t:"Visceral pain syndromes",sub:"Branch 1 ✓ (added)"},
+  {t:"Acute vs chronic syndromes · phantom limb · cancer pain",sub:"Branches 1, 3 and 13 ✓"},{t:"Neuropathic / peripheral pain",sub:"Branch 12 ✓ (Peripheral Pain part 2). Peripheral Pain part 1 (vascular, muscle, joint pain) NOT uploaded yet"},{t:"Anaesthetics",sub:"Branch 11 ✓"},{t:"Pain assessment & scales",sub:"Branch 14 ✓"},{t:"Back pain",sub:"Separate Back Pain mind map"},
+  {t:"6th year — chronic pain & FIBROMYALGIA",sub:"Branch 15 ✓ (Lesson 2: chronic pain classification, fibromyalgia, CFS)"},
+  {t:"6th year — glucocorticoids",sub:"Side effects of chronic steroids are asked in the exam: see dexamethasone card (hyperglycaemia, psychosis, myopathy) + osteoporosis, infection, adrenal suppression, Cushing features"+' <span class=add>†</span>'},
+  {t:"Exam reminder",sub:"Know the main side effects of every drug you mention"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

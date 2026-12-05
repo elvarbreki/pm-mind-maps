@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glucocorticoids Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Glucocorticoids</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. PMR, taper, GIOP, pulse)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={bg:"#5b4bc4",pk:"#2f5fa8",mech:"#2b7a8c",se:"#c0262d",bone:"#c2412d",inf:"#8e2a6e",ai:"#c77d0a",mon:"#555b63",arth:"#1f8a70",pmr:"#0f7a4a",sle:"#a83279",vasc:"#6b4fa0",reg:"#3d6b2e",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+
+const DATA={t:"GLUCOCORTICOIDS",sub:"Motta slides 3 Dec 2026 + Selmi lecture 11 Dec 2025 (6th year) · the drug you will prescribe most · 0.5% of the population (1.5% of women > 55) are on GCs · RULES: only when needed, LOWEST effective dose, SHORTEST time, MORNING dosing, TAPER after prolonged use, MONITOR side effects, COUNSEL, never stop abruptly · in this map: S = what it is/does · Dx = how to assess/monitor · Tx = how to use/prevent · ! = side effects/pitfalls",c:[
+
+ {t:"1 · Background & classification",color:C.bg,c:[
+  {t:"History",sub:"1948 first use in RA (Hench, Mayo) → 1950 Nobel Prize to Hench, Kendall and Reichstein for adrenal cortex hormones"},
+  {t:"Corticosteroids",sub:"Cholesterol-derived adrenal cortex hormones: GLUCOCORTICOIDS (cortisol) and MINERALOCORTICOIDS (aldosterone) — activities overlap; synthetic GCs (prednisolone, methylprednisolone, dexamethasone) keep GC activity and lose salt-retaining activity"},
+  {t:"Cortisol",sub:"Main endogenous GC; marked circadian rhythm (peak early morning); ↑ in stress · ~20 mg/day physiological ≈ 5 mg prednisone"},
+  K("Equivalent doses (memorise)",
+   ["SHORT (8–12 h): HYDROCORTISONE 20 mg (GC 1, MC 1 → adrenal insufficiency) · cortisone 25 mg","INTERMEDIATE (12–36 h): PREDNISONE / prednisolone 5 mg (GC 4, MC 0.8) · METHYLPREDNISOLONE 4 mg (GC 5, minimal MC) · triamcinolone 4 mg (MC 0)","LONG (36–72 h): DEXAMETHASONE 0.75 mg (GC 30, minimal MC — no water retention; cerebral oedema) · betamethasone 0.6 mg","FLUDROCORTISONE: GC 10–15, MC 125–150 → aldosterone replacement"],
+   [],[],
+   ["Prednisone is a prodrug activated in the liver to prednisolone"+A]),
+  K("Dose categories (Buttgereit 2002)",
+   ["LOW ≤ 7.5 mg prednisone-eq/day · MEDIUM > 7.5–30 · HIGH > 30–100 · VERY HIGH > 100 · PULSE ≥ 250 mg/day for 1 or a few days"],
+   [],[],
+   ["Toxicity gradient: < 5 mg/day benefits usually outweigh risks · 5–10 mg patient factors decide · > 10 mg risks usually outweigh benefits (Palmowski & Buttgereit 2020)"])]},
+
+ {t:"2 · Routes & pharmacology",color:C.pk,c:[
+  {t:"Routes",sub:"PARENTERAL: emergencies, high doses, malabsorption (e.g. lupus enteritis) · ORAL: chronic therapy · LOCAL: intra-articular (joints), inhaled (asthma), topical (skin) — high local concentration, less systemic exposure"},
+  {t:"Absorption of injected GCs",sub:"Hydrocortisone salts IM: minutes · less soluble esters: ~1 h · cortisone acetate slower · triamcinolone slowest (depot) · intra-articular absorption variable"},
+  {t:"Topical absorption depends on",sub:"Body site, skin integrity, stratum corneum thickness, vehicle, OCCLUSION"},
+  {t:"Metabolism",sub:"11β-HSD1 activates (cortisone → cortisol) in liver/tissues; 11β-HSD2 inactivates (kidney, placenta — protects the mineralocorticoid receptor and the fetus)"+A},
+  {t:"Timing",sub:"Morning dose mimics the circadian peak and causes less HPA suppression"}]},
+
+ {t:"3 · Mechanisms of action",color:C.mech,c:[
+  {t:"Genomic (slow, hours)",sub:"GC binds cytosolic GC receptor → nucleus → TRANSACTIVATION of anti-inflammatory genes (annexin-1, IκB) and TRANSREPRESSION of NF-κB/AP-1 → ↓ cytokines (IL-1, IL-6, TNF), COX-2, adhesion molecules · GCs regulate ~20% of the genome · main mechanism of anti-inflammatory/immunosuppressive effects"},
+  {t:"Non-genomic (fast, minutes)",sub:"Membrane receptors and physicochemical membrane effects at HIGH doses → basis of rapid PULSE therapy"},
+  {t:"Effects on immune cells",sub:"↓ leukocyte traffic to inflamed sites (neutrophilia from demargination, lymphopenia, eosinopenia"+A+") · ↓ immune-cell function (T cells, macrophages, dendritic cells) · ↓ humoral mediators"},
+  {t:"In RA",sub:"↓ macrophage and FLS activation, ↓ Th1/Th17 cytokines, B-cell apoptosis, M2-like macrophage polarisation; on bone: ↓ osteoblast differentiation, ↑ RANKL, ↓ OPG"},
+  {t:"Prostaglandins"+W,sub:"Slide: 'GCs only inhibit COX-2 and not COX-1'. GCs don't inhibit COX enzymes directly (that's NSAIDs): they suppress COX-2 INDUCTION and phospholipase A2 via annexin-1 (VeraHealth)"}]},
+
+ {t:"4 · Side effects (the dark side)",color:C.se,c:[
+  {t:"Rule",sub:"Dose-, duration-, disease-, phase- and comorbidity-dependent · learn them by system"},
+  {t:"Endocrine/metabolic",sub:"Hyperglycaemia/diabetes (insulin resistance, ↑ gluconeogenesis, β-cell dysfunction — typically afternoon/evening hyperglycaemia"+A+") · dyslipidaemia · weight gain, CUSHINGOID features (moon face, buffalo hump, truncal obesity) · growth suppression in children · ADRENAL SUPPRESSION · hypogonadism (amenorrhoea, ↓ libido)"},
+  {t:"Cardiovascular/renal",sub:"Hypertension, Na/fluid retention, oedema, hypokalaemia (MC effect)"+A+", ↑ CV events, heart failure, thrombosis"},
+  {t:"Musculoskeletal",sub:"OSTEOPOROSIS/fractures (vertebral, early, even at low dose) · AVASCULAR NECROSIS (femoral head) · MYOPATHY (proximal, painless, normal CK"+A+"; hard to distinguish from the disease)"},
+  {t:"GI",sub:"Gastritis, peptic ulcer/bleeding mainly WITH NSAIDs, perforation (masked peritonitis"+A+"), fatty liver, pancreatitis"},
+  {t:"Skin",sub:"Atrophy, purple striae (rubrae), bruising/purpura, delayed wound healing, acne, hirsutism/hypertrichosis, hair loss"},
+  {t:"Neuropsychiatric",sub:"Insomnia, mood changes, euphoria, depression, anxiety, akathisia, psychosis, delirium, cognitive impairment"},
+  {t:"Eye",sub:"Posterior subcapsular CATARACT, GLAUCOMA (↑ IOP), central serous chorioretinopathy, ocular infections"},
+  {t:"Immune",sub:"Infections (incl. opportunistic, latent TB/HBV/zoster reactivation), masked fever/inflammation"+A}]},
+
+ {t:"5 · Bone & muscle (GIOP)",color:C.bone,c:[
+  {t:"Mechanism",sub:"↓ osteoblast proliferation/matrix (↓ Wnt, BMP; ↑ DKK1, sclerostin) · osteocyte APOPTOSIS · early ↑ resorption (↑ RANKL, ↓ OPG), long-term ↓ osteoclastogenesis → low turnover · muscle: ↓ protein synthesis (↓ IGF-1/mTOR), ↑ degradation (FOXO1, myostatin)"},
+  {t:"No safe dose",sub:"No consensus on a safe daily or cumulative dose for bone · fracture risk rises within 3–6 months"+A},
+  {t:"Fracture risk factors (NEJM 2018)",sub:"GC: > 7.5 mg/day, cumulative > 5 g, current/recent (< 3 mo) use, myopathy (falls), hypogonadism · disease: RA, AS, IBD, PBC · patient: age > 55, white, female, menopause, smoking, alcohol > 2 units/day, T-score < −1.5, falls, endocrine disease, malabsorption, BMI < 18.5, previous fracture"},
+  K("Assessment & treatment",
+   [],
+   ["ACR 2022: anyone starting ≥ 2.5 mg/day for > 3 months → fracture risk assessment ASAP: clinical history, BMD (DEXA) + vertebral fracture assessment or spine X-ray, FRAX if ≥ 40 y (GC-adjusted)"+P],
+   ["All: calcium + vitamin D (cholecalciferol/calcifediol), exercise, stop smoking, fall prevention, ADHERENCE","ACR 2022: medium/high risk → bisphosphonate (oral or IV), denosumab or PTH analogue by shared decision; anabolic (teriparatide) first in high/very-high risk"+P+V,"ITALY — AIFA Nota 79 (slide): primary prevention if ≥ 5 mg/day for > 3 months (postmenopausal women, men ≥ 50): 1st alendronate/risedronate/zoledronate, 2nd denosumab · secondary prevention (≥ 1 fracture + > 12 months ≥ 5 mg): 1st TERIPARATIDE, 2nd denosumab/zoledronate"],
+   ["Bisphosphonates: oesophagitis (upright 30 min), hypocalcaemia, jaw osteonecrosis, atypical femoral fracture · denosumab: rebound fractures if stopped without bisphosphonate follow-on"+A+" · teriparatide: hypercalcaemia, orthostatic hypotension"+A])]},
+
+ {t:"6 · Infections, GI, CV, mental health",color:C.inf,c:[
+  {t:"Infection risk",sub:"> 10 mg/day long-term → > 2× serious infections; small but real risk even ≤ 5 mg/day"},
+  K("Prevention (slide: Chastain 2024)",
+   [],[],
+   ["LATENT TB: screen (IGRA preferred) if ≥ 15 mg prednisone-eq for ≥ 28 days, ideally before starting","PJP: TMP-SMX prophylaxis if ≥ 15 mg for ≥ 14–28 days, or lower dose with risk factors (lymphopenia, other immunosuppressants, lung disease, older age, pulse therapy) — 80/400 mg daily or 3×/week","HBV serology before high-dose/long therapy"+A,"Herpes zoster: recombinant zoster vaccine (non-live, Shingrix), ideally before GCs","Strongyloides: serology/stool if lived > 6 months in endemic areas (hyperinfection risk)","Cryptococcus: serum CrAg if symptomatic and at risk"],
+   ["VeraHealth: thresholds vary between guidelines (PJP often quoted ≥ 20 mg ≥ 4 weeks + another risk factor) — know the slide values for the exam","TMP-SMX SE: rash/SJS, hyperkalaemia, cytopenias, ↑ creatinine","Avoid LIVE vaccines on ≥ 20 mg for ≥ 2 weeks"+A]),
+  K("GI and PPI",
+   ["GC alone: ~40% ↑ odds of GI bleeding/perforation, mostly in HOSPITALISED patients"],
+   [],
+   ["PPI ONLY if concomitant NSAID (debated with low-dose aspirin) or high ulcer risk (previous ulcer, H. pylori) — GC alone is NOT an indication"],
+   ["PPI SE: headache, diarrhoea, nausea; rash, interstitial nephritis; low B12 and Mg; osteoporosis/fractures; pneumonia; C. difficile"]),
+  {t:"Cardiovascular",sub:"Dose-dependent ↑ hypertension, dyslipidaemia, diabetes, MI, heart failure, stroke · manage risk factors (EULAR CV recommendations), salt restriction"},
+  {t:"Mental health",sub:"Mood and sleep disturbance, psychosis, suicidal behaviour risk in cohorts (Lagerberg 2025) · ask about history of psychiatric disease"}]},
+
+ {t:"7 · Adrenal insufficiency & tapering",color:C.ai,c:[
+  {t:"Pathogenesis",sub:"Exogenous GC → negative feedback on hypothalamus (↓ CRH) and pituitary (↓ ACTH) → corticotroph atrophy + ADRENOCORTICAL atrophy (fasciculata/reticularis) → ↓ cortisol and adrenal androgens · ALDOSTERONE PRESERVED (renin–angiotensin) → no hyperkalaemia, no salt craving (vs primary AI)"+A},
+  {t:"At risk",sub:"> 3–4 weeks at doses above physiological (> 15–25 mg hydrocortisone ≈ > 4–6 mg prednisone); any route incl. intra-articular, inhaled high dose, topical potent · 20% of rheumatic patients relapse during tapering (disease flare vs AI vs GC withdrawal syndrome)"},
+  K("Tapering (Ornetti 2025, ESE/ES 2024)",
+   [],
+   ["Option 1: gradual taper + watch clinical signs · Option 2: MORNING SERUM CORTISOL (8–9 a.m., ≥ 24 h after last dose) once at physiological dose"+P],
+   ["Faster taper while supraphysiological, slower near physiological doses"+P,"Cortisol < 150 nmol/L → continue GC, retest in a few months · 150–300 → continue, retest in weeks ± dynamic (ACTH/Synacthen) test · > 300 → stop GC"+P+V,"No adrenal testing while the disease still needs supraphysiological doses"+V],
+   ["SICK-DAY RULES: double/triple dose with fever/illness, IM/IV hydrocortisone if vomiting; steroid emergency card; stress dose for surgery"+V,"ADRENAL CRISIS: hypotension, vomiting, abdominal pain, confusion, hyponatraemia, hypoglycaemia → hydrocortisone 100 mg IV/IM immediately + saline"+A,"GC withdrawal syndrome: myalgia, fatigue, mood change despite adequate cortisol"])]},
+
+ {t:"8 · Local GCs & monitoring",color:C.mon,c:[
+  K("Intra-articular injections",
+   ["Reduce inflammation and pain, improve function, aid rehab, bridge to surgery · knee OA flare with effusion, gout, CPPD, RA residual joints, sacroiliac/enthesitis in SpA"],
+   ["Exclude SEPTIC arthritis first (aspirate); don't inject an undiagnosed swollen knee"],
+   ["Aseptic technique; warfarin with therapeutic INR need NOT be stopped","Avoid within 3 months (especially 1 month) of planned joint replacement","Hand OA: generally not, except painful interphalangeal joints"],
+   ["Local: post-injection flare 2–25%, skin atrophy/hypopigmentation, tendon rupture < 1%, septic arthritis very rare (0.0003–0.04%) · systemic: flushing, vasovagal, headache, HYPERGLYCAEMIA (diabetics monitor 2–7 days), adrenal suppression (consider adrenal crisis if hypotensive)"]),
+  {t:"Topical GCs",sub:"Skin atrophy, striae, telangiectasia, purpura, perioral dermatitis, steroid acne/rosacea, masked infection (tinea incognito), hypopigmentation, rebound flare · systemic if potent/large area/occlusion: Cushing, HPA suppression, hyperglycaemia, cataract/glaucoma (eyelids)"},
+  {t:"EULAR monitoring (van der Goes 2010)",sub:"At START: BP, weight/height, fasting glucose, lipids, Na/K, ankle oedema, BMD (DEXA) ± spine X-ray, fracture history, eye check if risk factors (family glaucoma, high myopia, diabetes), mood · DURING: BP, glucose, weight, infections, peptic symptoms/Hb, fractures · ACTH test after stopping if suspected AI"}]},
+
+ {t:"9 · GCs in arthritis",color:C.arth,c:[
+  K("Rheumatoid arthritis (EULAR 2022, ACR 2021)",
+   [],[],
+   ["SHORT-TERM GC when starting/changing csDMARD (MTX first), then taper and STOP as fast as feasible — predefined taper, off within 3 MONTHS","Can't stop GC = DMARD regimen inadequate → escalate","Stop GC when moving to bDMARD","Flares: preferably INTRA-ARTICULAR; not a substitute for escalation","ACR: csDMARD WITHOUT long-term (≥ 3 mo) GC strongly preferred"],
+   ["Counterpoint (Boers 2023): low-dose GC (5–10 mg) is disease-modifying and acceptably safe in trials; ≥ 6-month bridging may give lasting benefit"]),
+  {t:"Psoriatic arthritis (GRAPPA 2021)",sub:"Conditional: oral GC and IA GC for peripheral arthritis; GC injections for dactylitis, enthesitis (extreme caution), SIJ · systemic GCs may flare psoriasis on withdrawal"+A},
+  {t:"Axial SpA (ASAS-EULAR 2022)",sub:"NO long-term systemic GC for axial disease · local injections (US-guided) for SIJ, enthesitis, peripheral arthritis — see Back Pain map branch 7"},
+  K("Gout flare (EULAR 2016)",
+   [],[],
+   ["First line (start within 12 h): COLCHICINE 1 mg then 0.5 mg 1 h later and/or NSAID and/or PREDNISOLONE 30–35 mg/day for 3–5 days, or aspiration + IA steroid","Oral prednisone 5 days ≈ naproxen/indomethacin for pain; lower short-term toxicity (RR 0.53)"],
+   ["Colchicine SE: diarrhoea, myotoxicity, interactions (clarithromycin, statins), reduce in CKD"+A]),
+  K("CPP crystal arthritis (EULAR 2011, Pascart 2024)",
+   [],[],
+   ["ACUTE monoarticular: exclude septic arthritis → ice, rest, aspiration + IA long-acting steroid · poly/comorbid: colchicine 1.5 mg day 1 + 1 mg day 2; if eGFR < 30 → PREDNISONE 30 mg/day for 2 days; uncontrolled diabetes/HTN/HF + CKD → anakinra 100 mg × 3 days","CHRONIC: NSAID ± PPI and/or colchicine 0.5–1 mg/day, low-dose GC, MTX 15 mg/week, HCQ; refractory → tocilizumab/anakinra","Screen for hyperparathyroidism, haemochromatosis, hypomagnesaemia"],
+   null),
+  {t:"Summary in arthritis",sub:"Rapid symptom control · prevention of damage (with DMARDs) · BRIDGING until DMARDs/biologics act"}]},
+
+ {t:"10 · PMR & large vessel vasculitis",color:C.pmr,c:[
+  K("Polymyalgia rheumatica (EULAR/ACR 2015)",
+   ["GCs = CORNERSTONE: rapid response, prevent relapse · medium doses, long periods"],
+   [],
+   ["START 12.5–25 mg/day prednisone-eq (2–4 weeks)"+P,"Taper to 10 mg/day within 4–8 weeks"+P,"Remission → −1 mg every 4 weeks (or 2.5 mg every 4–8 weeks) until stop"+P,"RELAPSE: back to pre-relapse dose, taper within 4–8 weeks to the relapse dose","Steroid-sparing: MTX; tocilizumab in refractory"+A],
+   ["Relapse risk: FAST taper (main), onset < 60 y, slow onset, no shoulder involvement, systemic features, low/very high CRP, peripheral arthritis, female","77% still on GCs at 1 y, 51% at 2 y, 25% at 5 y — partly clinician reluctance to stop"]),
+  K("Giant cell arteritis / large vessel vasculitis (EULAR 2018)",
+   [],[],
+   ["Start HIGH-dose GC PROMPTLY (40–60 mg prednisone-eq) — don't wait for biopsy"+V,"CRANIAL ISCHAEMIA/visual loss → IV methylprednisolone pulse (250–1000 mg/day up to 3 days)"+V,"Rapid taper once in remission; add steroid-sparing agent (TOCILIZUMAB, MTX)"+V,"Peri-procedural high-dose GC if surgery needed in active disease"],
+   ["Tocilizumab SE: infections, GI perforation (diverticulitis), neutropenia, ↑ LFTs, masks CRP rise"+A])]},
+
+ {t:"11 · SLE & ANCA vasculitis",color:C.sle,c:[
+  K("SLE (EULAR 2023)",
+   [],[],
+   ["Dose by organ and severity; mild disease: HCQ alone may suffice","MAINTENANCE ≤ 5 mg/day prednisone; WITHDRAW when possible","IV methylprednisolone pulses 125–1000 mg/day for 1–3 days in moderate/severe disease","Early steroid-sparing agents (HCQ for all, azathioprine, MMF, belimumab, anifrolumab"+A+")"],
+   null),
+  K("Lupus nephritis",
+   [],[],
+   ["Induction: IV MP pulses then LOWER oral doses than old regimens; rapid taper (e.g. to 5 mg by 12 weeks)","With MMF or low-dose cyclophosphamide; belimumab or voclosporin add GC-sparing"],
+   null),
+  K("ANCA-associated vasculitis (EULAR 2022)",
+   [],[],
+   ["GCs = cornerstone of induction, ALWAYS with RITUXIMAB or CYCLOPHOSPHAMIDE (GPA/MPA); alone only for non-severe new EGPA","PEXIVAS: REDUCED-dose GC regimen as effective with fewer infections"+A,"MP pulses (1–3 g) only for severe renal failure / diffuse alveolar haemorrhage — weak evidence, more infections","Relapse: reintroduce at severity-appropriate dose, rapid taper; maintenance: gradual taper","Avacopan as GC-sparing in GPA/MPA"+A],
+   null),
+  K("Pulse steroid therapy",
+   ["250–1000 mg/day IV methylprednisolone for 1–3 (slide: 3–5) days · faster (non-genomic) effect, faster recovery, steroid-sparing"],
+   [],
+   ["Indications: organ/life-threatening — RPGN (SLE, ANCA, cryoglobulinaemia), pulmonary haemorrhage, rapidly progressive ILD (anti-MDA5), neurological (GCA amaurosis, neuro-SLE)"],
+   ["Caution: infection, uncontrolled HTN · SE: hypo/hypertension, seizures (SLE), mood/sleep, hyperglycaemia, infection, malignant ARRHYTHMIAS"+W+" Slide: 'do not exceed 30 min infusion rate' — meaning infuse over AT LEAST 30–60 min (never faster) (VeraHealth)"]),
+  {t:"Aims of GC therapy (van der Goes 2014)",sub:"INDUCTION (pulse; high dose e.g. 1 mg/kg/day until remission) → TAPER (slow, or rapid with GC-sparing agent) → MAINTENANCE low dose 2.5–5 mg/day (with DMARDs) · SYMPTOM relief"}]},
+
+ {t:"12 · Pregnancy & lactation",color:C.reg,c:[
+  {t:"Pregnancy (EULAR 2016/2024)",sub:"Prednisone/prednisolone: no ↑ malformations, continue at lowest dose — taper to ≤ 5 mg/day and withdraw when possible (higher doses: gestational diabetes, hypertension, pre-eclampsia, PROM"+A+") · IA/IM/IV GCs can be used when needed"},
+  {t:"Placenta",sub:"Prednisolone is largely INACTIVATED by placental 11β-HSD2 · FLUORINATED GCs (DEXAMETHASONE, BETAMETHASONE) cross → use only to TREAT THE FETUS (lung maturation, congenital heart block)"+A},
+  {t:"Lactation",sub:"GCs compatible; after prednisone > 50 mg wait 4 h before breastfeeding · IV MP pulses compatible (EULAR 2024)"},
+  {t:"Men",sub:"Prednisone/prednisolone can be continued when trying to conceive"}]},
+
+ {t:"13 · Selmi lecture: rules, pharmacology, indications",color:"#2f5fa8",c:[
+  {t:"Take-home",sub:"GCs WORK — almost every inflammatory disease improves at an adequate dose (even healthy people 'feel better'), which is exactly why they're overused · dexamethasone was the only drug to improve survival in severe COVID-19"+A},
+  {t:"7 rules (Selmi)",sub:"1 use only where there is evidence of objective benefit (acute asthma, anaphylaxis, start of chronic inflammatory disease) · 2 only when more specific therapy is unavailable/insufficient/contraindicated — always have a PLAN B (steroid-sparing) · 3 choose preparation, ROUTE and dose to maximise benefit (rash → topical, not 25 mg oral) · 4 monitor response with OBJECTIVE criteria tied to a goal · 5 give long enough but no longer · 6 STOP when maximum benefit reached, complications arise or the goal isn't met when expected · 7 monitor and inform about side effects"},
+  {t:"Terminology",sub:"Corticosteroids = adrenal cortex hormones (glucocorticoids + mineralocorticoids) → every GC is a corticosteroid, not every corticosteroid is a GC"},
+  {t:"Physiology (notes)",sub:"Cortisol production ~7–10 mg/day, up to much higher in severe stress · prednisone < 5 mg/day ≈ physiological → lower adrenal-suppression risk · peak 6–9 a.m., nadir 8 p.m.–2 a.m. → MORNING dosing (evening doses → insomnia, even in short courses) · jet lag = cortisol peak"+W+" The transcript turns 7–10 mg into a 'low/medium/high dose threshold' — the standard cut-offs are ≤ 7.5 / ≤ 30 / ≤ 100 mg prednisone-eq (Buttgereit)"},
+  {t:"Bioavailability",sub:"Oral 60–100%; some patients absorb poorly (1 in 5 on methylprednisolone/Medrol vs 1 in 12 on prednisone/Deltacortene) → switch agent if poor response"},
+  {t:"Metabolism & interactions",sub:"Hepatic CYP3A4 · INDUCERS (rifampicin, phenytoin, carbamazepine) ↓ GC effect · INHIBITORS (clarithromycin, azoles, RITONAVIR — even inhaled/IA triamcinolone or fluticasone → iatrogenic Cushing/adrenal suppression) ↑ effect"+A},
+  {t:"Mechanisms (Selmi)",sub:"Genomic transactivation via GRE (slow) · transrepression of NF-κB/AP-1 → ↓ TNF, IL-1, IL-6, COX-2 · annexin-1 → ↓ PLA2 → ↓ eicosanoids · MAPK phosphatase-1 · NON-genomic rapid effects (PI3K → eNOS) explain emergency/pulse efficacy; receptors saturated at ~100–200 mg prednisolone · short-term mechanism largely not understood"},
+  {t:"Routes (Selmi)",sub:"IV/parenteral: pulses, high doses, need for 100% bioavailability · ORAL: chronic therapy (IV/IM chronic only if dysphagia or expected non-adherence) · LOCAL (topical, IA, inhaled): reduced but NOT zero systemic absorption"},
+  {t:"Special scenarios",sub:"OBESITY: dose on IDEAL body weight · PREGNANCY: betamethasone (Bentelan)/dexamethasone cross the placenta (fetal lung maturation); prednisone/prednisolone inactivated · LACTATION: small amounts in milk"},
+  {t:"Indications",sub:"INFLAMMATORY/allergic/pulmonary/rheumatic: IV in acute hospital settings (anaphylaxis, severe allergy, severe COPD, macrophage activation syndrome, acute rejection); oral short courses (urticaria, COPD, mild allergy); inhaled (asthma, COPD, rhinosinusitis); topical (eczema) · ENDOCRINE: adrenal insufficiency (physiological replacement), congenital adrenal hyperplasia, dexamethasone suppression tests for Cushing · EMERGENCIES: asthma/COPD exacerbation, anaphylaxis, MAS, Addisonian crisis, COVID-19; septic shock debated"},
+  {t:"Spinal shock?"+W,sub:"Notes list 'spinal shock' among GC emergencies — high-dose methylprednisolone for acute spinal cord injury (NASCIS) is no longer routinely recommended because of infection/GI risk and doubtful benefit"},
+  {t:"GC allergy",sub:"Rare, overestimated; possible risk with asthma, renal transplant; mostly hydrocortisone and methylprednisolone (succinate esters"+A+"), cross-reactivity debated · desensitisation if IgE-mediated (urticaria, angioedema, bronchospasm, anaphylaxis)"}
+ ]},
+
+ {t:"14 · Selmi lecture: evidence by disease & side-effect numbers",color:"#8e2a6e",c:[
+  K("Pulses (Selmi)",
+   ["IV methylprednisolone 250–1000 mg/day for 3–5 days (others 1–3); little difference in toxicity between 250 and 1000 mg"],
+   [],[],
+   ["SE: myalgia, METALLIC taste, infection, hypo/hypertension (mechanism: MR activation, RAAS, ↑ α1-receptor sensitivity), seizures (SLE), insomnia, hyperglycaemia, arrhythmia (infuse slowly)"]),
+  K("SLE",
+   [],[],
+   ["Induction: mild–moderate 0.35–0.5 mg/kg/day oral; severe/life-threatening 1 mg/kg/day or IV pulses (with CYC/MMF in nephritis)","Low–medium doses (< 30 mg) as effective as high doses and cause LESS damage","Taper to 5–10 mg within 3–6 months; spare GC with antimalarials, immunosuppressants, pulse induction","Withdrawal (2021 study): ~1/4 flare (risk 1.38× vs maintenance), but NO more severe/organ flares and no difference in GC damage → shared decision; ~50% need ~5 mg long-term","CAR-T: steroid-free remission (rare, < 3% otherwise)"],
+   ["Notes: maintenance 5–10 mg for years — EULAR 2023 sets MAXIMUM 5 mg/day and withdrawal when possible"+U,"In SLE on immunosuppression a raised CRP suggests INFECTION; activity = low C3/C4 (+ anti-dsDNA"+A+")","SLE < 2.5 mg/day: no significant infection risk"]),
+  K("ANCA vasculitis",
+   [],[],
+   ["Reduced-dose prednisone 0.5 mg/kg + rituximab = 1 mg/kg for remission at 6 months, fewer adverse events (146 patients, no severe GN/alveolar haemorrhage — LoVAS"+A+")","Pulses in induction remain controversial"],
+   null),
+  K("GCA — when in doubt, start",
+   ["Sudden headache, amaurosis fugax, jaw claudication, scalp tenderness, fever, ± PMR → very high risk of irreversible blindness"],
+   ["Biopsy/PET may be altered by GCs — but don't delay treatment"],
+   ["40–60 mg/day oral or IV methylprednisolone 0.25–1 g/day × 3 days → 15–20 mg by 2–3 months → < 5–10 mg by 1 year; TOCILIZUMAB if unable to taper"],
+   null),
+  K("Rheumatoid arthritis",
+   [],[],
+   ["Acute: medium dose (≤ 30 mg) not inferior to high dose — DURATION matters more than dose; < 10 mg up to 6 months induced remission in most newly diagnosed","GC doesn't reduce efficacy of IL-6 inhibitors or JAKi","Chronic: continuing prednisone 5 mg was better than tapering to 0 in low-activity RA on tocilizumab (SEMIRA"+A+")"],
+   ["Mortality ↑ dose-dependently above 5 mg/day (~9000 patients; > 15 mg ≈ 7× vs no GC), not explained by disease activity"]),
+  K("PMR (Selmi)",
+   ["> 50 y, acute symmetric girdle pain, morning stiffness, ↑ CRP/ESR; dramatic response in 24–48 h"],
+   ["CRP preferred to ESR (less affected by age, anaemia, sex) for diagnosis"],
+   ["12.5–25 mg for 2–4 weeks → 10 mg in 4–8 weeks → 1 mg every 4 weeks · titrate to SYMPTOMS, not CRP; relapse is defined by symptoms","Subset needs > 1 year"],
+   ["CLOFUTRIBEN (11β-HSD1 inhibitor) + prednisolone in PMR: reduced GC toxicity markers (bone, lipids, coagulation, CV, adrenal) — relapses at 10 mg/day (5 patients); proof of concept"]),
+  {t:"Side-effect numbers (Selmi)",sub:"INFECTION: dose-dependent, present even ≤ 5 mg/day in RA — no dose is 100% safe; csDMARDs and abatacept lowest-risk partners · PJP: > 30 mg/day + CYC/pulses, lymphopenia or older age → TMP-SMX; stop when < 15 mg (lower if risks persist) · HYPERTENSION: correlates with CUMULATIVE dose · HYPERGLYCAEMIA: common > 30 mg/day, 4× in > 50 y; EULAR: fasting glucose if > 7.5 mg/day, consider OGTT once · GIOP: > 10% clinical fractures, 30–40% vertebral fractures; FRAX UNDERESTIMATES risk; assess before starting, reassess every 12–24 months; risk falls quickly after stopping; prolonged (not intermittent) use drives risk; even 7.5 mg ↑ vertebral fractures · bisphosphonates: caution in women of childbearing age"}
+ ]},
+
+ {t:"15 · Links, sources & checklist",color:C.syl,c:[
+  {t:"Where else GCs appear in your maps",sub:"ASTHMA map (prednisolone 40–50 mg × 5–7 days, ICS) · ARTHRITIS map (RA bridging, PMR/GCA, crystal flares) · Pain map: corticosteroids as adjuvants, bone metastases/cord compression (dexamethasone) · Back Pain: SpA (no long-term systemic GC), osteoporotic fracture case · Altered Mental Status: adrenal crisis, hypopituitarism (hydrocortisone BEFORE levothyroxine), meningitis dexamethasone, myxoedema coma · Syncope/Hypertension: fludrocortisone · Dysphagia: eosinophilic oesophagitis (topical budesonide)"},
+  {t:"Slide errors/ambiguities",sub:"'Only inhibit COX-2 not COX-1' (GCs suppress COX-2 induction, don't inhibit COX) · pulse 'do not exceed 30 min infusion rate' (infuse over ≥ 30–60 min) · infection-prophylaxis thresholds are one guideline's (Chastain 2024), others differ"},
+  {t:"Sources",sub:"ACR 2022 GIOP, doi 10.1002/art.42646"+P+" · ESE/Endocrine Society 2024 GC-induced adrenal insufficiency, doi 10.1210/clinem/dgae250"+P+" · EULAR/ACR 2015 PMR, doi 10.1002/art.39333"+P+" · ASAS-EULAR 2022 axSpA, doi 10.1136/ard-2022-223296"+P+" · VeraHealth check (mechanism, pulse infusion, adrenal testing, GIOP, prophylaxis, PMR/GCA)"+V+" · other guidelines as cited on the slides (EULAR RA 2022, ACR RA 2021, GRAPPA 2021, EULAR gout 2016, EULAR CPPD 2011, EULAR SLE 2023, EULAR AAV 2022, EULAR LVV 2018, EULAR pregnancy 2016/2024)"},
+  {t:"Not verified",sub:"Italian AIFA Nota 79 wording taken from the slide — check the current AIFA text"},{t:"Two lectures merged",sub:"Branches 1–12 = Motta slides (3 Dec 2026); 13–14 = Selmi transcript (11 Dec 2025). Where they differ: SLE maintenance (Selmi 5–10 mg vs EULAR/Motta ≤ 5 mg); pulse duration (3–5 vs 1–3 days); PJP thresholds (Selmi > 30 mg vs slide ≥ 15–20 mg)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

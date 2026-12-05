@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dyspnea Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dyspnea</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. stridor, ABG, adrenaline)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> acute management</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+      <span><span class="upd">update</span> = changed to current guideline</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",appr:"#2f5fa8",red:"#c0262d",dx:"#8a5a00",pulm:"#2b7a8c",card:"#c2412d",ua:"#8e2a6e",tox:"#c77d0a",other:"#4d6b2a",mgmt:"#0f7a4a"};
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"DYSPNEA",sub:"Subjective breathing discomfort: assume it is life-threatening until proven otherwise",c:[
+
+ {t:"1 · Definition & classification",color:C.def,c:[
+  {t:"Definition",sub:"Subjective feeling of breathing discomfort; must be SELF-reported. Clinicians can only measure signs of work of breathing (tachypnoea, accessory muscles, intercostal retraction)"},
+  {t:"Epidemiology",sub:"Up to 50% of acute hospital admissions; ~25% of outpatients"},
+  {t:"Pathophysiology",sub:"Mismatch between CNS motor drive and the ventilation achieved",c:[
+   {t:"Triggers",sub:"↑ work of breathing · airway, lung or chest wall receptor stimulation · chemoreceptor overstimulation"},
+   {t:"Processing",sub:"Through respiratory muscle and vagal afferents, shaped by emotion, attention and past experience"}]},
+  {t:"By time course",c:[
+   {t:"Sudden onset",sub:"Minutes to hours"},
+   {t:"Acute onset",sub:"Hours to days"},
+   {t:"Chronic onset",sub:"Weeks to months"},
+   {t:"Patterns",sub:"Acute · chronic progressive · recurrent paroxysmal"}]},
+  {t:"By position",c:[
+   {t:"Orthopnoea",sub:"Worse lying flat, better upright: heart failure (also asthma, COPD, GERD, pericardial effusion, bilateral diaphragm paralysis, neurological disease)"},
+   {t:"Platypnoea",sub:"Worse upright, better lying down: patent foramen ovale, hepatopulmonary syndrome, abdominal muscle weakness"},
+   {t:"Trepopnoea",sub:"Only lying on one side: heart failure, pleural effusion, pleurisy, post-pneumonectomy, sinus of Valsalva aneurysm"},
+   {t:"Paroxysmal nocturnal dyspnoea",sub:"Heart failure"}]},
+  {t:"Mechanisms of pulmonary dyspnoea",c:[
+   {t:"Ventilation",sub:"Obstruction or restriction"},
+   {t:"Diffusion",sub:"Impaired O₂ transfer"},
+   {t:"Perfusion",sub:"Shunting · anaemia · low cardiac output"}]},
+  {t:"Most common cause",sub:"Heart failure (acute and chronic). Cardiac, pulmonary and neuromuscular causes dominate"}
+ ]},
+
+ {t:"2 · Initial approach",color:C.appr,c:[
+  {t:"Do these AT THE SAME TIME, not one after another",c:[
+   {t:"ABCDE + position of comfort"},
+   {t:"Treat respiratory failure",sub:"Airway, O₂ if SpO₂ < 95% (notes)"+W+" (most guidelines: target 94–98%, 88–92% if at risk of CO₂ retention"+A+"), ventilatory support"},
+   {t:"Pulse oximetry, cardiac monitor, IV access"},
+   {t:"Measure dyspnoea",sub:"Modified Borg scale · MRC dyspnoea scale"},
+   {t:"Treat reversible killers immediately",sub:"E.g. needle thoracostomy for tension PNX, adrenaline for anaphylaxis"},
+   {t:"Identify the cause",sub:"Focused history (onset, duration, associated symptoms, heart/lung history) and exam"},
+   {t:"Infection control",sub:"PPE and isolation where needed (COVID, influenza)"}]},
+  {t:"Scales",c:[
+   {t:"Modified Borg (0–10)",sub:"0 none · 0.5 just noticeable · 3 moderate · 5 severe · 7 very severe · 10 maximum"},
+   {t:"MRC (1–5)",sub:"1 only with strenuous exercise · 2 hurrying or uphill · 3 slower than peers / stops at own pace · 4 stops after ~100 m · 5 too breathless to leave the house or dress"}]},
+  {t:"Age clues",sub:"Children → foreign body. Elderly → cardiac, pulmonary, aspiration pneumonia (dysphagia)"},
+  {t:"Italian acute dyspnoea algorithm",c:[
+   {t:"1",sub:"History, exam, ABG, ECG, COVID swab, bloods. COVID+ → COVID area"},
+   {t:"2",sub:"Exclude brady/tachyarrhythmia, ACS, severe anaemia"},
+   {t:"3 · Heart failure / pulmonary oedema picture?",sub:"Yes → echo + thoracic US → pericardial effusion/tamponade, valve disease, new or worsening HF → targeted therapy"},
+   {t:"4 · Diffuse bronchospasm?",sub:"Asthma attack → bronchodilators + steroids · 'cardiac asthma' → treat HF"},
+   {t:"5 · Asymmetric breath sounds / focal signs?",sub:"Signs of infection → US/CXR → pneumonia (antibiotics ± steroids) or AECOPD (antibiotics, bronchodilators, steroids). No infection → CXR → effusion, obstructive atelectasis (→ CT), pneumothorax (→ surgical review)"},
+   {t:"6 · Normal chest exam → suspected PE?",sub:"Wells, D-dimer, CTA → anticoagulation. Otherwise other causes → if none, psychogenic dyspnoea (behavioural ± drug treatment)"}]}
+ ]},
+
+ {t:"3 · Red flags & killers",color:C.red,c:[
+  {t:"Red-flag symptoms",sub:"Dyspnoea at rest · chest pain · sweating"},
+  {t:"Red-flag signs",c:[
+   {t:"Respiratory",sub:"Low SpO₂, cyanosis, stridor, ↑ work of breathing"},
+   {t:"Cardiac",sub:"Hypotension, distant heart sounds, new murmur, pulsus paradoxus"},
+   {t:"Neurological",sub:"↓ consciousness, agitation, focal deficits"}]},
+  {t:"Red-flag labs",sub:"Hypoxaemia · respiratory acidosis"},
+  {t:"Severe distress",sub:"Can't finish sentences, can't lie flat, profuse sweating, dusky skin, agitation or confusion"},
+  {t:"Life-threatening causes",c:[
+   {t:"Upper airway",sub:"Angioedema · anaphylaxis · deep neck infection · foreign body"},
+   {t:"Pulmonary",sub:"PE · asthma/COPD exacerbation · tension PNX · diffuse alveolar haemorrhage · ARDS · aspiration pneumonia (more often RIGHT lung: more vertical bronchus) · pleural effusion"},
+   {t:"Cardiac",sub:"ACS/MI · acute HF / flash pulmonary oedema · arrhythmias (SVT, VT, 2nd/3rd degree block, AF/flutter) · acute valve failure · tamponade"},
+   {t:"Other",sub:"Stroke · DKA"}]},
+  {t:"Rule",sub:"Fast identification and treatment of critical causes beats advanced testing for a definitive diagnosis"}
+ ]},
+
+ {t:"4 · Diagnostics",color:C.dx,c:[
+  {t:"Sign → think of",c:[
+   {t:"Absent / reduced breath sounds",sub:"Asthma, COPD, pneumothorax (incl. tension, haemothorax)"},
+   {t:"Accessory muscle use",sub:"Fatigue, respiratory failure, severe asthma/COPD"},
+   {t:"INSPIRATORY stridor",sub:"Above the vocal cords: foreign body, epiglottitis, angioedema"},
+   {t:"EXPIRATORY / mixed stridor",sub:"Below the cords: croup, foreign body, bacterial tracheitis"},
+   {t:"Hyperventilation",sub:"Metabolic acidosis (sepsis, salicylates, DKA) or anxiety"},
+   {t:"Raised JVP + CLEAR lungs",sub:"Right heart failure: tamponade, PE"},
+   {t:"Raised JVP + CRACKLES",sub:"Biventricular failure: acute decompensated HF (or ARDS)"},
+   {t:"Hepatojugular reflux",sub:"Right heart failure (decompensated HF)"},
+   {t:"Pulsus paradoxus",sub:"Tamponade, PE, RV failure, cardiogenic shock, severe asthma"},
+   {t:"Crackles",sub:"Decompensated HF, ARDS, pneumonia"},
+   {t:"Wheeze",sub:"Asthma, COPD, foreign body, HF ('cardiac asthma')"},
+   {t:"Murmur",sub:"Valve disease"}]},
+  {t:"Basic tests (most patients)",c:[
+   {t:"ABG",sub:"Hypoxaemia, hypercapnia, acidaemia, A-a gradient"},
+   {t:"Troponin",sub:"Rises 90–180 min after ischaemia; repeat"},
+   {t:"CBC, BMP"},
+   {t:"D-dimer",sub:"Rules out PE only if pretest probability is LOW"},
+   {t:"BNP / NT-proBNP",sub:"Heart failure"},
+   {t:"Influenza & COVID testing"},
+   {t:"CXR · ECG",sub:"ECG: ischaemia, arrhythmia, right heart strain"}]},
+  {t:"POCUS patterns",c:[
+   {t:"A-lines",sub:"Asthma, COPD (normal aerated lung)"},
+   {t:"Multiple B-lines",sub:"Heart failure (diffuse), pneumonia (focal)"},
+   {t:"Absent lung sliding / no seashore sign",sub:"Pneumothorax"},
+   {t:"Dilated RV",sub:"PE"}]},
+  {t:"Further tests",c:[
+   {t:"Labs",sub:"Viral panel, sputum & blood cultures, salicylate level, thyroid function, lumbar puncture"},
+   {t:"Urgent echo",sub:"Suspected ACS; unstable suspected HF; suspected PE too unstable for CTPA"},
+   {t:"CTPA or V/Q",sub:"Unstable + high PE risk, or stable with high pretest probability or D-dimer ≥ 500 ng/ml"},
+   {t:"CT brain (no contrast) · CT neck (contrast) · peak expiratory flow"}]}
+ ]},
+
+ {t:"5 · Pulmonary causes",color:C.pulm,c:[
+  K("Pneumonia",
+    ["Fever, chills","Cough, dyspnoea, hypoxaemia","Crackles, egophony"],
+    ["↑ WBC, ESR/CRP, procalcitonin; sputum culture","CXR: consolidation ± effusion","CT if CXR unclear, immunocompromised or treatment failing; POCUS: focal B-lines"],
+    ["Antibiotics ± steroids (flowchart)","Choose by severity (CURB-65; ATS/IDSA 2019 prefers PSI for outpatient decisions <span class=upd>update</span>)"]),
+  K("COPD exacerbation",
+    ["Dyspnoea, cough, PURULENT sputum","Tachypnoea, hypoxaemia, wheeze, ↓ breath sounds","Impending arrest: confusion, silent chest, bradycardia"],
+    ["ABG: respiratory ACIDOSIS (↑ CO₂)","CXR: hyperinflation ± pneumonia, PNX, effusion","POCUS: A-lines"],
+    ["Bronchodilators + systemic steroids + antibiotics (flowchart)","Controlled O₂, target 88–92%"+A,"Non-invasive ventilation if hypercapnic acidosis"+A,"Prednisone 40 mg × 5 days (GOLD) <span class=upd>update</span>"]),
+  K("Asthma exacerbation",
+    ["Dyspnoea, cough","Tachycardia, tachypnoea, hypoxaemia","Wheeze → silent chest when severe","↑ work of breathing"],
+    ["ABG moderate: respiratory ALKALOSIS (↓ CO₂)","ABG severe: respiratory ACIDOSIS (↑ CO₂) → fatigue, impending arrest","↓ peak expiratory flow; POCUS: A-lines"],
+    ["Bronchodilators + steroids (flowchart): inhaled SABA ± ipratropium, oral/IV steroids"+A,"O₂; IV magnesium if severe"+A,"Normal/high CO₂ → ICU, consider intubation"+A],
+    ["A 'normal' PaCO₂ in an asthmatic who is breathing fast is a danger sign"+A]),
+  K("Tension pneumothorax",
+    ["Severe sharp chest pain, dyspnoea, hypoxaemia","Trauma","Hyperresonance, ↓ breath sounds, tracheal deviation","Tachycardia, hypotension"],
+    ["CLINICAL diagnosis","CXR (if done): absent lung markings, tracheal deviation"],
+    ["Needle thoracostomy immediately (notes)","Then chest drain"+A]),
+  K("Spontaneous pneumothorax",
+    ["Sudden sharp unilateral pain, dyspnoea (may be mild or absent in primary PNX)","Hyperresonance, ↓ breath sounds one side","Crepitus; lung disease or trauma"],
+    ["CXR (inspiration): lucency, displaced lung edge, subcutaneous emphysema","POCUS: absent lung sliding, no seashore sign"],
+    ["Surgical evaluation (flowchart)","BTS 2023: manage by SYMPTOMS, not size — minimally symptomatic primary PNX can be observed even if large; symptomatic: ambulatory device, aspiration or drain <span class=upd>update</span>"]),
+  K("Pulmonary embolism",
+    ["Pleuritic pain, sudden dyspnoea, hypoxaemia","Cough, haemoptysis","Leg swelling / DVT","Shock if massive"],
+    ["Wells; D-dimer (sensitive, NOT specific)","↑ troponin, BNP = RV strain","ECG: usually sinus rhythm/tachycardia; S1Q3T3, RBBB","CTA = gold standard; V/Q if contrast CI (less accurate)","TTE: McConnell sign (RV hypokinesis, apex spared) → massive PE","Age-adjusted D-dimer (age × 10 after 50) or YEARS algorithm <span class=upd>update</span>"],
+    ["Anticoagulation (flowchart)","Massive PE with shock: thrombolysis"+A,"Not for stable PE with RV strain; AHA/ACC 2026 PE categories A–E <span class=upd>update</span>"]),
+  K("Fat embolism",
+    ["Triad: hypoxia + neurological signs + petechiae","12–72 h after long-bone fracture / orthopaedic trauma"],
+    ["Thrombocytopenia","Fat droplets in urine/sputum","CXR often normal or patchy bilateral infiltrates; CT ground-glass"],
+    ["Supportive: O₂, ventilation if needed"+A,"Prevent with early fracture fixation"+A]),
+  K("Acute chest syndrome (sickle cell)",
+    ["Chest pain, fever","Cough, dyspnoea, wheeze","Vaso-occlusive crisis, rib/sternal pain"],
+    ["Clinical criteria","↓ Hb, ↑ WBC","CXR: NEW infiltrate"],
+    ["O₂, analgesia, incentive spirometry"+A,"Antibiotics (ceftriaxone + macrolide)"+A,"Transfusion / exchange transfusion"+A]),
+  K("ARDS",
+    ["Acute hypoxaemic respiratory failure within 1 WEEK of a trigger (pneumonia, sepsis, shock, pancreatitis, trauma, burns, transfusion, inhalation)","Diffuse bilateral crackles — NON-cardiogenic oedema"],
+    ["ABG: ↓ PaO₂, ↑ A-a gradient, P/F < 300 mmHg","2023 global definition: also SpO₂/FiO₂ ≤ 315, counts patients on high-flow O₂ ≥ 30 L/min, lung ultrasound allowed <span class=upd>update</span>","CXR: bilateral infiltrates not explained by HF, fluid, effusion or collapse","TTE: normal systolic function (rules out cardiogenic oedema)"],
+    ["Treat the trigger"+A,"Lung-protective ventilation (4–8 ml/kg predicted weight, plateau < 30), PEEP"+A,"Prone ≥ 16 h if P/F < 150 (ESICM 2023); corticosteroids conditionally suggested (ATS 2024) <span class=upd>update</span>"]),
+  {t:"Other pulmonary",sub:"Bronchitis · bronchiectasis · interstitial lung disease · sarcoidosis · pulmonary hypertension · pleural effusion · atelectasis · lung cancer, mesothelioma · diffuse alveolar haemorrhage · pulmonary AV malformation · hepatopulmonary syndrome"}
+ ]},
+
+ {t:"6 · Cardiac causes",color:C.card,c:[
+  K("Heart failure exacerbation — most frequent cause",
+    ["Chest pressure, cough, dyspnoea, hypoxaemia","Crackles, raised JVP, peripheral oedema","Chronic exertional dyspnoea, orthopnoea, paroxysmal nocturnal dyspnoea"],
+    ["Clinical; ↑ BNP, ± troponin, hyponatraemia","CXR: diffuse opacities, Kerley B lines","TTE: ↓ LVEF, systolic/diastolic dysfunction","POCUS: multiple B-lines"],
+    ["Sit upright, O₂ / CPAP"+A,"IV loop diuretic (furosemide)"+A,"Nitrates if BP adequate"+A]),
+  K("Acute coronary syndrome",
+    ["Heavy, squeezing substernal pain to left shoulder (dyspnoea may be the only symptom)","Nausea, sweating, syncope"],
+    ["ECG: ST changes, T inversion, Q waves","Troponin (serial)","TTE: regional wall motion abnormality"],
+    ["As in the chest pain map: aspirin + ADP inhibitor, anticoagulation, revascularisation (cath lab)"+A]),
+  K("Cardiac tamponade",
+    ["Tachypnoea, tachycardia","Pulsus paradoxus, Beck triad","Cardiogenic shock"],
+    ["ECG: low voltage, electrical alternans","CXR: big heart, usually NO pulmonary oedema","TTE: RV collapse in early diastole, RA collapse at end-diastole, dilated IVC, septum swinging with breathing"],
+    ["Pericardiocentesis (targeted therapy)"+A]),
+  K("Hypertrophic cardiomyopathy",
+    ["Heart failure signs, angina","Presyncope / syncope (exertional)","Arrhythmias (AF)"],
+    ["ECG: LVH","TTE: asymmetric septal thickening, LV outflow obstruction (exercise test — often only on exertion)"],
+    ["Beta-blockers (or verapamil/diltiazem)"+A,"Persistent obstruction despite these: MAVACAMTEN (cardiac myosin inhibitor, ESC 2023) with echo monitoring of EF <span class=upd>update</span>"],
+    ["Avoid dehydration, diuretics, nitrates, vasodilators (worsen obstruction)"+A]),
+  K("AF with rapid ventricular response",
+    ["Dyspnoea, palpitations, dizziness","Hypotension, syncope"],
+    ["ECG: irregularly irregular, no P waves","CXR: pulmonary oedema, left atrial enlargement"],
+    ["Unstable: synchronised cardioversion"+A,"Stable: rate control (beta-blocker, diltiazem) + anticoagulation by CHA₂DS₂-VA (ESC 2024 removed sex); DOAC preferred <span class=upd>update</span>"]),
+  K("Acute mitral regurgitation",
+    ["Tachycardia, hypotension, cardiogenic shock","Tachypnoea, dyspnoea, confusion","FAINT systolic decrescendo murmur"],
+    ["ECG: tachycardia, ± ischaemia","CXR: pulmonary oedema, NORMAL heart size (if acute)","TTE: MR, normal LV size, preserved EF, cause (chordal rupture)"],
+    ["Afterload reduction (nitroprusside), intra-aortic balloon pump, urgent surgery"+A]),
+  {t:"Other cardiac",sub:"Arrhythmias (VT, heart block) · valve disease (aortic stenosis) · myocarditis, cardiomyopathy · pericarditis · congenital disease · aortic dissection · SVC syndrome · cardiac drugs"}
+ ]},
+
+ {t:"7 · Upper airway causes",color:C.ua,c:[
+  K("Anaphylaxis",
+    ["Hives, angioedema","Stridor, wheeze, dyspnoea","Hypotension","Nausea, vomiting, diarrhoea"],
+    ["Clinical diagnosis"],
+    ["ADRENALINE (notes) — IM 0.5 mg in adults (0.01 mg/kg), repeat every 5 min"+A,"Airway, O₂, IV fluids; then antihistamines, steroids"+A]),
+  K("Angioedema",
+    ["Swelling of face, upper airway, body","Urticaria, hypotension, bronchospasm (histamine forms)"],
+    ["Clinical","↑ tryptase (histamine-mediated)","↓ C4 (hereditary, during attacks)"],
+    ["Secure airway"+A,"Histamine type: treat as anaphylaxis"+A,"Bradykinin type (hereditary, ACE inhibitor): C1-inhibitor or icatibant; stop the ACE inhibitor"+A],
+    ["Bradykinin angioedema does NOT respond to adrenaline/antihistamines/steroids"+A]),
+  K("Foreign body aspiration",
+    ["Choking, cough","Distress, cyanosis, confusion","Wheeze, stridor, absent breath sounds","Chronic: cough, recurrent pneumonia (elderly, altered mental status)"],
+    ["CXR: radio-opaque object, atelectasis (often radiolucent → normal)","CT: more sensitive, plans removal","Bronchoscopy: sees it"],
+    ["Choking: back blows / abdominal thrusts"+A,"Rigid or flexible bronchoscopic removal"]),
+  K("Epiglottitis",
+    ["Odynophagia, tender larynx","Distress, hypoxia, toxic appearance","Dysphagia, stridor, DROOLING, muffled voice (late → intubate)","NO hoarseness, NO cough"],
+    ["↑ WBC, CRP","Lateral neck X-ray: THUMB sign, vallecula sign","Endoscopy: swollen epiglottis — only with airway kit at the bedside"],
+    ["Secure the airway (notes)","IV antibiotics (ceftriaxone ± vancomycin)"+A],
+    ["Don't agitate the patient or examine the throat with a tongue depressor"+A]),
+  K("Deep neck infection (pharyngeal abscess, Ludwig angina)",
+    ["Fever, dysphagia, dysphonia, otalgia","Unilateral neck swelling, lymphadenopathy","Trismus, drooling, stridor (late → intubate)","Ludwig: bilateral swelling, raised tongue, woody neck"],
+    ["↑ WBC, CRP","US (superficial)","Lateral neck X-ray: wide retropharyngeal space","CT neck with contrast: abscess, gas"],
+    ["Airway first; IV antibiotics (e.g. ampicillin-sulbactam); surgical drainage"+A]),
+  {t:"Other upper airway",sub:"Laryngitis · croup · EBV · retrosternal goitre · vocal cord dysfunction · tracheobronchial tumour · head & neck cancer · laryngeal oedema"}
+ ]},
+
+ {t:"8 · Toxic-metabolic & other",color:C.tox,c:[
+  K("Salicylate toxicity",
+    ["Triad: tachypnoea (hyperventilation), tinnitus, nausea/vomiting","Lethargy, restlessness, sweating","Severe: coma, seizures, AKI, pulmonary oedema"],
+    ["Early ABG: respiratory alkalosis","Later: respiratory alkalosis + high anion gap metabolic acidosis","Salicylate > 40 mg/dL (may be falsely low < 4 h)","↑ urea/creatinine"],
+    ["Activated charcoal"+A,"IV sodium bicarbonate (alkalinise urine)"+A,"Haemodialysis if severe"+A]),
+  K("Organophosphate poisoning",
+    ["Cholinergic crisis: bronchospasm, bronchorrhoea","Bradycardia, hypotension","Weakness, paralysis","Diarrhoea, vomiting"],
+    ["↓ plasma cholinesterase"],
+    ["Decontaminate, atropine, pralidoxime"+A]),
+  K("Diabetic ketoacidosis",
+    ["Polyuria, polydipsia, vomiting","Dehydration","Kussmaul breathing (compensating for acidosis), confusion"],
+    ["Hyperglycaemia, high anion gap metabolic acidosis, ketones","2024 consensus: glucose ≥ 11.1 mmol/L (or known diabetes) + ketones ≥ 3 mmol/L + pH < 7.3 and/or HCO₃ < 18 <span class=upd>update</span>"],
+    ["IV fluids, insulin infusion, potassium replacement"+A]),
+  K("Carbon monoxide poisoning",
+    ["Headache, dizziness, confusion","Nausea, dyspnoea, chest pain","'Cherry red' skin (rare)"],
+    ["History + ↑ COHb (> 3–4% non-smokers, > 10% smokers; venous gas fine)","Pulse oximeter falsely NORMAL","CXR usually normal"],
+    ["100% O₂ by non-rebreather mask"+A,"Hyperbaric O₂ if severe"+A]),
+  K("Anaemia",
+    ["Postural hypotension, dizziness, tachycardia","Pallor, cool skin, confusion","Bleeding (melaena)"],
+    ["Hb normal early in acute bleeding, then falls"],
+    ["Treat the cause; transfuse if unstable or very low Hb"+A]),
+  {t:"Neurological",sub:"Stroke (medulla) · spinal cord injury · Guillain-Barré · myasthenia · ALS · botulism, tetanus"},
+  {t:"Psychogenic",sub:"Panic/anxiety → tachypnoea. Diagnose ONLY after excluding cardiopulmonary disease (symptoms overlap)"},
+  {t:"Mechanical",sub:"Ascites, massive obesity (restriction), kyphoscoliosis, pectus excavatum, large hiatus hernia"},
+  {t:"Others",sub:"Thyroid disease · methaemoglobinaemia · TTP · shock · pregnancy · amniotic fluid embolism · haemodialysis (up to 10%) · renal failure · anaphylaxis · phaeochromocytoma, Cushing"}
+ ]},
+
+ {t:"9 · Management strategies",color:C.mgmt,c:[
+  {t:"→ Obesity map",sub:"OSAS, obesity hypoventilation, raised diaphragm with ↓ lung volumes and ↑ work of breathing — see OBESITY map branches 3–4"},
+  {t:"→ Antibiotics map: pneumonia",sub:"CAP severity (CURB-65/PSI, severe-CAP criteria), outpatient vs inpatient regimens with doses, HAP/VAP empiric therapy and 7-day course — see ANTIBIOTICS map branches 2–3 · chronic cough + weight loss + night sweats → TUBERCULOSIS map"},
+  {t:"↓ Central drive to breathe",sub:"O₂ · opioids · anxiolytics"},
+  {t:"↓ Sense of effort / better muscle function",sub:"Breathing techniques for hyperinflation · position of comfort · non-invasive ventilation · pursed-lip breathing (slow, deep, rhythmic)"},
+  {t:"Alter central perception",sub:"Education, reassurance, CBT"+A},
+  {t:"Complication",sub:"Respiratory failure"}
+ ]},
+
+ {t:"10 · Syllabus additions",color:"#555b63",c:[
+  {t:"Dyspnoea treatable by surgery (5th-year syllabus)",c:[
+   {t:"Spontaneous pneumothorax",sub:"Drain/aspiration acutely; recurrent or persistent air leak → VATS bullectomy + pleurodesis"+A},
+   {t:"Cancer",sub:"Lung cancer → resection if operable; tracheobronchial tumour → endobronchial debulking or stent"+A},
+   {t:"Extrinsic airway compression",sub:"Retrosternal goitre → thyroidectomy; mediastinal mass; tracheal stenosis → stent or resection"+A},
+   {t:"Recurrent malignant pleural effusion",sub:"Pleurodesis or indwelling pleural catheter"+A}]},
+  {t:"Acute asthma — severity (6th-year syllabus)",c:[{t:"→ Full ASTHMA map",sub:"Chronic asthma (GINA tracks, AIR/MART), acute attack grading and first-hour treatment (GINA 2026), ICU, discharge bundle — separate Asthma map"},
+   {t:"Moderate",sub:"Worsening symptoms, PEF 50–75% of best/predicted, no severe features"+A},
+   {t:"Acute severe — any of",sub:"PEF 33–50% · RR ≥ 25 · HR ≥ 110 · can't finish sentences"+A},
+   {t:"LIFE-THREATENING — any of",sub:"PEF < 33% · SpO₂ < 92% · PaO₂ < 8 kPa · NORMAL PaCO₂ · silent chest · cyanosis · poor effort · arrhythmia · exhaustion · confusion · hypotension"+A},
+   {t:"Near-fatal",sub:"RAISED PaCO₂ or need for ventilation → ICU"+A},
+   {t:"Treatment",sub:"O₂ to SpO₂ 94–98% · nebulised salbutamol 5 mg (repeat / back-to-back) · ipratropium 0.5 mg if severe · prednisolone 40–50 mg ≥ 5 days (or IV hydrocortisone) · IV magnesium sulphate 1.2–2 g over 20 min if severe/life-threatening · ICU if deteriorating"+A},
+   {t:"Discharge",sub:"PEF > 75%, stable on usual inhaler; check inhaler technique; finish steroid course; written plan; NO SABA-only reliever — ICS-containing therapy (GINA) <span class=upd>update</span>; follow-up within days; address triggers and allergic comorbidities (rhinitis)"+A}]},
+  {t:"Anaphylaxis (6th-year syllabus)",c:[
+   {t:"Recognise",sub:"Sudden airway and/or breathing and/or circulation problem, usually with skin/mucosal changes, after a trigger (food, drugs, stings)"+A},
+   {t:"FIRST-LINE: IM adrenaline",sub:"1 mg/ml (1:1000), 0.5 mg = 0.5 ml in adults, ANTEROLATERAL THIGH; repeat after 5 min if no improvement; children 0.01 mg/kg"+A},
+   {t:"Then",sub:"ABCDE, call for help · lie flat with legs raised (sit up if breathing is the problem) · high-flow O₂ · IV fluid bolus (500–1000 ml crystalloid) · monitor"+A},
+   {t:"Refractory",sub:"No response after 2 IM doses → IV adrenaline infusion (expert help). Antihistamines and steroids are NOT first-line"+A},
+   {t:"Afterwards",sub:"Serum tryptase (soon after, at 1–2 h, and baseline later) · observe ≥ 6–12 h (biphasic reaction) · 2 adrenaline auto-injectors + training · allergy referral"+A}]},
+  {t:"Oxygen therapy (6th-year syllabus)",c:[
+   {t:"Nasal cannula",sub:"1–4 L/min ≈ 24–40% O₂"+A},
+   {t:"Simple face mask",sub:"5–10 L/min ≈ 35–60%"+A},
+   {t:"Venturi mask",sub:"FIXED 24–60% (colour-coded) — best when CO₂ retention is a risk (COPD)"+A},
+   {t:"Non-rebreather (reservoir) mask",sub:"10–15 L/min ≈ 60–90% — emergencies"+A},
+   {t:"High-flow nasal oxygen",sub:"Up to 60 L/min, FiO₂ up to 1.0, heated and humidified, small PEEP effect"+A},
+   {t:"CPAP",sub:"One constant pressure → TYPE 1 (hypoxaemic) failure, e.g. cardiogenic pulmonary oedema (helmet or mask)"+A},
+   {t:"NIV (BiPAP)",sub:"Two pressures (IPAP/EPAP) → TYPE 2 (hypercapnic) failure, e.g. COPD with pH < 7.35 and high PaCO₂"+A},
+   {t:"Contraindications to CPAP/NIV",sub:"Can't protect airway / reduced consciousness, vomiting, facial trauma, untreated pneumothorax, shock, copious secretions"+A},
+   {t:"Escalate to intubation",sub:"pH/PaCO₂ not improving after 1–2 h, exhaustion, falling consciousness, intolerance"+A},
+   {t:"Targets",sub:"94–98% in most patients; 88–92% if at risk of hypercapnia"+A}]},
+  {t:"Vasculitis link",sub:"EGPA (Churg-Strauss) presents with severe allergic asthma + eosinophilia — see the Purpura & Vasculitis map"},
+  {t:"Exam reminder",sub:"Rank diagnoses by likelihood; tests from least to most invasive; know side effects of every drug you mention"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

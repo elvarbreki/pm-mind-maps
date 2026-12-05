@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diarrhoea & Constipation Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Diarrhoea & Constipation</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. C. difficile, Rome IV, PEG)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",phys:"#2f5fa8",appr:"#2b7a8c",bact:"#c0262d",cdi:"#8e2a6e",vir:"#c77d0a",noninf:"#8a5a00",chr:"#c2412d",sup:"#0f7a4a",var:"#3d6b2e",con:"#6b4fa0",con2:"#7a5c2e",diff:"#555b63",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"DIARRHOEA & CONSTIPATION",sub:"DIARRHOEA — WHO: ≥ 3 loose/watery stools per day, or more often than normal for the person · the killer is dehydration and electrolyte loss · first decide: acute vs chronic, watery vs bloody vs fatty, red flags? · CONSTIPATION — Rome IV, red flags → colonoscopy, fibre → PEG → stimulant → secretagogue/prucalopride",c:[
+
+ {t:"1 · Definition & classification",color:C.def,c:[
+  {t:"Definition (notes)",sub:"≥ 3 loose or watery stools/day or more frequent than normal for the individual · stool weight > 200–300 g/day"+A+" · acute diarrhoea is one of the 5 leading causes of death worldwide (dehydration, electrolytes)"},
+  {t:"By duration (notes)",sub:"Acute ≤ 14 days · persistent 15–30 days · chronic > 30 days (≥ 4 weeks)"},
+  {t:"By aetiology (notes)",sub:"Acute: ~90% infectious, ~10% non-infectious (drugs, ischaemia, diverticulitis, toxins, osmotic agents) · chronic: inflammatory, osmotic/fatty, secretory, motility"},
+  {t:"By stool type (notes table)",c:[
+   {t:"Watery — secretory",sub:"Normal/low osmotic gap (< 50), persists with FASTING, large volume, nocturnal · cholera, ETEC, VIPoma, carcinoid, gastrinoma (ZES), medullary thyroid carcinoma, villous adenoma, bile acid diarrhoea, microscopic colitis"},
+   {t:"Watery — osmotic",sub:"High osmotic gap (≥ 100), STOPS with fasting · lactose intolerance, Mg/PEG/sorbitol/mannitol laxatives, malabsorption"},
+   {t:"Watery — functional",sub:"IBS-D, functional diarrhoea (no nocturnal symptoms, no weight loss)"},
+   {t:"Fatty",sub:"Malabsorption (coeliac, Whipple, tropical sprue, SIBO, Giardia, amyloidosis, ileal resection) · maldigestion (exocrine pancreatic insufficiency, bile acid deficiency) · pale, greasy, foul, floating stools, weight loss, fat-soluble vitamin deficiency"},
+   {t:"Inflammatory",sub:"Mucus, BLOOD, leucocytes, fever, pain · IBD, colorectal cancer, Shigella, non-typhoidal Salmonella, EIEC/EHEC (O157:H7), Campylobacter, Yersinia, amoebiasis, C. difficile (rarely bloody), radiation, ischaemia"}]},
+  {t:"Cozzaglio classification (notes)",sub:"1 Phlogistic (IBD, radiation enteritis, AIDS) · 2 Osmotic (short bowel, coeliac, pancreatic failure) · 3 Secretory (carcinoid, ZES, VIPoma, medullary thyroid carcinoma, villous adenoma of the rectum) · 4 Motility (neurological disease, hyperthyroidism/Graves, diabetic autonomic neuropathy"+A+") · phlogistic and osmotic are most common; secretory usually = rare tumours"}
+ ]},
+
+ {t:"2 · Physiology & pathophysiology (syllabus)",color:C.phys,c:[
+  {t:"Fluid load (notes)",sub:"~8 L/day reach the upper small bowel: 2 L diet + 6 L secretions (saliva, gastric, bile, pancreatic, intestinal) · small bowel absorbs most, colon ~1.5 L (capacity up to 4–5 L) · diarrhoea can lose ≥ 4 L/day"},
+  {t:"Small intestine (notes)",sub:"Freely permeable to water and electrolytes; lumen iso-osmotic with plasma · jejunostomy/ileostomy/fistula losses ≈ plasma electrolyte composition (Na-rich) → the higher the stoma, the bigger the losses · small-bowel diarrhoea: large volume, watery, periumbilical cramps"+A},
+  {t:"Large intestine (notes)",sub:"Turns semiliquid ileal content into semisolid stool · actively absorbs Na and Cl, SECRETES K (→ hypokalaemia in colonic diarrhoea) · low passive permeability · colonic diarrhoea: small frequent stools, tenesmus, urgency, blood/mucus"+A},
+  {t:"Absorption mechanisms (notes)",sub:"1 Neutral NaCl absorption (Na facilitates Cl) · 2 Na coupled to organic solutes (glucose, amino acids, water-soluble vitamins, bile salts) — SGLT1, the basis of ORS (glucose drags Na and water, works even in cholera) · 3 Na/K-ATPase in distal small bowel keeps intracellular Na low (impaired in ileal Crohn)"},
+  {t:"Water movement",sub:"Passive, follows osmotic gradients set by solutes · unabsorbed solutes → water into the lumen → osmotic diarrhoea · secretory: active Cl secretion (cAMP: cholera toxin, ETEC, VIP)"+A},
+  {t:"Malabsorption (notes)",sub:"Water-soluble nutrients absorbed proximally · fats and fat-soluble vitamins need bile → distal small bowel · complex/high-molecular-weight and high-osmolarity nutrients absorbed in the ILEUM · B12 and bile salts in terminal ileum"+A+" · also needs blood supply (chronic mesenteric ischaemia) and GI hormones"},
+  {t:"Crohn deficiencies (notes)",sub:"Vitamin K (↑INR/PT, bleeding) and vitamin D (osteoporosis, osteomalacia, rickets) · + B12 (terminal ileum), bile acid diarrhoea, oxalate kidney stones, gallstones after ileal resection"+A},
+  {t:"Acid–base",sub:"Loss of bicarbonate-rich stool → NON-anion-gap (hyperchloraemic) metabolic acidosis + hypokalaemia · ischaemia/shock → lactic (high anion gap) acidosis · vomiting → metabolic alkalosis"}
+ ]},
+
+ {t:"3 · Approach, red flags & tests",color:C.appr,c:[
+  {t:"4 steps (notes)",sub:"1 History + exam (IBD, IBS, diabetes, diverticulosis, home and NEW drugs, antibiotics) · 2 Supportive care (oral/IV rehydration, symptom relief) · 3 Diagnostics only when appropriate · 4 Directed therapy (empirical or targeted antibiotics only for specific indications)"},
+  {t:"Clinical assessment (notes)",sub:"Duration · stool type (watery, fatty, bloody) · fever, blood, pain/cramps, nausea/vomiting, dehydration, weight loss, malnutrition (children: failure to thrive), urgency, tenesmus, NOCTURNAL symptoms · severe acute diarrhoea (notes text): > 4 fluid stools/day for > 3 days — the notes' own flowchart uses ≥ 6 unformed stools/24 h; current guidance judges severity CLINICALLY (dehydration, shock, can't drink, confusion, severe pain, blood, fever/sepsis); travellers: incapacitating = severe, dysentery always severe"+W+V},
+  {t:"Risk factors (notes)",sub:"Recent travel · food outbreak (picnic, buffet, unpasteurised dairy, undercooked meat/fish, raw eggs) · daycare · animal contact · recent hospitalisation/antibiotics (C. difficile) · drugs (> 700 cause diarrhoea; new drug within 6–8 weeks; antibiotics, antacids/PPIs, metformin, iron, enalapril, NSAIDs, colchicine, chemo) · surgery (cholecystectomy → bile acid; bowel resection → short bowel; bariatric) · radiation · HIV/immunosuppression"+A},
+  {t:"Food poisoning timing (notes)",sub:"< 6 h: preformed toxin — Staph. aureus (2–7 h, vomiting, cream/handled foods) and B. cereus emetic (0.5–6 h, rice)"+A+V+" · 8–16 h: Clostridium perfringens (and B. cereus diarrhoeal) · > 16 h: viral or bacterial infection (E. coli, Salmonella, Campylobacter, norovirus)"},
+  {t:"Red flags — acute/persistent (notes)",sub:"Inflammatory/dysentery: fever, hypotension, severe dehydration, bloody stools, severe pain · high-risk patient: chronic illness, immunocompromise, age > 65, recent antibiotics · > 48 h without improvement"},
+  {t:"Red flags — chronic (notes)",sub:"Hypoalbuminaemia · bloody stools · nocturnal symptoms · unintended weight loss · family history of GI cancer · onset > 50 years · + iron-deficiency anaemia, raised calprotectin"+A},
+  {t:"Elderly (notes)",sub:"Rule out FAECAL IMPACTION with overflow (paradoxical) diarrhoea: decreased rectal sensation, delirium, functional decline → DRE"},
+  {t:"Exam (notes)",sub:"Vitals (sepsis; tachypnoea compensating metabolic acidosis), fever, capillary refill, mucosae and skin turgor, abdomen (tenderness, rebound, bowel sounds, masses, bruit), DRE"},
+  {t:"Blood tests (notes)",sub:"CBC (anaemia, leucocytosis/leucopenia; platelets ↑ acute phase) · electrolytes, urea, creatinine (AKI from hypovolaemia) · LFT, LDH (cell necrosis, bowel wall damage) · ABG (HCO₃⁻ loss, lactate in ischaemia) · CRP/ESR · blood cultures"},
+  {t:"Stool tests (notes)",sub:"Testing NOT needed in most acute diarrhoea · stool culture/multiplex PCR if red flags, immunocompromise, comorbidities, severe or bloody diarrhoea, IBD · C. difficile tests if risk · ova & parasites (travel, > 7 days, daycare, MSM) · bedside trick: dilute stool and dip a urine stick for blood · osmotic gap = 290 − 2 × (Na + K): < 50 secretory, ≥ 100 osmotic (normal 50–100)"},
+  {t:"Imaging & endoscopy (notes)",sub:"CT/MRI abdomen: inflammation, structural disease, ischaemia · upper endoscopy/enteroscopy + duodenal biopsy (coeliac, infection, lymphoma) · colonoscopy + biopsies (IBD, microscopic colitis, cancer, infection) · endoscopy rarely useful in acute diarrhoea, often needed in chronic"},
+  {t:"Chronic diarrhoea first-line tests"+A,sub:"CBC, CRP, ferritin, B12/folate, TSH, albumin, coeliac serology (tTG-IgA + total IgA) · faecal calprotectin (< 50 µg/g: functional likely; 50–150 borderline → repeat; ≥ 100–250: colonoscopy) · faecal elastase if steatorrhoea/weight loss (< 100 severe, 100–200 indeterminate, false-low in watery stool) · Giardia antigen · SeHCAT (retention < 10% diagnostic, < 5% severe) or serum C4 · ileocolonoscopy with right AND left biopsies (microscopic colitis) for alarm features/persistent symptoms/age · osmotic gap 50–100 = indeterminate"+V}
+ ]},
+
+ {t:"4 · Bacterial causes",color:C.bact,c:[
+  K("Salmonella (non-typhoidal)",
+   ["Eggs, poultry (undercooked), reptiles","Incubation 8–72 h","Nausea, vomiting, fever, diarrhoea (may be bloody), cramps","Usually self-limited; < 5% bacteraemia (endovascular infection, osteomyelitis in sickle cell)"],
+   ["Stool culture/PCR, blood cultures if febrile/severe"],
+   ["Mostly supportive — antibiotics in healthy adults prolong carriage"+V,"Treat if severe (> 9–10 stools/day, high fever, hospitalisation) or high risk: age > 50 with vascular disease/prostheses, < 3 months, > 65, immunocompromise, sickle cell"+V,"Options (notes): ciprofloxacin 500 mg bid or levofloxacin 500 mg daily · TMP-SMX 160/800 mg bid · amoxicillin 500 mg tid · ceftriaxone 2 g IV daily (or cefotaxime) — choose a SUSCEPTIBLE agent; 3–7 days, longer and individualised for bacteraemia/focal infection · asymptomatic carriage usually not treated (public health for food handlers)"+U+V],
+   ["Fluoroquinolones: tendinopathy, QT, aortic aneurysm, C. difficile, avoid in pregnancy/children","TMP-SMX and amoxicillin: high resistance rates"]),
+  K("EHEC / STEC (O157:H7, Shiga toxin)",
+   ["Faecal–oral, undercooked beef, raw produce, unpasteurised milk; incubation 3–4 days","BLOODY diarrhoea, severe cramps, little or NO fever","HUS in 6–9% (children, elderly) ~5–10 days after onset: AKI + microangiopathic haemolytic anaemia (schistocytes) + thrombocytopenia"],
+   ["Stool Shiga toxin PCR/culture (sorbitol-MacConkey) for all bloody diarrhoea"+A,"CBC, smear, creatinine, LDH daily to detect HUS"+A],
+   ["Supportive: aggressive IV fluids (volume expansion protects kidneys), transfusion if needed, dialysis for HUS"+V,"NO antibiotics (may increase Shiga toxin release and HUS) and NO antimotility drugs"+V],
+   ["Avoid NSAIDs and opioids too","Eculizumab only for selected severe/neurological HUS (not routine)"+A]),
+  K("Enterotoxigenic E. coli (ETEC)",
+   ["Main cause of dehydrating diarrhoea in children < 2 in low-income regions and of TRAVELLERS' diarrhoea ('Montezuma's revenge')","Contaminated food and water","Watery diarrhoea + nausea, no blood"],
+   ["Clinical"],
+   ["Treat if travellers' diarrhoea moderate–severe, > 8 stools/day, volume depletion, > 1 week, immunocompromised"+V,"Azithromycin 1 g single dose (or 500 mg daily × 3 days) — preferred, esp. South/Southeast Asia"+U+V,"Ciprofloxacin 750 mg single dose or 500 mg bid × 3 days / levofloxacin 500 mg daily; rifaximin 200 mg tid × 3 days (non-invasive only)"+V,"Erythromycin (notes) — largely replaced by azithromycin"+A],
+   ["Rifaximin not for febrile/bloody diarrhoea (not absorbed)"]),
+  K("Shigella"+A,
+   ["Very low infectious dose; daycare, MSM, travel","Fever, cramps, tenesmus, bloody mucoid stools (bacillary dysentery)","Complications: HUS (S. dysenteriae), reactive arthritis, seizures in children"],
+   ["Stool culture/PCR with susceptibility"],
+   ["Treat severe illness, sepsis, immunocompromise or to cut transmission: azithromycin 500 mg daily × 3 days or ciprofloxacin 500 mg bid × 3 days ONLY if susceptible — XDR strains, so culture + susceptibility"+V],
+   ["Avoid antimotility drugs in dysentery"]),
+  K("Campylobacter"+A,
+   ["Undercooked poultry, unpasteurised milk; commonest bacterial cause in Europe; SE Asia travellers","Fever, abdominal pain (can mimic appendicitis), bloody diarrhoea","Guillain–Barré syndrome, reactive arthritis"],
+   ["Stool culture/PCR"],
+   ["Usually self-limited; if severe/high-risk: azithromycin 500 mg daily × 3 days (high FQ resistance)"+V],
+   []),
+  K("Listeria monocytogenes",
+   ["Neonates, immunosuppressed, elderly, PREGNANT women; deli meats, soft cheese, unpasteurised milk","Incubation ~24 h (6 h–10 days) for gastroenteritis","Fever, watery diarrhoea, N/V, headache, myalgia, arthralgia → invasive: bacteraemia, meningitis, miscarriage/stillbirth"],
+   ["Blood cultures (stool culture not routine), CSF if neurological"],
+   ["Invasive: IV ampicillin 2 g every 4 h (± gentamicin), ≥ 21 days for meningitis — cephalosporins are INACTIVE"+V,"Penicillin allergy: TMP-SMX (notes) — avoid in pregnancy (folate antagonist: neural tube defects in 1st trimester, kernicterus near term)"+V,"Isolated febrile gastroenteritis in healthy adults: supportive/oral amoxicillin"+A],
+   []),
+  {t:"Others",sub:"Vibrio cholerae — a BACTERIUM (the notes list it under viruses"+W+"): rice-water stools, massive secretory losses → ORS ± single-dose doxycycline/azithromycin · Yersinia (pseudo-appendicitis, mesenteric adenitis) · C. perfringens, S. aureus, B. cereus (toxins, self-limited)"}
+ ]},
+
+ {t:"5 · Clostridioides difficile",color:C.cdi,c:[
+  {t:"Microbiology (notes)",sub:"Anaerobic Gram-positive spore-forming toxin-producing bacillus · toxin A (enterotoxin: inflammation, fluid secretion) · toxin B (cytotoxin, ~10× more potent, essential for virulence) · main cause of antibiotic-associated diarrhoea"},
+  {t:"Epidemiology (notes)",sub:"Carriage ~20% of hospitalised adults, up to 50% in long-term care (asymptomatic shedders — don't test or treat) · faecal–oral spread of spores (rooms, hands, clothes, stethoscopes) · spores resist ALCOHOL → wash hands with soap and water"},
+  {t:"Risk factors (notes)",sub:"Age > 65 · antibiotics: clindamycin, penicillins, cephalosporins, fluoroquinolones · hospitalisation, severe illness · acid suppression (PPIs — Choosing Wisely campaign) · enteral feeding, GI surgery, chemotherapy, stem cell transplant · IBD"+A},
+  {t:"Clinical spectrum (notes table)",sub:"Asymptomatic carriage → watery diarrhoea (≥ 3 unformed stools/24 h) with cramps, low-grade fever, LEUCOCYTOSIS → pseudomembranous colitis (yellow adherent plaques up to 2 cm on endoscopy) → fulminant colitis: ileus (diarrhoea may DISAPPEAR), toxic megacolon, perforation · relapse 10–25%"},
+  {t:"Toxic megacolon",sub:"Colonic dilatation (> 6 cm"+V+" — notes say > 7 cm) — dilatation alone isn't enough, needs toxicity + systemic toxicity · risk of perforation · also in IBD · avoid colonoscopy, opioids, antimotility drugs"},
+  {t:"Diagnosis",sub:"Test only unformed stools (≥ 3/24 h) in patients without laxatives · two-step: GDH or NAAT (sensitive) + toxin EIA (specific) — NAAT alone overdiagnoses carriers"+U+V+" · endoscopy/histology if pseudomembranes needed · CT: colonic wall thickening, 'accordion sign' · do not do test of cure"+A},
+  {t:"Severity (IDSA)"+A,sub:"Non-severe: WBC < 15,000 and creatinine ≤ 1.5 mg/dL · severe: WBC ≥ 15,000 OR creatinine > 1.5 mg/dL · fulminant: hypotension/shock, ileus or megacolon"+V},
+  {t:"Infection control (notes)",sub:"Isolation (single/cohort room) · gloves + gown on entry, removed before exit · hand washing with SOAP and water · disposable equipment · sporicidal (chlorine) cleaning"+A+" · educate caregivers · stop PPIs if not needed"+A},
+  K("Treatment (notes vs current guidelines)",
+   ["Stop the inciting antibiotic if possible (C. difficile thrives without competing microbiota) — notes"],
+   ["Notes: metronidazole 500 mg tid × 14 days first-line; vancomycin for relapse — OUTDATED"+W],
+   ["1st episode: FIDAXOMICIN 200 mg bid × 10 days (preferred — fewer recurrences) or oral VANCOMYCIN 125 mg qid × 10 days"+U+V+P,"Metronidazole: no longer first line — older guidance allowed 500 mg tid × 10 days only if fidaxomicin/vancomycin unavailable; AGA 2026 advises against it outside fulminant disease"+U+V,"Fulminant: vancomycin 500 mg qid orally/NG (+ rectal vancomycin if ileus) + IV metronidazole 500 mg tid; early surgical consult — subtotal colectomy (or diverting loop ileostomy + colonic lavage) if lactate rising, WBC ≥ 25,000, peritonitis, perforation"+A+V,"1st recurrence: fidaxomicin 200 mg bid × 10 d or extended-pulsed (bid days 1–5, then every other day days 7–25), or vancomycin TAPER: 125 mg qid × 10–14 d → bid × 1 wk → daily × 1 wk → every 2–3 days for 2–8 wk (notes' schedule is similar)"+V,"After the 2nd recurrence (antibiotics first): microbiota-based therapy — FMT (colonoscopic, capsule or NG; notes put it 3rd–5th line) or licensed products: fecal microbiota live-jslm 150 mL rectally once, or fecal microbiota spores live-brpk 4 capsules daily × 3 days"+U+V,"Refractory fulminant: FMT can be considered but must not delay surgery"+V,"Bezlotoxumab (anti-toxin B mAb, 10 mg/kg IV once) — recommended in 2021 for high recurrence risk, but US manufacture has been discontinued; check local availability (caution in heart failure)"+U+V,"Probiotics: no clear benefit (notes) — not a substitute for FMT"],
+   ["Avoid antimotility drugs in active CDI","Oral vancomycin is NOT absorbed (no systemic effect); IV vancomycin is useless for CDI","Fidaxomicin: costly; metronidazole: neuropathy (prolonged), metallic taste, disulfiram reaction"])
+ ]},
+
+ {t:"6 · Viral & parasitic causes",color:C.vir,c:[
+  K("Norovirus",
+   ["Commonest cause of gastroenteritis in adults and children; epidemics (cruise ships, care homes, hospitals)","Incubation 24–48 h; sudden vomiting + watery diarrhoea, 1–3 days","Spread faecal–oral, aerosolised vomit, fomites, food/water"],
+   ["Clinical; PCR in outbreaks"],
+   ["Supportive (ORS); antiemetic (ondansetron)"+A],
+   ["Alcohol gels less effective → soap and water, bleach cleaning","Severe/chronic in immunocompromised"]),
+  K("Rotavirus",
+   ["Young children (endemic), carers of infants, immunocompromised, long-term care","Incubation < 48 h; vomiting, watery diarrhoea, fever → dehydration"],
+   ["Stool antigen"],
+   ["ORS (reduced-osmolarity) + zinc in children (WHO); vaccine (oral, infancy)"+A],
+   []),
+  {t:"Enteric adenovirus & astrovirus (notes)",sub:"Adenovirus 40/41: children < 2 y, incubation 8–10 days, lasts 5–12 days, less contagious · astrovirus: children and immunocompromised, faecal–oral/food/water · SARS-CoV-2 and other coronaviruses (notes)"},
+  K("Giardia duodenalis"+A,
+   ["Contaminated water (hikers, travel), daycare, MSM","Watery/fatty diarrhoea, bloating, flatulence, sulphurous belching, weight loss; may become chronic → secondary lactose intolerance","IgA deficiency predisposes"],
+   ["Stool antigen or PCR (better than microscopy)"],
+   ["Tinidazole 2 g single dose"+V+" (alternatives: nitazoxanide 500 mg bid × 3 days; metronidazole 250–500 mg tid × 5–7 days)"+A],
+   []),
+  K("Entamoeba histolytica",
+   ["Cyst = infective form; trophozoite = invasive form","Faecal–oral food/water or sexual (oral–anal) contact; developing countries, uncommon if travel < 1 month","Mild diarrhoea → dysentery (bloody/mucous stools, pain); fulminant necrotising colitis 0.5%","Liver abscess (fever, RUQ pain) even without diarrhoea"+A],
+   ["Stool antigen/PCR (microscopy can't distinguish E. dispar), serology for liver abscess"+A],
+   ["Tissue agent: metronidazole 500–750 mg tid × 7–10 days or tinidazole 2 g daily × 3 days"+V,"THEN luminal agent to clear cysts: paromomycin 25–35 mg/kg/day in 3 doses × 7 days (or iodoquinol 650 mg tid × 20 days, diloxanide)"+V],
+   ["Never omit the luminal agent (relapse, ongoing transmission)","Steroids in misdiagnosed amoebic colitis (as IBD) → perforation"]),
+  {t:"Other protozoa (notes)",sub:"Cryptosporidium (immunocompromised/HIV: chronic profuse watery diarrhoea; nitazoxanide + immune reconstitution) · Cyclospora (TMP-SMX) · Cystoisospora"+A}
+ ]},
+
+ {t:"7 · Non-infectious acute causes",color:C.noninf,c:[
+  {t:"Drugs (notes)",sub:"Iron supplements, ACE inhibitors (enalapril), metformin, ticlopidine, antibiotics, PPIs/antacids (Mg), colchicine, NSAIDs, SSRIs, chemotherapy, immune checkpoint inhibitors (colitis), laxatives"+A},
+  K("Ischaemic colitis",
+   ["Elderly, vascular disease, hypotension/shock, after aortic surgery","Sudden crampy (often left-sided) pain + bloody diarrhoea within 24 h"+A],
+   ["X-ray: air–fluid levels, dilatation, wall thickening, thumbprinting · CT angiography = gold standard (notes) · CT (contrast > non-contrast) shows oedematous thickened loops · colonoscopy if feasible (sub-occlusion limits prep → only sigmoid view); contrast limited in renal failure"],
+   ["Most non-gangrenous colitis: bowel rest, IV fluids, correct hypoperfusion, antibiotics if moderate–severe"+A,"Peritonitis, gangrene, perforation → surgery"+A,"Acute mesenteric ischaemia (SMA, pain out of proportion) is a different emergency — see Abdominal Pain map"],
+   []),
+  {t:"Diverticulitis (notes)",sub:"LLQ pain, fever, altered bowel habit (see Abdominal Pain map)"},
+  {t:"Toxic (notes)",sub:"Mushrooms (Amanita: delayed diarrhoea 6–24 h → liver failure) · organophosphate insecticides (cholinergic: diarrhoea, salivation, miosis, bradycardia — atropine + pralidoxime"+A+")"},
+  {t:"Osmotic (notes)",sub:"Mannitol, sorbitol (sugar-free gum), magnesium salts, lactulose, PEG"},
+  {t:"Others (notes)",sub:"Aortic dissection involving SMA/coeliac trunk · intense visceral pain → vagal overactivity → diarrhoea · faecal impaction with overflow · early IBD flare · hyperthyroidism"+A}
+ ]},
+
+ {t:"8 · Chronic diarrhoea causes",color:C.chr,c:[
+  K("Inflammatory bowel disease"+A,
+   ["Bloody diarrhoea (UC), pain/weight loss/perianal disease (Crohn), nocturnal symptoms, extraintestinal (arthritis, uveitis, erythema nodosum, PSC)"],
+   ["Faecal calprotectin, CRP, colonoscopy + biopsies, MR enterography (Crohn) · exclude infection (C. difficile, CMV in flares)"],
+   ["UC mild–moderate: mesalazine; moderate–severe/Crohn: steroids for induction, then biologics/small molecules (anti-TNF, vedolizumab, ustekinumab/IL-23, JAK inhibitors)"+A,"Acute severe UC (Truelove–Witts): IV hydrocortisone 100 mg qid, VTE prophylaxis, rescue infliximab/ciclosporin day 3–5, colectomy"+A],
+   ["Avoid antimotility drugs/opioids in acute severe colitis (toxic megacolon)"]),
+  K("Coeliac disease"+A,
+   ["Diarrhoea, bloating, weight loss, iron-deficiency anaemia, osteoporosis, dermatitis herpetiformis, ↑transaminases"],
+   ["tTG-IgA + total IgA ON a gluten-containing diet (IgA deficiency → DGP-IgG/tTG-IgG) → duodenal biopsies (≥ 4–6; Marsh) · HLA-DQ2/DQ8 to exclude"+V],
+   ["Strict lifelong gluten-free diet + dietitian; correct iron, folate, vitamin D/calcium, bone density"+V],
+   ["Persistent symptoms: gluten exposure, microscopic colitis, refractory coeliac/lymphoma"]),
+  K("Microscopic colitis"+A,
+   ["Older women, chronic watery NON-bloody (often nocturnal) diarrhoea","Drugs: NSAIDs, PPIs, SSRIs, statins"],
+   ["Normal-looking colon — needs random colonic biopsies (collagenous or lymphocytic)"],
+   ["Budesonide 9 mg daily × 6–8 weeks; stop NSAIDs/PPIs/SSRIs, stop smoking; relapses common → lowest effective dose (e.g. 6 mg) for 6–12 months"+V],
+   []),
+  K("Bile acid diarrhoea"+A,
+   ["After cholecystectomy or ileal resection/Crohn; idiopathic (~30% of IBS-D)"],
+   ["SeHCAT retention < 10% (< 5% severe) or serum C4/faecal bile acids — testing preferred over an empirical trial"+V+""],
+   ["Bile acid sequestrants: colestyramine 4 g daily → up to 4 g qid (separate other drugs by hours), colesevelam 625 mg 2–3 tablets bid; lowest effective/intermittent maintenance"+V],
+   ["Sequestrants bind other drugs (warfarin, levothyroxine, UDCA), fat-soluble vitamins"]),
+  K("Exocrine pancreatic insufficiency"+A,
+   ["Chronic pancreatitis, cystic fibrosis, pancreatic cancer/surgery","Steatorrhoea, weight loss, deficiencies of A, D, E, K"],
+   ["Faecal elastase < 200 µg/g (< 100 severe)"],
+   ["Pancreatic enzyme replacement DURING meals: 40,000–50,000 lipase units per main meal, half with snacks; titrate to stools/weight (+ PPI if poor response)"+V],
+   []),
+  K("Carcinoid syndrome (notes)",
+   ["Flushing, cramps, diarrhoea, wheeze, right-sided valve disease","Usually ileal NET WITH liver metastases (bypasses hepatic serotonin breakdown)","Secretes serotonin, bradykinin, histamine, prostaglandins, peptides"],
+   ["24-h urinary 5-HIAA (or plasma 5-HIAA), chromogranin A · CT/MRI + somatostatin-receptor PET (⁶⁸Ga-DOTATATE)"+A+V],
+   ["Somatostatin analogues: octreotide LAR 20–30 mg IM or lanreotide 120 mg SC every 4 weeks (short-acting octreotide for breakthrough)"+V+"; telotristat ethyl 250 mg tid with food for refractory diarrhoea"+V+"; resection/liver-directed therapy; PRRT (¹⁷⁷Lu-DOTATATE)"+A],
+   ["Carcinoid crisis during surgery/anaesthesia → octreotide cover"]),
+  {t:"Other secretory tumours",sub:"VIPoma (WDHA: watery diarrhoea, hypokalaemia, achlorhydria) · gastrinoma/Zollinger–Ellison (ulcers + diarrhoea, fasting gastrin off PPI) · medullary thyroid carcinoma (calcitonin) · villous adenoma of rectum (mucus, hypokalaemia)"+A},
+  K("IBS with diarrhoea"+A,
+   ["Recurrent pain related to defecation ≥ 1 day/week for 3 months, onset ≥ 6 months (Rome IV), no nocturnal symptoms/weight loss/blood"],
+   ["Positive diagnosis: CBC, CRP, coeliac serology, calprotectin; colonoscopy only if red flags/age"],
+   ["Diet (limited low-FODMAP with dietitian), soluble fibre, loperamide, antispasmodics; rifaximin 550 mg tid × 14 days (up to 2 repeat courses); eluxadoline 100 mg bid (75 mg if impairment); amitriptyline 10 mg → 30–50 mg at night"+V],
+   ["Eluxadoline CI: no gallbladder, pancreatitis, sphincter of Oddi disease, alcohol excess, biliary obstruction, severe liver impairment"]),
+  {t:"Others",sub:"Lactose intolerance (also transient after enteritis) · SIBO (hydrogen breath test, rifaximin) · short bowel syndrome · radiation enteritis · HIV/AIDS enteropathy, opportunists · hyperthyroidism, diabetic autonomic neuropathy · colorectal cancer · chronic mesenteric ischaemia · factitious (branch 10)"+A}
+ ]},
+
+ {t:"9 · Supportive care & antidiarrhoeals",color:C.sup,c:[
+  {t:"Assess dehydration (notes table)",sub:"Mild: thirst, normal vitals · moderate: dry mucosae, ↓skin turgor, tachycardia, oliguria, capillary refill > 2 s · severe: hypotension, confusion, anuria, shock → guided by clinical and lab features (Na, K, HCO₃⁻, urea/creatinine)"},
+  {t:"Oral rehydration (notes)",sub:"Mild–moderate: ORS (Na, glucose, K, citrate/bicarbonate) — WHO reduced-osmolarity ORS (≈ 245 mOsm/L: Na 75, glucose 75 mmol/L) · sports drinks/juices are hypo- or hyperosmolar and Na-poor · early rehydration is especially important in children (+ zinc)"+U+V},
+  {t:"IV rehydration (notes)",sub:"Severe: IV isotonic crystalloid (Ringer's lactate or normal saline) boluses, monitor haemodynamics and electrolytes (K replacement), consider admission · in cholera/severe dehydration Ringer's lactate preferred"+A+V},
+  {t:"Diet (notes)",sub:"Continue feeding to help enterocyte renewal · boiled starches, cereals with salt, bananas, soup, boiled vegetables · avoid high-fat foods · temporary lactose avoidance (secondary lactose malabsorption can last weeks–months)"},
+  K("Loperamide",
+   ["µ-opioid agonist in the gut (doesn't cross the BBB at normal doses) → slows transit, ↑ anal tone"],
+   ["Best initial drug for chemotherapy-induced diarrhoea; useful in travellers' diarrhoea with antibiotics"],
+   ["4 mg first, then 2 mg after each loose stool; max 16 mg/day (OTC 8 mg) (notes: 2 tabs + 1 per evacuation)"+V,"High-output stoma: higher doses under specialist supervision (notes: up to 32 mg/day), given 30–60 min before meals"+V],
+   ["Avoid in fever, bloody/dysenteric diarrhoea, suspected invasive or C. difficile infection, EHEC, children < 2–3 y (ileus, toxic megacolon) · reassess after 48 h","Abuse/overdose → QT prolongation, torsades, cardiac arrest (FDA warning)"+U+V]),
+  K("Bismuth subsalicylate",
+   ["Antisecretory, antimicrobial, anti-inflammatory"],
+   [],
+   ["524 mg (2 tablets/30 mL) every 30–60 min as needed, max 8 doses/day (~4.2 g) — notes quote 'Denol 120 mg 2 tabs bid', which is bismuth SUBCITRATE (De-Nol), a different product"+W+V],
+   ["Black tongue/stools (mimics melaena)","Salicylate: avoid with aspirin allergy, anticoagulants, children/teens with viral illness (Reye), renal failure"]),
+  {t:"Antibiotics — principles (notes)",sub:"Only for specific indications: dysentery/fever, severe illness, > 8 stools/day, hypovolaemia, > 1 week, immunocompromised, hospitalisation · empirical azithromycin preferred for febrile dysentery (FQ resistance); never in suspected STEC"+V},
+  {t:"Other agents",sub:"Racecadotril (enkephalinase inhibitor, antisecretory) · octreotide (secretory tumours, high-output stoma, chemo-diarrhoea refractory to loperamide) · codeine · probiotics: limited evidence (not for CDI)"+A}
+ ]},
+
+ {t:"10 · Special situations (notes)",color:C.var,c:[
+  K("Travellers' diarrhoea",
+   ["≥ 3 unformed stools + ≥ 1 enteric symptom after travel; ~25% of travellers; highest rates after Africa and South/Central/West Asia","ETEC commonest worldwide; Campylobacter in SE Asia; also Shigella, Salmonella, EAEC, norovirus, rotavirus, Giardia, E. histolytica"],
+   ["Clinical; stool tests if dysentery, fever, > 1–2 weeks"],
+   ["Mild: no antibiotics — fluids, bismuth subsalicylate or loperamide; moderate: antibiotics may be considered"+V,"Moderate–severe: azithromycin (1 g single dose; preferred in South/SE Asia and for dysentery/fever), ciprofloxacin or rifaximin (non-invasive) for most destinations"+V,"Loperamide can be combined with antibiotics (shortens illness)"+V],
+   ["Persistent (> 2 weeks) → Giardia, post-infectious IBS, coeliac unmasking"]),
+  K("Factitious diarrhoea",
+   ["Self-induced (laxative abuse, dilution of stool); women, healthcare workers, multiple admissions","Chronic diarrhoea without identifiable cause"],
+   ["Metabolic acidosis or alkalosis, hypokalaemia, hypermagnesaemia · stool osmolality < 290 (hypotonic dilution e.g. water) or > 600 mOsm/kg (hypertonic dilution e.g. urine) · laxative screen (stool/urine) · colonoscopy: melanosis coli (anthraquinones)"],
+   ["Correct electrolytes and dehydration; non-confrontational approach; psychiatric referral"],
+   []),
+  {t:"Laxative types (notes)",sub:"Bulk (flaxseed, psyllium) · osmotic (lactulose, macrogol/PEG, magnesium/sodium sulphate) · diphenolic stimulants (bisacodyl, sodium picosulfate) · anthraquinones (senna, aloe, rhubarb) → osmotic diarrhoea, bloating, dehydration, hypokalaemia, melanosis coli (brown pigmentation; PAS+ lipofuscin-laden macrophages)"},
+  K("Diarrhoea with an ostomy / high-output stoma",
+   ["High output: > 1.5–2 L/day"+A,"Risk: the higher the stoma, the higher the dehydration risk (jejunostomy > ileostomy > colostomy)","Worse with: hypoalbuminaemia, long-term antibiotics, fasting (villous atrophy in 2 days), hypoperfusion, peritonitis (fluid sequestration)"],
+   ["Evaluate (notes): length/location of residual bowel, ileocaecal valve present? (it slows transit and keeps colonic bacteria out — loss → water loss + SIBO), stoma type · daily stoma output (1 normal evacuation ≈ 100 mL water) · daily fluid balance · exclude C. difficile, intra-abdominal sepsis, drugs"+A],
+   ["Step 1: IV water and electrolytes by pump in severe cases, then oral (notes)","Restrict hypotonic oral fluids (water, tea, coffee, juice); give glucose–saline ORS (Na 90–120 mmol/L, e.g. St Mark's solution); high output = > 1.5 L/day"+A+V,"Step 2: loperamide 4 mg qid 30–60 min before meals and at bedtime → specialist up to 24–32 mg/day (ECG vigilance); + codeine 30–60 mg qid; omeprazole 20–40 mg once–twice daily to cut gastric secretion"+V,"Step 3: octreotide only if loperamide fails — start low (50–100 µg SC bid–tid), judge after 3 DAYS (notes); watch glucose, gallstones, bradycardia"+V,"Step 4: nutrition only after water/electrolytes are corrected; keep minimal enteral feeding (trophic, prevents villous atrophy); no oral fat with ileostomy (can't absorb it) · teduglutide (GLP-2) 0.05 mg/kg SC daily for short bowel syndrome on parenteral support"+A+V],
+   ["Monitor: hydration, vitals, electrolytes/renal function/glucose daily until normal then every 3 days, pH (acidosis), nutrition (weight, prealbumin, RBP, albumin, cholinesterase, lymphocytes) WEEKLY, LFT/coagulation weekly"]),
+  {t:"Central venous access (notes)",sub:"CVC indications: CVP monitoring, irritant drugs (vancomycin), TPN · risks: infection, thrombosis, embolism, occlusion, dislocation (+ pneumothorax at insertion"+A+") · PICC: inserted in a brachial vein to the right atrium; small lumen, can't measure CVP, thrombosis/occlusion · catheter sepsis: exclude other sources, paired blood cultures/tip culture, remove catheter (usually Staphylococcus) · ileostomy → Gram-negative and anaerobic sepsis; cancer malnutrition → fungal infection"}
+ ]},
+
+ {t:"11 · Constipation — definition, causes, evaluation (notes PM_26S)",color:C.con,c:[
+  {t:"Definition (notes)",sub:"Classically < 3 bowel movements/week, but this is NOT required · symptoms: straining, hard stools, incomplete evacuation, need for self-digitation · associated: nausea, bloating, anorexia, paradoxical (overflow) diarrhoea with impaction · diagnosis is made on ROME IV criteria"},
+  {t:"Rome IV — functional constipation (notes)",sub:"Onset ≥ 6 months, criteria met for the last 3 months · ≥ 2 of, in ≥ 25% of defecations: < 3 spontaneous BMs/week · hard/lumpy stools (Bristol 1–2) · anorectal blockage · incomplete evacuation · straining · manual manoeuvres · loose stools rare without laxatives · IBS criteria NOT met (pain predominant = IBS-C) · only after secondary causes excluded"+V},
+  {t:"Epidemiology (notes)",sub:"~14% of adults (US data) · 3–5% of paediatric visits · women > men 3:1 · common in elderly"},
+  {t:"Acute vs chronic (notes)",sub:"ACUTE: lifestyle change, hospitalisation, immobility, new drug, or acute secondary cause — acute constipation + abdominal pain = think BOWEL OBSTRUCTION (emergency) · CHRONIC: primary or secondary"},
+  {t:"Primary (functional) subtypes (notes)",sub:"NORMAL-TRANSIT (most common) · DEFECATORY DISORDERS (outlet obstruction / pelvic floor dyssynergia: prolonged straining, trouble passing even SOFT stool, rectal discomfort; inadequate propulsion or ↑ outlet resistance) · SLOW-TRANSIT (least common) · infrequent hard stools → slow transit; straining + incomplete evacuation → defecatory disorder · risk factors: poor diet, inactivity, obesity, genetics, psychological factors, altered flora/dysmotility"},
+  {t:"Pathophysiology (notes)",sub:"Altered CONSISTENCY: low fluid/fibre/exercise or colonic disease → slow transit → more water absorbed → hard dry stool → painful defecation → incomplete emptying · altered MOTILITY: peristalsis needs intrinsic (myenteric plexus) + extrinsic (sympathetic/parasympathetic) innervation → drugs (CCBs, opioids, antispasmodics, antidepressants), endocrine (hypothyroidism), neurological (spinal injury, enteric neuropathy) → ineffective peristalsis"},
+  {t:"Secondary causes",sub:"DRUGS: opioids, anticholinergics/antispasmodics, TCAs, antipsychotics, CCBs (verapamil), iron, calcium, aluminium antacids, ondansetron, diuretics · METABOLIC/ENDOCRINE: hypothyroidism, hypercalcaemia (PTH), hypokalaemia, hypomagnesaemia, diabetes, pregnancy · NEUROLOGICAL: Parkinson, MS, spinal cord injury, autonomic neuropathy · STRUCTURAL: colorectal CANCER, strictures, rectocele, anal fissure · immobility, depression"+A},
+  {t:"Red flags → colonoscopy (notes)",sub:"Blood in stool / rectal bleeding · tenesmus · unintentional weight loss · unexplained iron-deficiency anaemia · obstructive symptoms · abdominal or rectal mass · sudden change in bowel habit or stool calibre (pencil-thin) · family history of CRC/IBD · age > 50 (now ≥ 45) without CRC screening · notes also list jaundice"},
+  {t:"Approach (notes algorithm)",sub:"1 Manage complications first: faecal impaction; suspected obstruction/perforation → urgent CT or X-ray + surgical/GI review · 2 Clinical evaluation: red flags, Rome IV, risk factors, drug history · 3 No red flags → CBC only, diagnose functional constipation, treat empirically · 4 Red flags → colonoscopy; suspected secondary → treat cause + targeted labs"},
+  {t:"Examination (notes)",sub:"Abdomen · perineum/anus inspection: fissures, haemorrhoids, prolapse · ANAL WINK reflex — absent = sacral nerve lesion · DRE: mass, impaction, rectocele, sphincter tone, dyssynergia (paradoxical contraction on 'push')"},
+  {t:"Tests (notes)",sub:"Not routinely needed for primary constipation · labs if indicated: CBC, electrolytes/BMP, glucose + HbA1c, TSH, PTH + ionised calcium, magnesium · colonoscopy: red flags or screening age · advanced (refractory): anorectal manometry + balloon expulsion (defecatory disorder), colonic transit study (radio-opaque markers: normal vs slow transit), defecography"+V}
+ ]},
+
+ {t:"12 · Constipation — treatment, impaction, opioids, elderly (notes)",color:C.con2,c:[
+  {t:"Stepwise approach (notes)",sub:"1st: non-pharmacological measures ± BULK-FORMING laxative · 2nd: OSMOTIC laxative · 3rd: add a short course of STIMULANT · refractory: intestinal SECRETAGOGUES or prucalopride → GI referral for defecation/transit studies"},
+  {t:"Non-pharmacological (notes)",sub:"Fibre 20–35 g/day (food or psyllium) — introduce SLOWLY with fluids (else cramps, bloating) · adequate fluid · exercise · toilet routine: 10–15 min in the morning and ~30 min after meals (GASTROCOLIC reflex), footstool to straighten the anorectal angle, respond to the urge · BIOFEEDBACK for defecatory disorders · constipation WORSE with fibre suggests slow transit or a defecatory disorder"},
+  K("Bulk-forming laxatives (notes)",
+   ["Psyllium (ispaghula), methylcellulose, polycarbophil"],
+   ["Indigestible soluble fibre, not absorbed → retains water → stretches bowel wall → peristalsis"],
+   ["Psyllium ~3.4 g daily, increase gradually; drink plenty of water"+A],
+   ["SE: bloating, diarrhoea, WORSENING constipation · AVOID if faecal impaction or obstruction suspected (notes) · AGA/ACG 2023: conditional recommendation"+P]),
+  K("Osmotic laxatives (notes)",
+   ["POLYETHYLENE GLYCOL (macrogol) = best initial treatment (notes) · lactulose, sorbitol · magnesium hydroxide/citrate/oxide · glycerin suppository"],
+   ["Raise intraluminal osmotic pressure → water drawn into lumen → stimulates motility"],
+   ["PEG 17 g daily (preferred, strong recommendation AGA/ACG 2023)"+P+" · lactulose 15–30 mL (conditional)"+P],
+   ["SE: diarrhoea, dehydration, flatulence/bloating (lactulose), electrolyte disturbance (magnesium) · AVOID MAGNESIUM salts in renal failure (renally excreted → hypermagnesaemia) or cardiac dysfunction (fluid shifts) (notes) · chronic use → hypokalaemia + metabolic alkalosis (notes)"]),
+  K("Stimulant laxatives (notes)",
+   ["BISACODYL, SODIUM PICOSULFATE (preferred — notes), senna"],
+   ["↑ epithelial secretion of electrolytes/fluid into the colon (NO-mediated with bisacodyl) + myenteric neuronal depolarisation → colonic contractions"],
+   ["Short courses; take ~30 min after meals (gastrocolic reflex) · bisacodyl 5–10 mg, senna 8.6–17.2 mg at night"+A+" · sodium picosulfate: strong recommendation AGA/ACG 2023"+P],
+   ["SE: cramps, diarrhoea → water and POTASSIUM loss, melanosis coli (senna; benign) · notes: long-term use may cause dependency"]),
+  {t:"Stool softeners (notes)",sub:"Docusate: emulsifies stool (water + fat) · benefit NOT proven → not for initial treatment · SE: abdominal pain, cramps"},
+  K("Intestinal secretagogues (notes)",
+   ["LINACLOTIDE: guanylate cyclase-C agonist → ↑ Cl⁻, HCO₃⁻, fluid secretion · LUBIPROSTONE: prostaglandin derivative → activates apical ClC-2 chloride channels · plecanatide (GC-C agonist)"+A],
+   ["Refractory constipation, IBS-C"],
+   ["Linaclotide 72–145 µg daily (strong, AGA/ACG 2023)"+P+" · lubiprostone 24 µg bid (conditional)"+P],
+   ["SE: DIARRHOEA (both), NAUSEA (lubiprostone) · notes: contraindicated in pregnancy — label wording is 'avoid/limited data' · linaclotide CI < 2 years and in mechanical obstruction"+A]),
+  {t:"Prokinetic"+A,sub:"PRUCALOPRIDE (5-HT₄ agonist) 2 mg daily (1 mg if CrCl < 30 or elderly) — strong recommendation AGA/ACG 2023"+P+" · SE: headache, nausea, diarrhoea, abdominal pain"},
+  K("Faecal impaction (notes)",
+   ["Unable to defecate for days–weeks, distended tympanitic abdomen, NORMAL bowel sounds, tenesmus · hard stool distending the rectum on DRE · PARADOXICAL (overflow) diarrhoea · elderly: delirium, functional decline, urinary retention"],
+   ["Clinical · abdominal X-ray to exclude perforation: dilated loops, faecal shadows, air-fluid levels"],
+   ["Exclude perforation → MANUAL DISIMPACTION → osmotic enema (warm water, mineral oil) ± stimulant suppositories → maintenance osmotic laxative (PEG), stop contributing drugs, lifestyle · severe: surgical consult"],
+   ["Don't give bulk-forming laxatives or antidiarrhoeals for overflow diarrhoea"]),
+  K("Opioid-induced constipation (notes)",
+   ["New or worse constipation after starting/increasing an opioid; exam usually normal; impaction possible · NO tolerance develops"+A],
+   ["Clinical · Rome IV OIC: recent opioid start/dose increase AND ≥ 2 functional-constipation features · X-ray if impaction suspected"],
+   ["Review need/dose of opioid · prophylactic osmotic ± stimulant laxative with every opioid"+A+" · laxative-refractory: PERIPHERALLY ACTING μ-OPIOID RECEPTOR ANTAGONISTS (naloxegol 25 mg, naldemedine 0.2 mg, methylnaltrexone SC) — stop other maintenance laxatives when starting (notes)"+V],
+   ["PAMORAs: contraindicated in known/suspected bowel obstruction (perforation risk); SE abdominal pain, diarrhoea"]),
+  {t:"Older adults (notes)",sub:"Very common; impaction presents atypically (overflow diarrhoea, delirium, functional decline) · fibre supplements often needed · fluids: beware HF/CKD; ensure access to drinks · discourage bedpans · exercise does NOT improve constipation here · most need laxatives — PEG first-line (fewer electrolyte problems than lactulose/sorbitol) · high risk of laxative adverse effects: dehydration, electrolytes, hepatotoxicity"},
+  {t:"Complications (notes)",sub:"Faecal incontinence · impaction → obstruction, rarely perforation (stercoral) · anal fissures · haemorrhoids · megacolon · urinary retention · pelvic floor damage in women · rectal prolapse"},
+  K("Acute colonic pseudo-obstruction (Ogilvie)"+A,
+   ["Post-operative, elderly, ICU, electrolyte disturbance: massive colonic (caecal) dilatation without mechanical obstruction"],
+   ["CT to exclude obstruction; caecum > 12 cm = perforation risk"],
+   ["Conservative 24–72 h: NBM, NG/rectal tube, correct K/Mg, stop opioids/anticholinergics, mobilise"+V,"Neostigmine 2 mg IV over 3–5 min with continuous cardiorespiratory monitoring (atropine at bedside)"+V,"Colonoscopic decompression, then surgery if perforation/ischaemia"+V],
+   ["Neostigmine: bradycardia, bronchospasm; CI in mechanical obstruction"])
+ ]},
+
+ {t:"13 · Quick differentiators & recap",color:C.diff,c:[
+  {t:"Small vs large bowel diarrhoea",sub:"Small: large volume, watery, periumbilical, malabsorption, no tenesmus · large: small frequent stools, urgency, tenesmus, blood/mucus, lower abdominal pain"},
+  {t:"Secretory vs osmotic",sub:"Secretory: persists with fasting, nocturnal, gap < 50 · osmotic: stops with fasting, gap ≥ 100"},
+  {t:"Watery vs inflammatory infection",sub:"Watery: ETEC, cholera, norovirus, rotavirus, Giardia, toxins · inflammatory/bloody: Shigella, Campylobacter, Salmonella, EHEC (no fever!), E. histolytica, C. difficile (rarely bloody)"},
+  {t:"Bloody diarrhoea without fever",sub:"Think EHEC/STEC → no antibiotics, no loperamide, watch for HUS · also ischaemic colitis, IBD"},
+  {t:"Slow transit vs defecatory disorder (notes)",sub:"Slow transit: infrequent hard stools, no urge, worse with fibre · defecatory: straining, incomplete evacuation, digitation, even soft stool hard to pass → anorectal manometry/balloon expulsion → biofeedback"},
+  {t:"Functional vs IBS-C",sub:"Both Rome IV · abdominal PAIN predominant related to defecation = IBS-C; otherwise functional constipation"},
+  {t:"IBS vs organic",sub:"IBS: no nocturnal symptoms, no weight loss, no blood, normal calprotectin/CRP/CBC · organic: red flags → colonoscopy"},
+  {t:"Pseudodiarrhoea & incontinence (notes)",sub:"Pseudodiarrhoea: frequent small stools, normal daily weight (< 300 g), urgency, IBS/proctitis · faecal incontinence: involuntary loss, DRE (squeeze) ± endoscopy · overflow: impaction on DRE"},
+  {t:"Cozzaglio's 10 recap questions (notes)",sub:"1 Main complication: dehydration, then electrolyte loss · 2 Dehydration in peritonitis: fluid sequestration in dilated loops, faster passage · 3 Highest dehydration risk: the higher the stoma (jejunostomy > ileostomy > colostomy) · 4 Central line: CVP monitoring, drugs (vancomycin), TPN · 5 CVC risks: infection, thrombosis, embolism, occlusion, dislocation · 6 Minimal enteral feeding: prevents villous atrophy · 7 Oral fat with ileostomy: no (not absorbed) · 8 Judge octreotide after 3 days · 9 Electrolytes daily until normal, then every 3 days · 10 Nutritional parameters weekly"}
+ ]},
+
+ {t:"14 · Syllabus checklist & sources",color:C.syl,c:[
+  {t:"Small and large intestine function",sub:"Branch 2 ✓"},
+  {t:"Inflammatory, osmotic, secretory and motility causes",sub:"Branches 1, 7, 8 ✓"},
+  {t:"Commonest causes of constipation",sub:"Branches 11–12 (from your constipation notes PM_26S) ✓"},
+  {t:"C. difficile-related diarrhoea",sub:"Branch 5 (treatment updated to IDSA/ACG/ESCMID 2021) ✓"},
+  {t:"Critical implications of acute diarrhoea",sub:"Branches 3, 9 (dehydration, electrolytes, acidosis, HUS, toxic megacolon) ✓"},
+  {t:"Differential diagnosis, tests, treatment (diarrhoea and constipation)",sub:"Branches 3–13 ✓"},
+  {t:"Sources for updates",sub:"PubMed: <a href='https://doi.org/10.1093/cid/ciab549' target='_blank'>IDSA/SHEA 2021 C. difficile focused update</a> · <a href='https://doi.org/10.1053/j.gastro.2023.03.214' target='_blank'>AGA–ACG 2023 chronic idiopathic constipation guideline</a> · VeraHealth answers 1 Dec 2026 (citing IDSA/SHEA 2021, ACG 2021 and ESCMID 2021 CDI; ACG 2016 and IDSA 2017 infectious diarrhoea; ISTM 2017 travellers' diarrhoea; WHO ORS; FDA loperamide warning; BSG 2018 chronic diarrhoea; ACG 2023 coeliac; AGA microscopic colitis; ACG 2021 IBS; AGA/ACG 2023 chronic constipation; AGA opioid-induced constipation; ENETS NET; ESPEN short bowel; ASGE Ogilvie)"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asthma Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Asthma &amp; Acute Asthma Attack</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. magnesium, PEF, ICS-formoterol)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#2f5fa8",path:"#5b4bc4",clin:"#2b7a8c",dx:"#c77d0a",ctrl:"#1f8a70",ex:"#c0262d",sev:"#c2412d",tx:"#0f7a4a",esc:"#8e2a6e",dis:"#3d6b2e",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+
+const DATA={t:"ASTHMA & ACUTE ASTHMA ATTACK",sub:"Chronic airway inflammation + bronchial hyperresponsiveness + VARIABLE, REVERSIBLE airflow obstruction (cough, wheeze, dyspnoea, chest tightness) · sources: PM_95D Asthma notes + lecture 'Managing an acute asthma attack' (GINA 2026) · the lecture's GINA 2026 values are marked as such: VeraHealth couldn't retrieve the 2026 report to check them",c:[
+
+ {t:"1 · Definition, epidemiology, triggers",color:C.def,c:[
+  {t:"Phenotypes",sub:"ALLERGIC (extrinsic): commonest, childhood onset, atopy (eczema, rhinitis), good treatment response · NON-ALLERGIC (intrinsic): onset often > 40 y, no atopy, poorer response"},
+  {t:"Epidemiology",sub:"5–10% (US); 262 million worldwide (2019); ~450,000 deaths/year, most preventable · M > F under 18, F > M in adults"},
+  {t:"Risk factors",sub:"Family history, atopy/atopic dermatitis, low socioeconomic status, childhood second-hand smoke"},
+  {t:"Triggers",sub:"ALLERGIC: pollen (seasonal, thunderstorm asthma), dust mites, pets, moulds, occupational allergens (flour) · NON-ALLERGIC: VIRAL infection (rhinovirus — commonest trigger of attacks), cold air, exercise/laughter, GERD, rhinosinusitis, drugs (ASPIRIN/NSAIDs, non-selective β-BLOCKERS), stress, irritants (smoke, vaping, solvents, ozone), stopping ICS/poor adherence"}]},
+
+ {t:"2 · Pathophysiology",color:C.path,c:[
+  {t:"Three components",sub:"1 bronchial HYPERRESPONSIVENESS · 2 INFLAMMATION (Th2 → IL-4, IL-5, IL-13 → eosinophils, IgE from B cells, mast cells) · 3 OBSTRUCTION: bronchospasm (↑ vagal tone), mucosal oedema, mucus plugs, goblet-cell hyperplasia, smooth-muscle hypertrophy (remodelling)"},
+  {t:"Allergic",sub:"Type I hypersensitivity: sensitisation → IgE on mast cells → allergen → degranulation (histamine, leukotrienes)"},
+  {t:"Aspirin-exacerbated respiratory disease (Samter triad)",sub:"Asthma + chronic rhinosinusitis with NASAL POLYPS + reactions to aspirin/NSAIDs: COX-1 inhibition → ↓ PGE2 → arachidonic acid shunted to cysteinyl-LEUKOTRIENES → bronchospasm"+V},
+  {t:"During an attack",sub:"Trigger → airway narrowing → air trapping, hyperinflation, ↑ work of breathing → V/Q mismatch, hypoxaemia, early HYPOcapnia → fatigue: a NORMAL or RISING PaCO2 = exhaustion"}]},
+
+ {t:"3 · Clinical picture & diagnosis",color:C.clin,c:[
+  {t:"Symptoms & signs",sub:"Episodic dry cough (worse at NIGHT, exercise, triggers), expiratory wheeze, dyspnoea, chest tightness · prolonged expiration, hyperresonance · may be NORMAL between attacks"},
+  {t:"Variants",sub:"EXERCISE-induced (SABA or ICS-formoterol before exercise) · COUGH-variant (cough only) · adult-onset (non-allergic, poorer response)"},
+  K("Diagnosis (≥ 5 years)",
+   [],
+   ["Typical symptoms + documented VARIABLE airflow limitation","Spirometry with bronchodilator reversibility: FEV1 ↑ > 12% and > 200 mL (adults)"+V,"PEF variability (peak-flow diary)","If unclear: bronchial provocation (METHACHOLINE) — sensitive, not specific"+V,"FeNO supports type 2 inflammation (> 50 ppb likely, < 25 unlikely) but doesn't diagnose alone"+V],
+   [],null),
+  K("Asthma vs COPD",
+   ["Asthma: often young, allergic/non-allergic, EPISODIC, REVERSIBLE obstruction, good ICS response","COPD: > 40 y, smoking (90%), insidious progressive, PERSISTENT obstruction, good LAMA response"],
+   [],[],
+   ["Overlap exists — if asthma is present an ICS-containing regimen is required"+V]),
+  {t:"ABPA",sub:"Suspect if symptoms worsen despite treatment or bronchiectasis develops: eosinophilia, very high total IgE, Aspergillus sensitisation, mucus plugs/fleeting infiltrates → oral GC or itraconazole"+V}]},
+
+ {t:"4 · Long-term (controller) treatment",color:C.ctrl,c:[
+  {t:"Goals",sub:"Symptom control + reduce risk of exacerbations, fixed obstruction and side effects · review every 1–6 months and step up/down"},
+  K("GINA Track 1 (preferred)"+U,
+   [],[],
+   ["Steps 1–2: AS-NEEDED low-dose ICS-FORMOTEROL (anti-inflammatory reliever, AIR)"+V,"Steps 3–5: MAINTENANCE-AND-RELIEVER therapy (MART) with ICS-formoterol"+V,"Step 5: add LAMA (tiotropium), phenotype → BIOLOGIC, specialist"],
+   [W+" PM_95D notes present SABA as the reliever and the old NAEPP 2007 approach — SABA-ONLY treatment is no longer recommended (no anti-inflammatory effect, ↑ exacerbations and deaths) (VeraHealth)","SABINA: ≥ 11 SABA canisters/year → HR 2.35 for death vs 0–2 (lecture)"]),
+  K("Drug classes",
+   ["RELIEVERS: SABA (salbutamol/albuterol inhaled; terbutaline), SAMA (ipratropium), systemic GC in attacks","CONTROLLERS: ICS, LABA (salmeterol, formoterol — never without ICS), LAMA (tiotropium), LTRA (montelukast, zafirlukast — CysLT1 antagonists)"],
+   [],
+   ["ICS improvement starts in days, but meaningful benefit takes 1–2 weeks and maximal benefit weeks–months (notes say '~1 week') — don't withhold ICS"+V],
+   ["SABA: tremor, tachycardia/arrhythmia, HYPOKALAEMIA, hyperglycaemia, lactic acidosis","ICS: oral candidiasis (rinse mouth, spacer), dysphonia; high doses → systemic GC effects","LABA alone: ↑ asthma deaths — always with ICS"+A,"Ipratropium/tiotropium: dry mouth, urinary retention, glaucoma (nebuliser)","MONTELUKAST: boxed warning for neuropsychiatric effects (nightmares, depression, suicidality)"+V]),
+  K("Biologics (severe asthma)",
+   [],[],
+   ["OMALIZUMAB (anti-IgE): severe allergic","MEPOLIZUMAB (anti-IL-5), BENRALIZUMAB (anti-IL-5R): severe eosinophilic (eos ≥ 150/µL)","DUPILUMAB (anti-IL-4Rα): type 2, high eos/FeNO, nasal polyps, atopic dermatitis","TEZEPELUMAB (anti-TSLP): broad phenotypes"+V],
+   null),
+  {t:"Adjuncts",sub:"Avoid triggers/allergens, allergen immunotherapy (allergic), treat comorbidities (obesity, rhinosinusitis/polyps, GERD, anxiety/depression), flu + pneumococcal vaccines, STOP SMOKING, exercise, self-management education + WRITTEN ACTION PLAN · notes: mast-cell stabilisers and methylxanthines not routinely used"}]},
+
+ {t:"5 · Exacerbation: definition & risk of death",color:C.ex,c:[
+  {t:"Definition (GINA)",sub:"Progressive ↑ dyspnoea, cough, wheeze, chest tightness + fall in lung function, a change from usual status that requires a change in treatment · can be the FIRST presentation · mild asthma is NOT protected"},
+  {t:"Terms",sub:"BRONCHOSPASM: bronchial muscle constriction within seconds–minutes · STATUS ASTHMATICUS: severe attack progressing rapidly, not responding to standard therapy"},
+  {t:"Risk factors for asthma death",sub:"Previous near-fatal asthma (intubation/ICU) · hospital/ED visit in past year · current or recent ORAL GC · NOT using ICS / poor adherence · SABA OVERUSE (> 1 canister/month) · ≥ 3 controller drugs · no written action plan · psychiatric/psychosocial problems · food allergy · comorbidities (CV, obesity, diabetes) · alcohol/substances, social isolation"},
+  {t:"UK National Review of Asthma Deaths (NRAD 2014)",sub:"45% died without seeking help or before emergency care · 39% had > 12 reliever prescriptions/year · 38% < 4 preventer prescriptions · only 23% had an action plan"}]},
+
+ {t:"6 · Assessment & severity",color:C.sev,c:[
+  {t:"Focused history (while treating)",sub:"Onset, trigger, severity vs previous attacks · risk factors for death · current treatment, reliever use in last 24 h, adherence, technique · ANAPHYLAXIS clues (food, sting, drug, urticaria, angioedema, hypotension)"},
+  {t:"Examination",sub:"Speech, posture, RR, HR, accessory muscles, alertness · complications: PNEUMOTHORAX, pneumonia, subcutaneous emphysema · alternatives: stridor, anaphylaxis, heart failure · wheeze intensity does NOT track severity — a QUIET chest can be the most dangerous"},
+  K("Severity (GINA 2026, lecture)",
+   ["MILD/MODERATE: talks in sentences/phrases, prefers sitting, not agitated, RR ↑, HR 100–120, SpO2 ≥ 92–94%, PEF > 50%","SEVERE: talks in WORDS, can't lie flat or drink, agitated, RR > 30, HR > 120, accessory muscles, SpO2 < 92%, PEF ≤ 50%","LIFE-THREATENING: drowsy, confused, cyanosed, SILENT CHEST, exhaustion"],
+   ["PEF/FEV1 at presentation, after 1 h, before discharge; PEF < 25% → consider admission from the start","SpO2 in everyone (on air)"],
+   [],
+   ["PM_95D notes use the NAEPP 2007 table (SpO2 ≥ 95 mild, 90–95 moderate, < 90 severe; PaCO2 ≥ 42 severe; PEF < 25% life-threatening) — older; use the lecture's GINA grading"+U,"BTS adds: PEF < 33%, SpO2 < 92% = life-threatening"+V]),
+  K("Investigations",
+   [],
+   ["ABG: not routine — if PEF/FEV1 < 50%, poor response, worsening · early: resp. ALKALOSIS + hypocapnia; late: PaO2 < 60 + normal/HIGH PaCO2 → respiratory failure","CXR: NOT routine — only if complication (pneumothorax, pneumonia) or other diagnosis; shows hyperinflation","Bloods: K+ and glucose (SABA, GC), FBC if infection · ECG if > 50 y, cardiac disease, severe attack"],
+   [],
+   ["Never delay treatment to measure lung function"]),
+  K("Mimics — not all that wheezes is asthma",
+   ["ANAPHYLAXIS (urticaria, angioedema, hypotension) · INDUCIBLE LARYNGEAL OBSTRUCTION/vocal cord dysfunction (inspiratory stridor, normal SpO2) · PNEUMOTHORAX (sudden pain, asymmetric) · acute HEART FAILURE (crackles, oedema) · PE (pleuritic pain, hypoxaemia out of proportion) · FOREIGN BODY (choking, unilateral wheeze) · COPD exacerbation · pneumonia · children: bronchiolitis (RSV), croup, laryngomalacia"],
+   [],[],
+   ["Crackles are rare in asthma → think pneumonia"]),
+  {t:"Children: PRAM score",sub:"Suprasternal retraction 0–2, scalene contraction 0–2, air entry 0–3, wheeze 0–3, SpO2 0–2 → 0–3 mild, 4–7 moderate, 8–12 severe · ≤ 5 y: separate pathway, SpO2 target ≥ 92%; pMDI + spacer ± face mask"}]},
+
+ {t:"7 · Acute treatment (first hour)",color:C.tx,c:[
+  {t:"4 principles",sub:"Relieve obstruction (repeated inhaled bronchodilator) · treat inflammation (EARLY systemic GC) · correct hypoxaemia (CONTROLLED O2) · reassess and prevent · mnemonic ASTHMA: Albuterol, STeroids, Humidified O2, MAgnesium, Anticholinergic"},
+  {t:"Anaphylaxis + asthma (new in GINA 2026, lecture)",sub:"IM EPINEPHRINE FIRST (0.5 mg anterolateral thigh in adults"+A+", repeat after 5 min) → then bronchodilators · epinephrine NOT indicated for asthma alone"},
+  K("SABA — salbutamol",
+   [],[],
+   ["pMDI + SPACER 4–10 puffs every 20 min in the 1st hour, then every 1–4 h (as effective as nebuliser in mild–moderate)","Severe: nebulised 2.5–5 mg, O2-driven, repeated or continuous","Onset < 5 min; expect improvement after 3 doses (1 h)","MILD attack alternative (GINA 2026, lecture): ICS-formoterol — budesonide-formoterol 160/4.5 µg, max 12 inhalations/24 h"],
+   ["SE: tremor, tachyarrhythmia, HYPOKALAEMIA, hyperglycaemia, LACTIC ACIDOSIS (drives tachypnoea, mimics worsening)"]),
+  K("Systemic corticosteroids",
+   [],[],
+   ["Within the FIRST HOUR (admissions OR 0.40, Rowe 2001)","PREDNISOLONE 40–50 mg once daily for 5–7 days (children 1–2 mg/kg, max 40 mg, 3–5 days); NO TAPER for short courses","ORAL = IV if able to swallow; IV methylprednisolone/hydrocortisone if vomiting or can't swallow","Effect in ~4 h; higher doses don't improve outcomes","Early high-dose ICS also ↓ admissions (OR 0.44)"],
+   ["Short-course SE: hyperglycaemia, mood/sleep change, ↑ BP, fluid retention, GI upset — see Glucocorticoids map"+A]),
+  K("Controlled oxygen (GINA 2026, lecture)",
+   [],[],
+   ["Start if SpO2 < 92% · target 92–95% (≥ 6 y; children ≤ 5 y ≥ 92%) · reduce if > 95%"],
+   ["High-concentration O2 → CO2 rise in severe asthma (Perrin 2011: 44% vs 19%)","Previous GINA versions used 93–95%; PM_95D notes say 100% O2 via non-rebreather for imminent arrest — the lecture favours titration"+V]),
+  K("Ipratropium bromide",
+   [],[],
+   ["Add to SABA in MODERATE–SEVERE attacks in the ED/first hours: adults 500 µg nebulised (children 250 µg) every 20 min for 1 h","Fewer admissions (RR 0.68 adults, 0.73 children); no benefit once admitted to the ward"],
+   ["SE: dry mouth, urinary retention, acute angle-closure glaucoma (mask nebulisation)"+A]),
+  K("IV magnesium sulfate",
+   [],[],
+   ["Severe/life-threatening or no response to initial treatment; not routine","Adults 2 g IV over 20 min, SINGLE dose; children 40–50 mg/kg (max 2 g); notes: FEV1 < 25–30% at presentation, children FEV1 < 60% after 1 h","Admissions OR 0.75 (Kew 2014); nebulised Mg not recommended"],
+   ["SE: hypotension (monitor BP), flushing, hypermagnesaemia (↓ reflexes, respiratory depression)"]),
+  K("What NOT to do",
+   ["SEDATIVES/anxiolytics (can precipitate arrest) · routine ANTIBIOTICS (only if bacterial infection) · AMINOPHYLLINE/theophylline (toxicity, little benefit) · routine CXR · EPINEPHRINE without anaphylaxis · mucolytics, chest physiotherapy"],
+   [],[],null),
+  K("Algorithms",
+   ["PRIMARY CARE: mild/moderate → SABA 4–10 puffs every 20 min (or ICS-formoterol if mild) + prednisolone 40–50 mg + O2 if SpO2 < 92% → reassess at 1 h → improving: discharge, review in 2–7 days · severe/life-threatening → AMBULANCE; meanwhile SABA + ipratropium, O2 92–95%, systemic GC","ED: 0–15 min triage (anaphylaxis? severity, SpO2, PEF) → 1st hour SABA + ipratropium + GC + O2 → if severe add IV Mg, ICU review → reassess 1–4 h"],
+   [],[],null)]},
+
+ {t:"8 · Escalation & ICU",color:C.esc,c:[
+  {t:"Reassess after 1 h",sub:"GOOD (PEF ≥ 60%): space out SABA, plan discharge · PARTIAL (PEF 40–60%): continue, consider IV Mg, likely admit · POOR (PEF < 40%, rising PaCO2): ICU"},
+  {t:"Call ICU when",sub:"Life-threatening features, deterioration despite treatment, rising PaCO2/acidosis, exhaustion, falling consciousness"},
+  {t:"Refractory options",sub:"Continuous nebulised SABA, IV β2-agonist, HELIOX (specialist) · NIV/high-flow: weak evidence, monitored setting only, must NEVER delay intubation"},
+  K("Intubation & ventilation",
+   ["Indications: cardiac/respiratory arrest, failure of initial therapy, worsening hypoxia/hypercapnia/acidosis, deteriorating mental status"],
+   [],
+   ["Experienced operator; KETAMINE preferred induction (bronchodilator, haemodynamic stability)","LOW rate, LONG expiration, low tidal volume, accept PERMISSIVE HYPERCAPNIA, avoid AUTO-PEEP (dynamic hyperinflation → barotrauma, hypotension)","Continue bronchodilators on the ventilator"],
+   ["Ketamine SE: emergence reactions, ↑ secretions, ↑ BP/HR"+A,"Anticipate: plan intubation BEFORE complete respiratory failure"])]},
+
+ {t:"9 · Discharge & follow-up",color:C.dis,c:[
+  {t:"Ready to go home?",sub:"Symptoms improved, SABA needed no more than every 3–4 h · PEF or FEV1 ≥ 60% predicted/personal best · SpO2 > 94% on air · adequate home support · LOWER the bar for admission if risk factors for death"},
+  {t:"Disposition by post-treatment PEF",sub:"≥ 60% → discharge (consider risk) · 40–60% → discharge possible if low risk and support · < 40% (or < 25% pre-treatment) → ADMIT, ICU if deteriorating"},
+  {t:"Discharge bundle",sub:"COMPLETE the OCS course (5–7 days adults, no taper) · START or STEP UP ICS — ICS-formoterol AIR/MART preferred, NEVER SABA alone · check inhaler TECHNIQUE (spacer) and adherence · WRITTEN ACTION PLAN, peak-flow use · address triggers, smoking, comorbidities · BOOK follow-up"},
+  {t:"Follow-up",sub:"Within 2–7 days (children 1–2 working days) · review long-term treatment after ANY attack needing urgent care or OCS · refer to specialist after near-fatal attack, hospitalisation or repeated OCS courses · assess for severe asthma/biologic eligibility"},
+  {t:"Take-home (lecture)",sub:"1 grade severity objectively; silent chest/drowsiness = act now · 2 anaphylaxis: epinephrine first · 3 repeated SABA (or ICS-formoterol if mild) + early oral GC · 4 O2 only below 92%, target ≤ 95% · 5 never discharge on SABA alone"}]},
+
+ {t:"10 · Sources & checklist",color:C.syl,c:[
+  {t:"Syllabus",sub:"6th year: acute asthma and severe allergic respiratory disease ✓ (anaphylaxis itself is a separate topic still to do; ABPA and AERD covered here)"},
+  {t:"Note conflicts",sub:"PM_95D uses NAEPP 2007 severity and SABA-centred treatment; the lecture uses GINA 2026 — learn the GINA version and know that SABA-only is obsolete"},
+  {t:"Sources",sub:"Lecture references: GINA 2026; NRAD 2014; SABINA (Nwaru 2020); Rowe 2001, Edmonds 2012, Kew 2014 (Cochrane); Rodrigo 2005; Perrin 2011; Ducharme 2008 (PRAM); NICE/BTS/SIGN NG245 2024 · VeraHealth check (GINA tracks, oxygen targets, ICS onset, Mg, biologics, diagnostics)"+V},
+  {t:"Also in",sub:"Dyspnoea map (acute asthma severity), Glucocorticoids map (short courses, side effects)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

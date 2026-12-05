@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antibiotics — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Antibiotics</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. cilastatin, CURB-65, linezolid)…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={pr:"#555b63",cap:"#2f5fa8",hap:"#2b7a8c",men:"#a83279",bl:"#5b4bc4",pen:"#1f8a70",ceph:"#0f7a4a",carb:"#3d6b2e",fq:"#c0262d",ag:"#c2412d",mac:"#c77d0a",gp:"#8e2a6e",tet:"#7a5c2e",ast:"#2b5f7a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+
+const DATA={t:"ANTIBIOTICS",sub:"PM_5P notes (6th-year 'How to treat: Antibiotics') · CAP · HAP/VAP · adult bacterial meningitis · drug classes with spectrum + side effects · empiric vs targeted therapy · always: drug + DOSE + DURATION, then de-escalate",c:[
+
+ {t:"1 · Principles: empiric vs targeted",color:C.pr,c:[
+  {t:"Empiric therapy (before the pathogen is known)",sub:"Choose by: site of infection · setting (community vs hospital) · history (recent antibiotics, previous organisms) · comorbidities (diabetes, organ failure) · immune defects (HIV) · invasive devices · LOCAL resistance (antibiogram) · also allergies, interactions, side-effect profile"},
+  {t:"Targeted therapy",sub:"Based on culture + susceptibility → most effective drug with the NARROWEST spectrum (DE-ESCALATION) to preserve efficacy for the patient and population · take cultures BEFORE the first dose when it doesn't delay treatment"+A},
+  {t:"Resistance",sub:"INTRINSIC: whole species, predictable (e.g. Klebsiella → ampicillin; anaerobes → aminoglycosides; enterococci → cephalosporins) · ACQUIRED: mutation or horizontal transfer (plasmids, integrons, transposons, transformation); not predictable → needs testing"},
+  {t:"MIC & EUCAST categories",sub:"MIC = lowest concentration inhibiting growth · S = susceptible, standard dose · I = susceptible, INCREASED exposure (higher dose or concentrated at site) · R = resistant, failure likely even at high exposure · EUCAST updates breakpoint tables yearly"},
+  {t:"Genotypic testing",sub:"Detects resistance genes (e.g. mecA, carbapenemases"+A+") directly on specimens/primary cultures → faster, automated, objective; phenotypic AST stays the cornerstone"}]},
+
+ {t:"2 · Community-acquired pneumonia (CAP)",color:C.cap,c:[
+  {t:"Aetiology",sub:"TYPICAL: S. PNEUMONIAE (most common bacterial), H. influenzae, M. catarrhalis, S. aureus, group A strep, Enterobacterales (Klebsiella, E. coli), anaerobes (aspiration) · ATYPICAL: Legionella, Mycoplasma, Chlamydia pneumoniae/psittaci, Coxiella · VIRUSES: influenza, RSV, rhinovirus, SARS-CoV-2, hMPV… · in 62% no pathogen is found"},
+  K("Severity → site of care",
+   null,
+   ["PSI/PORT (more precise, better validated) or CURB-65 (Confusion, Urea >7 mmol/L, RR ≥30, BP <90 systolic or ≤60 diastolic, age ≥65)"+A,"CURB-65 0–1 → outpatient · 2 → consider admission · 3–5 → hospital"+V,"ICU decisions use IDSA/ATS SEVERE CAP criteria: major = septic shock on vasopressors or mechanical ventilation; or ≥3 minor criteria"+V+A,"Admit regardless of score: early sepsis, rapid progression, aggressive pathogen, SpO2 <92% on air"],null,
+   ["Notes' score cut-offs are garbled ('PSIII; CURB-65 0 or 1 if >65') — learn the table above"+W,"CURB-65 does NOT decide ICU admission"+V]),
+  {t:"Microbiology by severity",sub:"OUTPATIENT: usually no tests · HOSPITAL (moderate): BLOOD CULTURES, sputum Gram stain + culture, URINARY ANTIGENS (pneumococcus, Legionella), viral PCR in season · SEVERE/ICU: add bronchoscopic samples (aerobic, fungal, viral) · cavitation → TB, fungi, Nocardia · immunocompromised → Pneumocystis, fungi, CMV"},
+  K("Outpatient regimens",null,null,
+   ["Notes (European-style): AMOXICILLIN + macrolide (azithro/clarithro) or DOXYCYCLINE · alternative: respiratory FQ (levofloxacin)","ATS/IDSA 2019: healthy → amoxicillin 1 g tid OR doxycycline 100 mg bid OR macrolide (only if pneumococcal macrolide resistance <25%: azithro 500 mg d1 then 250 mg, or clarithro 500 mg bid)"+V+P,"With comorbidities → amox-clav (875/125 bid or 2 g/125 bid) or cefuroxime/cefpodoxime + macrolide or doxy, OR levofloxacin 750 mg / moxifloxacin 400 mg daily"+P,"DURATION 5–7 days (≥5) — stop only if improving, clinically stable and afebrile ≥48 h","Antivirals for high-risk patients in influenza season"],null),
+  K("Inpatient regimens",null,null,
+   ["Non-severe: CEFTRIAXONE 1–2 g/day (or amp-sulbactam/cefotaxime) + AZITHROMYCIN 500 mg/day or clarithro 500 bid (doxycycline if both macrolide and FQ unsuitable) · OR levofloxacin 750 mg/moxifloxacin 400 mg alone"+P+V,"Pseudomonas risk: antipseudomonal β-lactam (pip-tazo 4.5 g q6h, cefepime 2 g q8h, ceftazidime 2 g q8h, meropenem 1 g q8h, imipenem) ± cipro/levofloxacin if high mortality risk"+A,"MRSA risk: add VANCOMYCIN 15 mg/kg q12h (AUC/level-guided) or LINEZOLID 600 mg q12h (notes also list ceftaroline)"+A,"Give antibiotics PROMPTLY (in ED) once CAP is diagnosed"],
+   ["Notes: 'paramount within 4 hours' — ATS/IDSA 2019 does NOT set a rigid 4-h rule (can lead to treating mimics); give promptly"+W+V,"Macrolide side effects: QT, GI, cholestasis · FQ warnings — see branches 8, 10"]),
+  {t:"Immunocompromised",sub:"Spectrum widens (invasive fungi, CMV, Pneumocystis); signs subtle → often invasive sampling; broad empiric cover until diagnosis"}]},
+
+ {t:"3 · Hospital-acquired / ventilator-associated pneumonia",color:C.hap,c:[
+  {t:"Pathogens",sub:"Often polymicrobial · Gram-negative bacilli: E. coli, K. pneumoniae, Enterobacter, P. AERUGINOSA, ACINETOBACTER · Gram-positive: S. aureus incl. MRSA, streptococci"},
+  {t:"Risk factors",sub:"MDR overall: prolonged hospitalisation, recent antibiotics · MAIN risk for MDR Pseudomonas/GNB AND MRSA: IV ANTIBIOTICS IN PAST 90 DAYS · MDR Pseudomonas/GNB: bronchiectasis/CF, Gram stain with predominant GNB, prior colonisation · MRSA: unit with >20% MRSA among S. aureus or unknown prevalence, prior MRSA · higher MORTALITY: ventilatory support for HAP, septic shock"},
+  {t:"Diagnosis",sub:"NEW INFILTRATE + signs it is infectious: new fever, purulent sputum, leukocytosis, falling oxygenation · non-contrast chest CT only if CXR normal but clinical suspicion high, or to target sampling/look for effusion · respiratory sampling + blood cultures · LOCAL ANTIBIOGRAM (ward or at least hospital-wide)"},
+  K("Empiric therapy (IDSA/ATS 2016)",null,null,
+   ["ONE antipseudomonal β-lactam: pip-tazo 4.5 g q6h · cefepime 2 g q8h · ceftazidime 2 g q8h · meropenem 1 g q8h"+A,"+ MRSA cover if risk: vancomycin (15 mg/kg q8–12h, target AUC) or linezolid 600 mg q12h","+ SECOND antipseudomonal of another class (levofloxacin 750 mg, gentamicin/amikacin…) ONLY if high mortality or MDR risk — guided by antibiogram"+V,"DE-ESCALATE once pathogen known (exception: P. aeruginosa with persistent septic shock/high death risk → 2 active drugs)","DURATION: 7 DAYS for most"+V+P],null)]},
+
+ {t:"4 · Adult bacterial meningitis",color:C.men,c:[
+  {t:"Clinical",sub:"Emergency; untreated mortality ≈100% · 99–100% have ≥1 of FEVER, NECK STIFFNESS, ALTERED MENTAL STATUS · petechial/ecchymotic rash → meningococcus"},
+  {t:"History before treatment",sub:"Drug allergies · meningitis contacts · recent respiratory/ear infection · recent antibiotics · travel (sub-Saharan meningitis belt) · IV drug use · rash · head trauma · otorrhoea/rhinorrhoea (CSF leak) · HIV/immunosuppression"},
+  K("Sequence",null,
+   ["If HEAD CT indicated (immunocompromise, CNS disease, new seizure, papilloedema, ↓ consciousness, focal deficit"+A+"): BLOOD CULTURES → DEXAMETHASONE + ANTIBIOTICS → CT → LP if safe","No CT needed: blood cultures + LP → start therapy immediately (don't wait for CSF results)","Send an extra CSF tube for later tests"],null,null),
+  {t:"CSF patterns",sub:"BACTERIAL: glucose <40 (often <10), protein 100–500, WBC >1000 (neutrophils) · VIRAL: normal glucose, protein 50–300 (<100), WBC 5–100(–1000) lymphocytes · TB: low glucose, high protein (>500 if BBB disruption; 2–6 g/dL with subarachnoid block), WBC 100–1000 · fungal: low glucose"},
+  {t:"Principles",sub:"BACTERICIDAL drugs (CSF has poor humoral immunity) · must CROSS the BBB (β-lactams enter only with inflamed meninges — penetration falls as inflammation resolves) · dosing optimised by PK/PD · ALL IV (oral only rifampicin as synergy for β-lactam-resistant pneumococcus/CoNS)"},
+  K("Empiric regimens by age/risk",null,null,
+   ["<1 month: ampicillin + cefotaxime (or + aminoglycoside)","1 month–50 years: VANCOMYCIN + CEFTRIAXONE/cefotaxime (+ ampicillin if Listeria suspected)",">50 years or immunocompromised (or pregnant"+A+"): VANCOMYCIN + CEFTRIAXONE + AMPICILLIN (Listeria) — some guidelines use 60 years"+V,"Basilar skull fracture: vancomycin + 3rd-gen cephalosporin","Penetrating trauma / post-neurosurgery: vancomycin + cefepime or ceftazidime or meropenem","Immunocompromised: vancomycin + ampicillin + cefepime or meropenem","Add RIFAMPICIN with vanco + ceftriaxone when dexamethasone is given (notes, pneumococcus)"],null),
+  {t:"Gram-stain-directed",sub:"PNEUMOCOCCUS: vancomycin + ceftriaxone/cefotaxime (alt moxifloxacin) · MENINGOCOCCUS / H. INFLUENZAE: ceftriaxone/cefotaxime (alt chloramphenicol, FQ, aztreonam; cefepime/meropenem for Hib) · LISTERIA: ampicillin or penicillin G (alt co-trimoxazole) · Gram stain negative but CSF bacterial → continue empiric"},
+  K("Dexamethasone",null,null,
+   ["0.15 mg/kg IV q6h × 2–4 days"+A+", BEFORE or WITH the first antibiotic dose"+V,"↓ hearing loss, neurological sequelae and mortality in pneumococcal meningitis","CONTINUE only if S. pneumoniae on Gram stain/culture; stop for other pathogens"+V],["Steroid side effects: hyperglycaemia, GI bleeding, ↓ vancomycin CSF penetration (hence rifampicin)"+A]),
+  {t:"IV doses (normal renal function)",sub:"Ceftriaxone 2 g q12h · cefotaxime 2 g q4–6h · ampicillin 2 g q4h · penicillin G 4 MU q4h · vancomycin 15–20 mg/kg q8–12h (max 60 mg/kg/day or 2 g/dose; trough 15–20 µg/mL) · cefepime/ceftazidime/meropenem 2 g q8h · moxifloxacin 400 mg/day · cipro 400 mg q8–12h · rifampicin 600 mg/day · gentamicin/tobramycin 1.7 mg/kg q8h, amikacin 5 mg/kg q8h (ideal body weight) · TMP-SMX 5 mg/kg (TMP) q6–12h · chloramphenicol 1–1.5 g q6h · aztreonam 2 g q6–8h · nafcillin/oxacillin 2 g q4h · duration depends on the organism"}]},
+
+ {t:"5 · β-lactams overview",color:C.bl,c:[
+  {t:"Mechanism",sub:"β-lactam ring binds PBPs → defective cell wall → osmotic lysis (bactericidal) · families: penicillins, cephalosporins, carbapenems (+ monobactam aztreonam"+A+")"},
+  {t:"Resistance & inhibitors",sub:"β-LACTAMASES hydrolyse the ring → add an inhibitor (no antibacterial effect itself): amoxicillin-CLAVULANATE · ampicillin-SULBACTAM · piperacillin-TAZOBACTAM · ceftazidime-AVIBACTAM · ceftolozane-tazobactam · meropenem-VABORBACTAM · MRSA resists via altered PBP2a (mecA), not β-lactamase"+A}]},
+
+ {t:"6 · Penicillins",color:C.pen,c:[
+  K("Members & spectrum",null,null,
+   ["PENICILLIN G: G+ cocci, G+ rods (Listeria), G− cocci (Neisseria), most anaerobes (not Bacteroides) · drug of choice for ALL stages of SYPHILIS · only bacteriostatic on enterococci","PENICILLINASE-RESISTANT (methicillin, oxacillin, nafcillin, flucloxacillin"+A+"): MSSA","AMINOPENICILLINS (ampicillin, AMOXICILLIN): Listeria, E. faecalis, E. coli, Proteus mirabilis, Salmonella, Shigella, H. influenzae · amoxicillin = better oral absorption → preferred orally","CARBOXYPENICILLINS (ticarcillin): Proteus, Enterobacter, Pseudomonas","UREIDOPENICILLINS (PIPERACILLIN) + tazobactam: G+, G−, enterococci, anaerobes, P. AERUGINOSA"],null),
+  K("Side effects",
+   ["Hypersensitivity: rash → ANAPHYLAXIS (IgE)","Nausea, vomiting, diarrhoea; C. DIFFICILE colitis","Neutropenia, eosinophilia; interstitial nephritis"+A,"Hepatotoxicity (cholestatic with amox-clav, flucloxacillin)"+A,"Seizures at very high doses / renal failure"+A,"Amoxicillin rash in EBV mononucleosis"+A],null,null,
+   ["Notes say 'allergy very rare' — penicillin allergy is the MOST commonly REPORTED drug allergy (~10% of patients) although most labels are not true IgE allergy on testing"+W+A,"Notes say 'metabolised in the liver' — most penicillins are RENALLY eliminated unchanged (filtration + tubular secretion → dose-adjust in CKD); nafcillin/oxacillin are the biliary exceptions"+W+V,"Notes: 'overall cover G−, G+ and enterococci' — true only for broad-spectrum members, not penicillin G/oxacillin"+W])]},
+
+ {t:"7 · Cephalosporins",color:C.ceph,c:[
+  {t:"PK",sub:"Mostly renal excretion unchanged (exception: CEFTRIAXONE — significant biliary excretion"+A+") · some cross the BBB (ceftriaxone, cefotaxime, cefepime) · NO cephalosporin covers ENTEROCOCCI (intrinsic)"},
+  {t:"Generations",sub:"1st CEFAZOLIN: MSSA, strep, E. coli, Proteus, Klebsiella (surgical prophylaxis) · 2nd CEFOXITIN (notes misspell 'cefotixitin'"+W+"), cefuroxime: + anaerobes/Bacteroides (cephamycins), less anti-staph · 3rd CEFTRIAXONE, CEFOTAXIME: Enterobacterales, Neisseria, H. influenzae, pneumococcus; CEFTAZIDIME adds Pseudomonas (weak on G+) · 4th CEFEPIME: like 3rd + Pseudomonas · 5th CEFTAROLINE, ceftobiprole: + MRSA (ceftobiprole also Pseudomonas) · CEFIDEROCOL (siderophore): carbapenem-resistant G−, stable to β-lactamases"},
+  K("Side effects",
+   ["GI upset; pain/phlebitis at injection site","Hypersensitivity; cross-reactivity with penicillin LOW (side-chain related)","AIHA (immune haemolysis)","VITAMIN K deficiency → bleeding and DISULFIRAM-like reaction with alcohol — mainly N-METHYLTHIOTETRAZOLE side chain (cefotetan, cefoperazone, cefamandole)"+V,"↑ nephrotoxicity of aminoglycosides","Neurotoxicity (↓ seizure threshold; cefepime encephalopathy in CKD"+A+")","CEFTRIAXONE: neonatal hyperbilirubinaemia (kernicterus) — don't mix with IV calcium in neonates"+A+"; biliary pseudolithiasis"+A,"C. difficile"+A],null,null,
+   ["Notes list vitamin K deficiency/disulfiram reaction as a class effect — it is side-chain specific"+W+V])]},
+
+ {t:"8 · Carbapenems",color:C.carb,c:[
+  {t:"Members",sub:"MEROPENEM, IMIPENEM (+ cilastatin), ERTAPENEM (once daily), doripenem · widest spectrum: anaerobes, G+ incl. Listeria and E. faecalis (imipenem if ampicillin-S), G− incl. ESBL Enterobacterales, β-lactamase H. influenzae, N. gonorrhoeae, P. AERUGINOSA (NOT ertapenem; also not Acinetobacter"+A+") · no MRSA, no E. faecium, no Stenotrophomonas"+A+" · IV only; meropenem for meningitis · reserve for severe infection/sepsis/ESBL"},
+  K("Side effects",
+   ["SEIZURES at high levels — highest IMIPENEM, lowest MEROPENEM → adjust in renal failure","↓ VALPROATE levels (interaction)"+A,"Secondary fungal infection, C. difficile","GI upset, rash, thrombophlebitis","Cross-allergy with penicillin very low"+A],null,null,
+   ["Notes ERROR: 'all carbapenems must be given with cilastatin to avoid INTESTINAL digestion' — ONLY IMIPENEM needs CILASTATIN, which blocks RENAL dehydropeptidase-I (the notes' own Amboss footnote says so)"+W+V,"Notes ERROR: 'half-life of 5 hours' — imipenem/meropenem ≈1 h; ertapenem ≈4 h (hence once daily)"+W+V])]},
+
+ {t:"9 · Fluoroquinolones",color:C.fq,c:[
+  {t:"Members & use",sub:"CIPROFLOXACIN (best anti-Pseudomonas, weak pneumococcus) · LEVOFLOXACIN, MOXIFLOXACIN = 'respiratory' (pneumococcus, atypicals; moxi some anaerobes, no urinary use"+A+") · inhibit DNA gyrase/topoisomerase IV → bactericidal · excellent oral bioavailability, large Vd · CAP, UTI, bone/joint infection, TB (2nd line) · avoid with Ca/Mg/Fe/antacids (chelation)"+A},
+  K("Side effects (reserve when benefit > risk)",
+   ["TENDINOPATHY/ACHILLES RUPTURE (↑ >60 y, steroids, transplant)","QT PROLONGATION","Peripheral NEUROPATHY (may be permanent); CNS/psychiatric effects, seizures"+V,"DYSGLYCAEMIA (hypo- and hyper-)","Exacerbation of MYASTHENIA GRAVIS","AORTIC ANEURYSM/DISSECTION (risk-stratified)"+V,"C. DIFFICILE"+V,"Photosensitivity, rash, GI upset","Children: cartilage damage/arthropathy"],null,null,
+   ["Avoid in pregnancy, children, myasthenia · notes omit aortic and C. difficile warnings"+W+V])]},
+
+ {t:"10 · Aminoglycosides",color:C.ag,c:[
+  {t:"Members & spectrum",sub:"Gentamicin, amikacin, tobramycin, streptomycin · IV/IM · 30S → protein synthesis inhibition, concentration-dependent bactericidal · aerobic G− (Enterobacterales, Pseudomonas, H. influenzae) · G+ (S. aureus, enterococci) only in SYNERGY with a β-lactam"+A+" · mycobacteria (streptomycin, amikacin) · plague/tularaemia"+A+" · NO anaerobes (O2-dependent uptake) · poor CSF penetration"},
+  K("Side effects",
+   ["NEPHROTOXICITY (ATN; mostly reversible) — avoid NSAIDs, vancomycin, loop diuretics, contrast","OTOTOXICITY (cochlear + vestibular: tinnitus, vertigo, ataxia; often IRREVERSIBLE)","NEUROMUSCULAR BLOCKADE (avoid in myasthenia)"+A,"Teratogenic (fetal ototoxicity)"],null,
+   ["ONCE-DAILY extended-interval dosing (e.g. gentamicin 5–7 mg/kg) + levels and renal monitoring; short courses"+V+A],
+   ["Notes call N. gonorrhoeae an 'atypical' organism — it is a Gram-negative COCCUS; 'atypicals' are Legionella/Mycoplasma/Chlamydia"+W])]},
+
+ {t:"11 · Macrolides",color:C.mac,c:[
+  {t:"Members & spectrum",sub:"Erythromycin, AZITHROMYCIN, CLARITHROMYCIN · 50S, bacteriostatic · oral or IV · ATYPICALS (Mycoplasma, Legionella, Chlamydia), pneumococcus (resistance common), H. influenzae, Moraxella, Bordetella pertussis, Campylobacter, H. PYLORI (clarithro), N. gonorrhoeae · azithro for STIs (Chlamydia, M. genitalium, chancroid, granuloma inguinale)"},
+  K("Side effects",
+   ["GI: nausea, diarrhoea (erythromycin = motilin agonist)","QT PROLONGATION / torsades","CHOLESTATIC hepatitis","Hypersensitivity, eosinophilia, rash","CYP3A4 INHIBITION (erythro, clarithro; not azithro) → statins, warfarin, DOACs, ciclosporin/tacrolimus"+A,"Ototoxicity at high doses"+A],null,null,
+   ["Notes list MRSA in the macrolide spectrum — WRONG: macrolides are NOT reliable MRSA therapy (use vancomycin/linezolid)"+W+V,"Tolerability: azithro > clarithro > erythro"])]},
+
+ {t:"12 · Anti-MRSA: glycopeptides, linezolid, daptomycin",color:C.gp,c:[
+  K("Glycopeptides (VANCOMYCIN, teicoplanin)",
+   ["Nephrotoxicity (↑ with aminoglycosides, pip-tazo"+A+"), ototoxicity","VANCOMYCIN INFUSION REACTION (old 'red man syndrome'): rate-related histamine release, not allergy → slow the infusion"+V,"Thrombophlebitis, DRESS, neutropenia, nausea/dysgeusia"],null,
+   ["IV for systemic G+ incl. MRSA and enterococci; ORAL only for C. difficile (not absorbed)"+A,"Monitoring now AUC-guided (AUC/MIC 400–600) rather than trough alone"+V],null),
+  K("LINEZOLID (oxazolidinone)",
+   ["MYELOSUPPRESSION (thrombocytopenia → pancytopenia) — time-dependent, check FBC weekly"+A,"PERIPHERAL + OPTIC NEUROPATHY (dose/time-dependent, not always reversible)","LACTIC ACIDOSIS","SEROTONIN SYNDROME with SSRIs/MAOIs (weak MAO inhibitor)"+V,"Less often: hepatotoxicity, hypoglycaemia, SIADH; GI upset"],null,
+   ["Bacteriostatic; ~100% oral bioavailability, good CSF penetration · MRSA pneumonia, VRE · 600 mg q12h"+A],null),
+  K("DAPTOMYCIN (lipopeptide)",
+   ["MYOPATHY/RHABDOMYOLYSIS → baseline + WEEKLY CPK (hold statins"+A+")","EOSINOPHILIC PNEUMONIA","Neuropathy"],null,
+   ["Ca-dependent membrane depolarisation, bactericidal · skin/soft tissue, bacteraemia, endocarditis","NOT FOR PNEUMONIA — inactivated by surfactant"+V,"Monitor symptoms + CPK, BMP, FBC weekly; stop if toxicity"],null)]},
+
+ {t:"13 · Tetracyclines",color:C.tet,c:[
+  {t:"Members & spectrum",sub:"DOXYCYCLINE (minocycline, tetracycline, tigecycline"+A+") · 30S, bacteriostatic, oral · G+ and G− aerobes, atypicals (Mycoplasma, Chlamydia, Legionella), RICKETTSIA, BORRELIA (Lyme), Brucella, Leptospira · CAP alternative · absorption ↓ by Ca, Mg, Fe, antacids, dairy → take apart from them"},
+  K("Side effects",
+   ["Teeth discolouration + bone growth inhibition → avoid in PREGNANCY and children <8 y (short doxycycline courses allowed for serious infections e.g. rickettsial)"+V,"PHOTOTOXICITY / photo-allergy","OESOPHAGITIS/pill ulcer → take upright with water"+A,"Reversible hepatotoxicity, nephrotoxicity; expired tetracycline → FANCONI syndrome","Rare: PSEUDOTUMOUR CEREBRI (IIH)"],null,null,null)]},
+
+ {t:"14 · Quick spectrum & bacteria table",color:C.ast,c:[
+  {t:"Who covers what (exam shortcuts)"+A,sub:"MRSA: vancomycin, linezolid, daptomycin (not lung), ceftaroline, (TMP-SMX, doxy for skin) · PSEUDOMONAS: pip-tazo, ceftazidime, cefepime, meropenem/imipenem, cipro/levo, aminoglycosides, aztreonam · ANAEROBES: metronidazole, β-lactam/inhibitor, carbapenems, clindamycin · ATYPICALS: macrolides, doxycycline, FQ (never β-lactams — no cell wall) · LISTERIA: ampicillin (cephalosporins don't work) · ENTEROCOCCUS: ampicillin, vancomycin, linezolid (never cephalosporins)"},
+  {t:"Bacteria classification (notes table)",sub:"G+ cocci: Streptococcus, Staphylococcus · spore rods: Bacillus (aerobic, anthrax), Clostridium (anaerobic: tetanus, gas gangrene, botulism) · non-spore rods: Corynebacterium (diphtheria), Listeria · filamentous: Actinomyces, Nocardia · G− cocci: Neisseria · G− rods: Haemophilus, Bordetella, Legionella; zoonotic Brucella, Francisella, Pasteurella, Yersinia; enteric E. coli, Enterobacter, Serratia, Klebsiella, Salmonella, Shigella, Proteus; curved Campylobacter, Helicobacter, Vibrio; aerobic Pseudomonas; anaerobic Bacteroides · acid-fast: Mycobacterium · intracellular: Rickettsia, Chlamydia · spirochetes: Treponema, Borrelia, Leptospira · wall-less: Mycoplasma"}]},
+
+ {t:"15 · Syllabus checklist",color:C.syl,c:[
+  {t:"Types of antibiotics",sub:"✓ branches 5–13"},
+  {t:"Criteria to choose therapy",sub:"✓ branches 1–4, 14"},
+  {t:"Main side effects / identify them",sub:"✓ each drug-class card ('S' section)"},
+  {t:"Prescribe drug + DOSE + DURATION",sub:"✓ CAP/HAP doses added † (notes only gave meningitis doses) · durations: CAP ≥5 days, HAP/VAP 7 days, meningitis by organism · cross-links: Dyspnea (pneumonia), AMS (meningitis), FUO, Tuberculosis, Transplantation"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

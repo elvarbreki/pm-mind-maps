@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purpura Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Purpura &amp; Vasculitis</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. ANCA, HSP, plasma exchange)">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+      <span><span class="upd">update</span> = changed to current guideline</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#5b4bc4",appr:"#2f5fa8",emerg:"#c0262d",cut:"#4d6b2a",plt:"#c77d0a",coag:"#8a5a00",palp:"#8e2a6e",vasc:"#c2412d",diff:"#2b7a8c",syl:"#555b63"};
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs,sub}};
+
+const DATA={t:"PURPURA",sub:"Red-purple lesions from red cells leaking into skin or mucosa that do NOT blanch. First question: palpable or flat?",c:[
+
+ {t:"1 · Definition & mechanisms",color:C.def,c:[
+  {t:"Definition",sub:"Extravasated red blood cells in skin or mucous membranes → red-purple lesions that don't blanch"},
+  {t:"Diascopy (glass-slide test)",sub:"Press with a glass slide: erythema/vasodilation BLANCHES; purpura KEEPS its colour"},
+  {t:"Size",c:[
+   {t:"Petechiae",sub:"< 3 mm — think platelets (low count or poor function), DIC/infection, raised venous pressure"},
+   {t:"Ecchymoses",sub:"> 5 mm — think trauma, coagulation defects, DIC, skin/vessel fragility, hypergammaglobulinaemia"}]},
+  {t:"The key split",c:[
+   {t:"NON-palpable (flat, macular)",sub:"NON-inflammatory: platelet or clotting problem, vessel fragility, thrombi, emboli"},
+   {t:"PALPABLE (raised)",sub:"INFLAMMATORY: small-vessel vasculitis (leukocytoclastic) or infectious emboli"}]},
+  {t:"Causes in 3 groups (notes)",c:[
+   {t:"I · Primary skin disorders (non-palpable)",sub:"Trauma · solar/senile purpura · steroid purpura · capillaritis · livedoid vasculopathy (venous hypertension)"},
+   {t:"II · Drugs",sub:"Antiplatelets, anticoagulants, drug-induced thrombocytopenia, herbals"},
+   {t:"III · Systemic disease",sub:"Non-palpable: clotting disturbances, vascular fragility, thrombi, emboli, immune complex. Palpable: vasculitis, infectious emboli"}]}
+ ]},
+
+ {t:"2 · Approach & diagnostics",color:C.appr,c:[
+  {t:"History & exam are often enough",c:[
+   {t:"Family history",sub:"Bleeding or clotting disorders (many are genetic)"},
+   {t:"Drugs",sub:"Aspirin, warfarin, heparin, steroids, recent new drugs, HERBALS (garlic, ginkgo, ginger, ginseng, turmeric, dong quai, meadowsweet, willow, feverfew) — patients rarely mention them"},
+   {t:"Medical conditions",sub:"Liver disease (coagulopathy), cancer, infection, HCV, autoimmune disease"},
+   {t:"Look at",sub:"Palpable or flat · size · distribution (dependent areas in vasculitis) · round (vasculitis) vs irregular (infarct/emboli) · fever, sick patient · mucosal bleeding"}]},
+  {t:"Step-by-step",c:[
+   {t:"1 · Is the patient SICK? (fever, hypotension, confusion)",sub:"→ think meningococcaemia, DIC/purpura fulminans, TTP → emergency (branch 3)"},
+   {t:"2 · Palpable?",sub:"YES → vasculitis or infectious emboli (branches 7–8). NO → step 3"},
+   {t:"3 · Platelet count",sub:"LOW → first rule out pseudothrombocytopenia, then ITP, TTP/HUS, DIC, drugs, HIT. NORMAL → step 4"},
+   {t:"4 · PT/PTT",sub:"Prolonged → clotting factor defect, anticoagulants, liver disease, DIC. Normal → platelet FUNCTION defect (aspirin) or vessel/skin fragility (senile, steroid, scurvy, amyloid, Ehlers-Danlos)"+A}]},
+  {t:"Labs (notes)",c:[
+   {t:"CBC + differential, PT/PTT",sub:"Smear: isolated low platelets (ITP) vs schistocytes (TTP/HUS/DIC)"+A},
+   {t:"Pseudothrombocytopenia",sub:"Lab artefact: platelets clump with EDTA. Confirm with a fresh sample in a citrate or heparin tube, or check the smear"},
+   {t:"ESR / CRP",sub:"Very sensitive, not specific: normal → inflammation unlikely; systemic vasculitis usually ESR > 50"},
+   {t:"ANA",sub:"7–8% of healthy people are positive — meaningful only with matching symptoms (connective tissue disease); negative doesn't exclude it"},
+   {t:"ANCA",sub:"Can be positive with drugs, infections, IBD, tumours — not diagnostic without symptoms"},
+   {t:"Complement C3, C4",sub:"LOW in mixed cryoglobulinaemia, urticarial vasculitis, lupus"},
+   {t:"Urinalysis",sub:"Detects kidney involvement (haematuria, proteinuria)"},
+   {t:"Consider",sub:"Cryoglobulins · HIV, HBV, HCV serology · faecal occult blood · ASO titre + throat culture (strep)"},
+   {t:"Skin biopsy",sub:"Palpable purpura: leukocytoclastic vasculitis; direct immunofluorescence (IgA → HSP)"}]}
+ ]},
+
+ {t:"3 · Emergencies",color:C.emerg,c:[
+  K("Acute meningococcaemia / sepsis with purpura",
+    ["Fever, sick patient, petechiae → purpura that spreads fast; may have meningitis","IRREGULAR lesions (skin infarcts from infected emboli)"],
+    ["Blood cultures, CBC, coagulation (DIC)","Purpura in meningitis = think sepsis + DIC"],
+    ["IV antibiotics IMMEDIATELY (don't wait for tests; e.g. ceftriaxone"+A+")","Resuscitation"+A]),
+  K("Purpura fulminans",
+    ["Acute, often fatal DIC with fever + hypotension","Blood spots, haemorrhagic bullae, bruising → skin NECROSIS","Mostly children after infection (varicella, scarlet fever, URTI)"],
+    ["Causes: severe sepsis (meningococcus, pneumococcus, group A/B strep, less often H. influenzae, S. aureus, falciparum malaria; esp. ASPLENIA) · congenital or acquired protein C deficiency (vitamin K antagonists, liver failure, prematurity) · autoimmune anti-protein C/S after chickenpox"],
+    ["Treat sepsis aggressively: antibiotics, fluids, oxygenation","FFP 10–20 ml/kg every 8–12 h and/or protein C concentrate","Necrosis: debridement, fasciotomy, amputation, reconstruction"]),
+  K("Thrombotic thrombocytopenic purpura (TTP)",
+    ["Pentad: thrombocytopenia + haemolytic anaemia + kidney problems + neurological signs + fever","Triggers: pregnancy, cancer, drugs (e.g. clopidogrel), HIV, toxins"],
+    ["Deficiency of / antibodies against ADAMTS13 → ultra-large vWF multimers → platelet clumping","Inherited form: Upshaw-Schulman syndrome","Schistocytes on smear, ↑ LDH"+A],
+    ["PLASMA EXCHANGE 3–5 L for 4–10 days → 80% survival","PLUS corticosteroids, and consider rituximab and CAPLACIZUMAB (anti-vWF) for immune TTP (ISTH 2020) <span class=upd>update</span>","Untreated/delayed: ~90% mortality","Splenectomy for relapsing disease"],
+    ["Avoid platelet transfusion unless life-threatening bleeding"+A]),
+  K("Heparin-induced thrombocytopenia (HIT)",
+    ["Platelets fall after 5–14 days of heparin (UFH > LMWH)","Usually NOT severe and NO bleeding — instead THROMBOSIS (venous and arterial)"],
+    ["Antibodies against heparin–platelet factor 4","4Ts score (Thrombocytopenia, Timing, Thrombosis, oTher causes) → low score rules out; then anti-PF4 assay <span class=upd>update</span>"],
+    ["STOP all heparin and START a non-heparin anticoagulant immediately (e.g. argatroban, fondaparinux"+A+")","DOACs are acceptable alternatives (ASH 2018); no platelet transfusion <span class=upd>update</span>"]),
+  {t:"Also urgent",sub:"DIC from any cause · severe ITP with mucosal/CNS bleeding (platelets < 10–20,000"+A+")"}
+ ]},
+
+ {t:"4 · Non-palpable: skin & vessel fragility",color:C.cut,c:[
+  K("Senile (solar, actinic, Bateman) purpura",
+    ["> 10% of people over 50; M = F","Dark purple, irregular macules 1–4 cm, sharp edges, on EXTENSOR forearms and backs of hands","Don't change colour like a normal bruise; last up to 3 weeks; leave brown haemosiderin stains","Thin, inelastic, sun-damaged skin"],
+    ["Clinical. Risk factors: chronic sun exposure, oral/topical steroids, anticoagulants"],
+    ["Benign: reassurance, sun protection, avoid trauma"+A]),
+  K("Steroid purpura",
+    ["Prolonged systemic or potent topical steroids, or Cushing syndrome","Large purple-brown blotches; more widespread than senile purpura"],
+    ["Mechanism: steroids destroy the collagen support of small vessels"],
+    ["Reduce steroid dose if possible"+A]),
+  K("Scurvy (vitamin C deficiency)",
+    ["PERIFOLLICULAR purpura, CORKSCREW hairs, keratotic plugging","Large bruises on the lower legs; bleeding into muscle/periosteum","Swollen, bleeding gums","Poor diet, alcoholism, dialysis, some drugs"],
+    ["Clinical ± low vitamin C level"+A],
+    ["Vitamin C replacement"+A]),
+  {t:"Other fragility",sub:"Amyloidosis (purpura in normal-looking skin, e.g. 'raccoon eyes'"+A+") · Ehlers-Danlos syndrome · trauma · capillaritis · livedoid vasculopathy (raised venous pressure) · radiation · cocaine"}
+ ]},
+
+ {t:"5 · Non-palpable: platelets & clotting",color:C.plt,c:[
+  K("Immune thrombocytopenia (ITP, Werlhof disease)",
+    ["IgG autoantibodies against platelets","Petechiae, bruises, mucosal bleeding (mouth, GI, heavy periods); rarely CNS bleeding","Bleeding mostly when platelets < 50,000","ACUTE: children, often after a virus (parvovirus) · CHRONIC: adults, F > M"],
+    ["Very low platelets with an otherwise NORMAL blood count and smear","Diagnosis of exclusion"+A],
+    ["Treat if platelets < 30,000 or bleeding; short steroid course (≤ 6 weeks) ± IVIG first-line (ASH 2019) <span class=upd>update</span>","2nd line: TPO-receptor agonists, rituximab, fostamatinib; splenectomy delayed ≥ 12 months <span class=upd>update</span>","Notes: splenectomy is 'the gold standard'"+W+" — today usually reserved for refractory cases after TPO-receptor agonists / rituximab"+A],
+    ["Good prognosis, low mortality"]),
+  K("Haemolytic uraemic syndrome (HUS)",
+    ["Children after bloody diarrhoea (E. coli O157)"+A,"Low platelets + haemolysis + acute kidney injury"+A],
+    ["Schistocytes, ↑ creatinine"+A],
+    ["Supportive, dialysis if needed"+A,"ATYPICAL (complement) HUS: eculizumab or ravulizumab <span class=upd>update</span>"]),
+  K("Drug-induced immune thrombocytopenia",
+    ["Starts after ~21 days of exposure (median) or soon after RE-exposure"],
+    ["Culprits: sulphonamides, digoxin, quinine, thiazides, penicillin, paracetamol, allopurinol, furosemide, rifampicin, lidocaine"],
+    ["Stop the drug — platelets recover in 7–10 days"]),
+  {t:"Non-immune drug thrombocytopenia",sub:"Chemotherapy (marrow suppression) · linezolid · valproate"},
+  {t:"Abnormal platelet function",sub:"Normal count: aspirin/antiplatelets, herbals, uraemia"+A+" → petechiae"},
+  K("Clotting factor defects / anticoagulants",
+    ["Ecchymoses, deep bleeding (joints, muscle) rather than petechiae"+A],
+    ["Prolonged PT and/or PTT; liver tests"],
+    ["Reverse or correct the cause (vitamin K, factor replacement, FFP)"+A])
+ ]},
+
+ {t:"6 · Non-palpable: thrombi & emboli",color:C.coag,c:[
+  K("Disseminated intravascular coagulation (DIC)",
+    ["Petechiae AND ecchymoses, oozing from lines; thrombosis + bleeding","Triggers: infections (gram −/+, viral, rickettsial), tissue injury, cancer"],
+    ["Low platelets, prolonged PT/PTT, low fibrinogen, high D-dimer"+A,"ISTH overt DIC score ≥ 5; sepsis-induced coagulopathy (SIC) score for early sepsis <span class=upd>update</span>"],
+    ["Treat the trigger; FFP / platelets / cryoprecipitate for bleeding"+A]),
+  K("Warfarin-induced skin necrosis",
+    ["Early in warfarin treatment: painful purpura → necrosis (fatty areas)"+A],
+    ["Initial fall in protein C (short half-life) → clotting in skin vessels"],
+    ["Stop warfarin; steroids can help"]),
+  {t:"Other thrombotic causes",sub:"Antiphospholipid syndrome · monoclonal cryoglobulinaemia · levamisole-cut cocaine · thrombocytosis · homozygous protein C or S deficiency"},
+  {t:"Emboli",sub:"Cholesterol (after angiography — livedo, blue toes"+A+") · fat (long-bone fracture: petechiae + hypoxia + confusion)"},
+  {t:"Immune complex",sub:"Gardner-Diamond syndrome (autoerythrocyte sensitisation) · Waldenström hypergammaglobulinaemic purpura (also Sjögren, myeloma, RA, HCV)"}
+ ]},
+
+ {t:"7 · Palpable purpura",color:C.palp,c:[
+  {t:"Features",sub:"Inflammatory sign · gets worse from head to feet (lower legs) · may itch, sting or burn · often fever, malaise, joint pain · may involve kidneys, joints, gut"},
+  {t:"Round vs irregular",sub:"Vasculitis: ROUND lesions (red cells diffuse evenly from inflamed post-capillary venules). Infectious emboli: IRREGULAR outline (skin infarct of one arteriole's territory)"},
+  {t:"Infectious emboli",c:[
+   {t:"Organisms",sub:"Gram-negative cocci (meningococcus, gonococcus) · gram-negative rods (Enterobacteriaceae) · gram-positive cocci (Staphylococcus)"},
+   {t:"Diseases",sub:"Acute meningococcaemia · disseminated gonococcal infection · Rocky Mountain spotted fever · ecthyma gangrenosum (Pseudomonas"+A+")"},
+   {t:"Treatment",sub:"IV antibiotics"}]},
+  K("General treatment of palpable purpura (vasculitic)",
+    ["Purpura is a SIGN → treat the cause"],
+    ["Find the cause first (drug, infection, CTD, cancer, systemic vasculitis)"],
+    ["1st line: NSAIDs · colchicine 0.6 mg twice daily · dapsone 50–100 mg twice daily · prednisone 60–80 mg/day (short course)","2nd line: mycophenolate, methotrexate, azathioprine, cyclophosphamide"],
+    ["On immunosuppression: Pneumocystis prophylaxis (trimethoprim-sulfamethoxazole)"]),
+  {t:"When to suspect systemic vasculitis",sub:"Palpable purpura + pulmonary infiltrates, unexplained ischaemic events, or multi-organ disease"}
+ ]},
+
+ {t:"8 · Vasculitis (from the vasculitis notes)",color:C.vasc,c:[
+  {t:"Classification by vessel size",c:[
+   {t:"Large",sub:"Giant cell arteritis · Takayasu"},
+   {t:"Medium",sub:"Polyarteritis nodosa · Kawasaki · (Buerger)"},
+   {t:"Small — ANCA",sub:"GPA (c-ANCA/PR3) · EGPA (p-ANCA/MPO ~40%) · microscopic polyangiitis (p-ANCA/MPO ~70%)"},
+   {t:"Small — immune complex (non-ANCA)",sub:"IgA vasculitis (HSP) · cryoglobulinaemic · cutaneous small-vessel (hypersensitivity) · urticarial"},
+   {t:"All sizes",sub:"Behçet"},
+   {t:"Rule of thumb",sub:"Palpable purpura = SMALL-vessel disease. Large-vessel vasculitis rarely causes purpura"}]},
+  {t:"Small-vessel (cause purpura)",c:[
+   K("IgA vasculitis (Henoch-Schönlein purpura)",
+     ["Commonest systemic vasculitis in CHILDREN (3–15 y), winter, after URTI","Tetrad: palpable purpura (legs, buttocks) + arthritis/arthralgia + abdominal pain (colic) + kidney disease (haematuria, IgA nephropathy)","In adults may signal an underlying cancer"],
+     ["Clinical ± skin biopsy: leukocytoclastic vasculitis of post-capillary venules with IgA (and C3) deposits on immunofluorescence","Rule out strep (ASO, throat culture)","Urinalysis, BUN/creatinine; stool guaiac (gut)","↑ serum IgA"],
+     ["Supportive (NSAIDs, fluids) ± prednisone / IV steroids if severe"],
+     ["Most children recover fully; progressive kidney disease more common in adults"]),
+   K("Cryoglobulinaemic vasculitis",
+     ["Skin in ~100%: palpable purpura, ulcers, necrosis","Fatigue, myalgia, arthralgia","Raynaud, acrocyanosis; polyneuropathy; hepatosplenomegaly","Glomerulonephritis (severe/late)"],
+     ["HCV in 70–90% (also myeloma, lymphoproliferative disease, SLE)","Cryoglobulins (precipitate in cold) · RF ↑ (almost all) · LOW complement (90%)","HCV RNA, anti-HCV, transaminases; skin or kidney biopsy"],
+     ["Moderate/severe: steroids + rituximab first, then treat the cause","HCV: direct-acting antivirals (first line if mild) — notes' table says IFN-α + ribavirin"+W+" (outdated)","Plasmapheresis if life-threatening (RPGN, gut ischaemia)","NSAIDs for joint/muscle pain; PCP prophylaxis on immunosuppression"]),
+   K("Cutaneous small-vessel (hypersensitivity) vasculitis",
+     ["COMMONEST vasculitis in practice","Painful palpable purpura 7–10 days after a drug; also nodules, urticaria, ulcers, vesicles"],
+     ["Drugs: PTU, hydralazine, allopurinol, penicillins, cephalosporins, sulfasalazine, phenytoin · infections (HIV, HCV)","Skin biopsy; rule out systemic vasculitis"],
+     ["Stop the drug; symptomatic; immunosuppression if needed"]),
+   K("Urticarial vasculitis",
+     ["Urticaria-like wheals lasting > 24 h, burning rather than itching, leave bruising"+A],
+     ["Low complement (hypocomplementaemic form)","Skin biopsy"],
+     ["Antihistamines, colchicine, dapsone, steroids"+A]),
+   K("Granulomatosis with polyangiitis (GPA, Wegener)",
+     ["Early: sinusitis, rhinitis, otitis media, saddle-nose deformity, eye and skin lesions","Late: lungs (cough, dyspnoea, HEMOPTYSIS, cavitating nodules) + rapidly progressive glomerulonephritis","35–55 years"],
+     ["c-ANCA / PR3","Biopsy: necrotising GRANULOMATOUS inflammation","CXR/CT: multiple bilateral cavitating nodules"],
+     ["High-dose glucocorticoids + RITUXIMAB or cyclophosphamide; taper to 5 mg/day by 4–5 months; avacopan to spare steroids; rituximab maintenance; plasma exchange only considered in RPGN (EULAR 2022) <span class=upd>update</span>"],
+     ["Relapses common"]),
+   K("Eosinophilic GPA (Churg-Strauss)",
+     ["SEVERE ALLERGIC ASTHMA (chief complaint) + rhinitis/sinusitis","Skin nodules, palpable purpura","Mononeuritis multiplex (wrist/foot drop)","Pericarditis, GI bleeding, pauci-immune GN"],
+     ["Blood EOSINOPHILIA, ↑ IgE","p-ANCA / MPO in ~40%","Biopsy: tissue eosinophils + necrotising granulomas"],
+     ["Glucocorticoids ± cyclophosphamide (severe)","Relapsing/refractory EGPA: MEPOLIZUMAB (anti-IL-5) (EULAR 2022) <span class=upd>update</span>"]),
+   K("Microscopic polyangiitis",
+     ["Kidney ~90% (pauci-immune GN + hypertension)","Lungs ~50% (haemorrhage, hemoptysis)","Skin ~40% (palpable purpura, nodules, necrosis)","NO nose/sinus involvement (unlike GPA)"],
+     ["p-ANCA / MPO in ~70%","Biopsy: fibrinoid necrosis, neutrophils, NO granulomas"],
+     ["Glucocorticoids + rituximab or cyclophosphamide; avacopan to spare steroids (EULAR 2022) <span class=upd>update</span>"])]},
+  {t:"Medium-vessel",c:[
+   K("Polyarteritis nodosa — systemic",
+     ["45–65 y, M > F; HBV (now ~7%) or HCV","Fever, weight loss, muscle/joint pain","Kidneys ~60% (hypertension), coronaries ~35%, skin ~40% (rash, ulcers, nodules, livedo)","Mononeuritis multiplex, stroke; abdominal pain, melaena","SPARES THE LUNGS"],
+     ["HBV/HCV serology, ↑ ESR, anaemia; ANCA NEGATIVE","Urine: proteinuria, haematuria","Muscle biopsy: transmural fibrinoid necrosis, lesions at different stages","Angiography: multiple microaneurysms (renal arteries)"],
+     ["Steroids + cyclophosphamide","Antivirals for HBV/HCV"]),
+   K("Polyarteritis nodosa — cutaneous (syllabus)",
+     ["Skin only: painful nodules, livedo reticularis, ulcers on the lower legs; no organ involvement"+A],
+     ["Deep skin biopsy (medium vessels)"+A,"Exclude systemic PAN (kidneys, nerves, HBV)"+A],
+     ["NSAIDs, colchicine, short steroids; chronic relapsing but benign"+A]),
+   K("Kawasaki disease",
+     ["Children < 5 y, M > F, Asian, late winter/spring","Fever ≥ 5 days + CRASH: Conjunctivitis (painless, no exudate), Rash (trunk), Adenopathy (cervical, unilateral), Strawberry tongue/cracked lips, Hands & feet red/swollen → peeling at 2–3 weeks"],
+     ["↑ ESR/CRP, ↑ WBC, THROMBOCYTOSIS, ↑ AST/ALT","Echo at diagnosis, 2 weeks and 6–8 weeks: CORONARY ANEURYSMS (commonest acquired heart disease in children)"],
+     ["High-dose IVIG (best within 10 days) + high-dose aspirin","IV steroids if refractory"],
+     ["The ONE exception to 'no aspirin in children' (Reye)"]),
+   {t:"Buerger disease (thromboangiitis obliterans)",sub:"Young male SMOKERS: claudication, Raynaud, digital necrosis. Angiography: segmental non-atherosclerotic occlusion. Treatment: STOP SMOKING"}]},
+  {t:"Large-vessel & all sizes",c:[
+   K("Giant cell arteritis",
+     ["Women > 50, northern European; ~50% have polymyalgia rheumatica","Fever, weight loss, new headache, tender hard temporal artery, jaw claudication, amaurosis fugax"],
+     ["↑ ESR/CRP; ULTRASOUND of temporal + axillary arteries = first-line imaging (EULAR 2023) <span class=upd>update</span>; halo sign; temporal artery biopsy (giant cells)","Tocilizumab as steroid-sparing agent"],
+     ["High-dose steroids IMMEDIATELY (before tests if needed) → taper to 15–20 mg/day by 2–3 months, < 5–10 mg/day by 1 year; usually ≥ 2 years; rheumatology follow-up"]),
+   K("Takayasu arteritis",
+     ["Women 15–45 (9:1), Asian","Fever, night sweats, arthralgia","'Pulseless disease': weak arm pulses, arm BP difference, carotid bruits, limb claudication, syncope, angina, visual loss, hypertension, Raynaud","Erythema nodosum, urticaria"],
+     ["↑ ESR; angiography = gold standard (stenoses)","≥ 3 criteria: onset ≤ 40 · limb claudication · subclavian/aortic bruit · weak brachial pulse · arm BP difference > 10 mmHg · abnormal arteriography (1990 criteria — replaced by 2022 ACR/EULAR classification; MRI preferred imaging) <span class=upd>update</span>"],
+     ["Steroids ± methotrexate or cyclophosphamide","Bypass for critical stenosis; treat hypertension"]),
+   K("Behçet disease",
+     ["Mediterranean → East Asia (Turkey, Japan), 20–40 y, HLA-B51","Recurrent painful ORAL ulcers (95–100%, first sign) + GENITAL ulcers (scar)","Eyes 50–80% (uveitis, hypopyon; worse in men)","Skin: erythema nodosum, pustules, pyoderma, dermatographism","Arthritis, ileocaecal ulcers, venous thrombosis (DVT, Budd-Chiari), pulmonary artery ANEURYSMS, neuro-Behçet"],
+     ["Positive PATHERGY test (papule/pustule 24–48 h after needle prick)","Autoantibodies usually ABSENT","Criteria: oral ulcers ≥ 3×/year + ≥ 2 of genital ulcers, eye, skin, pathergy (ISG 1990; ICBD 2014 points system is now widely used) <span class=upd>update</span>"],
+     ["Ulcers: topical steroids, lidocaine; recurrent oral ulcers: APREMILAST (EULAR 2018) <span class=upd>update</span> · arthritis: colchicine","Eye, CNS, vascular: systemic steroids + immunosuppressants (azathioprine, infliximab, ciclosporin…)"])]}
+ ]},
+
+ {t:"9 · Quick differentiators",color:C.diff,c:[
+  {t:"Blanches on diascopy",sub:"NOT purpura (erythema, telangiectasia)"},
+  {t:"Flat petechiae + very low platelets, normal smear",sub:"ITP"},
+  {t:"Low platelets + schistocytes + confusion + kidneys + fever",sub:"TTP → plasma exchange"},
+  {t:"Low platelets after 5–14 days of heparin + NEW CLOT",sub:"HIT → stop heparin, non-heparin anticoagulant"},
+  {t:"Fever + spreading irregular purpura + shock",sub:"Meningococcaemia / purpura fulminans → antibiotics now"},
+  {t:"Old person, forearm bruises, thin sun-damaged skin",sub:"Senile purpura"},
+  {t:"Perifollicular purpura + corkscrew hairs + bleeding gums",sub:"Scurvy"},
+  {t:"Child, palpable purpura on legs/buttocks + abdominal pain + haematuria",sub:"HSP (IgA vasculitis)"},
+  {t:"Purpura + low complement + HCV + RF",sub:"Cryoglobulinaemic vasculitis"},
+  {t:"Purpura + asthma + eosinophilia",sub:"EGPA"},
+  {t:"Purpura + sinusitis + hemoptysis + GN",sub:"GPA (c-ANCA)"},
+  {t:"Purpura + GN + lungs, NO sinus disease",sub:"Microscopic polyangiitis (p-ANCA)"},
+  {t:"Mononeuritis multiplex + renal microaneurysms, lungs spared, ANCA −",sub:"Polyarteritis nodosa (HBV)"},
+  {t:"Palpable purpura 7–10 days after a new drug",sub:"Cutaneous small-vessel (hypersensitivity) vasculitis"}
+ ]},
+
+ {t:"10 · Syllabus checklist",color:C.syl,c:[
+  {t:"Primary skin purpura",sub:"Trauma, solar, steroid → branch 4 ✓"},
+  {t:"Systemic: clotting, vascular fragility, DIC, TTP, vasculitis, meningococcaemia",sub:"Branches 3–8 ✓"},
+  {t:"Palpable: ANCA, IgA, cryoglobulinaemia, cutaneous vs systemic PAN, Sjögren",sub:"Branch 8 ✓ — Sjögren: hypergammaglobulinaemic purpura and small-vessel vasculitis (branch 6–7)"},
+  {t:"Lymphadenopathy (same syllabus lecture)",sub:"Covered in the separate Lymphadenopathy mind map"},
+  {t:"Exam reminder",sub:"Rank diagnoses by likelihood; order tests from least to most invasive; know the main side effects of every drug you mention"}
+ ]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>
