@@ -86,7 +86,25 @@ details p{margin:8px 0 0}
 <meta name="apple-mobile-web-app-title" content="PM Practice">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})})}</script>
+<script>
+(function(){
+ var el=document.createElement('div');
+ el.style.cssText='position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;font:500 12px/1.3 -apple-system,system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:#0b5d63;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:opacity .6s;pointer-events:none';
+ function show(t,bad,stay){el.textContent=t;el.style.background=bad?'#b4441c':'#0b5d63';el.style.opacity='1';if(!el.isConnected)document.body.appendChild(el);clearTimeout(el._t);if(!stay)el._t=setTimeout(function(){el.style.opacity='0'},4000)}
+ if(!('serviceWorker' in navigator)){addEventListener('load',function(){show('Offline mode is not available in this browser',true,true)});return}
+ var had=!!navigator.serviceWorker.controller,reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!reloaded){reloaded=true;location.reload()}had=true;ask()});
+ navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};if(d.total){if(d.cached>=d.total)show('\u2713 Available offline');else show('Saving for offline\u2026 '+d.cached+'/'+d.total,false,true)}});
+ function ask(){var c=navigator.serviceWorker.controller;if(c)c.postMessage('status');else show('Saving for offline\u2026',false,true)}
+ addEventListener('load',function(){
+  navigator.serviceWorker.register('sw.js').then(function(r){
+   r.update().catch(function(){});
+   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')r.update().catch(function(){})});
+   navigator.serviceWorker.ready.then(function(){setTimeout(ask,300)});
+  }).catch(function(err){show('Offline setup failed: '+err.message,true,true)});
+ });
+})();
+</script>
 </head>
 <body>
 <div class="wrap" id="app"></div>
