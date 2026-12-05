@@ -111,7 +111,7 @@ footer p{margin:6px 0;max-width:75ch}
   <div class="wrap">
     <h1>Patient Management mind maps</h1>
     <p>Every lecture in the Patient Management course (5th and 6th year), A to Z, with its learning outcomes. Lectures covered by the same mind map are grouped together. Open one to read the outcomes and launch its map.</p>
-    <p class="hlinks"><a class="hlink" href="practice.html">Practice cases</a> <a class="hlink sec" href="#errors">Errors in the notes</a> <a class="hlink sec" href="#sources">Sources</a></p>
+    <p class="hlinks"><a class="hlink" href="practice.html">Practice cases</a> <a class="hlink" href="flashcards.html">Flashcards</a> <a class="hlink sec" href="#errors">Errors in the notes</a> <a class="hlink sec" href="#sources">Sources</a></p>
   </div>
 </header>
 <main class="wrap">
@@ -218,8 +218,12 @@ function route(){const h=location.hash.slice(1);
     document.getElementById('vt').textContent=m.title;document.getElementById('vd').textContent='Map updated '+fmt(m.date);
     if(frame.dataset.id!==m.id){frame.src='maps/'+m.id+'.html';frame.dataset.id=m.id}
     viewer.classList.add('on');document.body.style.overflow='hidden';document.getElementById('back').focus()}
+  else if(h==='flashcards'){
+    document.getElementById('vt').textContent='Flashcards';document.getElementById('vd').textContent='';
+    if(frame.dataset.id!=='flashcards'){frame.src='flashcards.html';frame.dataset.id='flashcards'}
+    viewer.classList.add('on');document.body.style.overflow='hidden';document.getElementById('back').focus()}
   else{viewer.classList.remove('on');document.body.style.overflow=''}}
-document.getElementById('back').addEventListener('click',()=>{if(history.length>1&&location.hash){history.back();setTimeout(()=>{if(location.hash.startsWith('#map-'))location.hash=''},150)}else location.hash=''});
+document.getElementById('back').addEventListener('click',()=>{if(history.length>1&&location.hash){history.back();setTimeout(()=>{if(location.hash.startsWith('#map-')||location.hash==='#flashcards')location.hash=''},150)}else location.hash=''});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('on'))location.hash=''});
 window.addEventListener('hashchange',route);
 render();route();

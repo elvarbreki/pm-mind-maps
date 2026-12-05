@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patient Management Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Inter+Tight:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media=&quot;all&quot;">
+<style>
+/* VOICE clinical, calm, quick to scan
+   IDEA a ruled index card pulled from a revision box
+   PICTURE the card itself, large, at the top
+   COLOUR ward-teal band, white card, red reserved for "don't miss"
+   TYPE Inter Tight titles, Atkinson Hyperlegible body; LAYOUT band, filters, card, controls */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f4,#0c1517);--card:light-dark(#fff,#142023);--ink:light-dark(#11222a,#e5eef0);--mute:light-dark(#5b6d74,#93a6ac);--teal:light-dark(#0b5d6b,#5fc2cf);--band:light-dark(#0b5d6b,#0f3a42);--red:light-dark(#c8102e,#ff6b7d);--rule:light-dark(#dbe7ea,#22343a);--amb:light-dark(#fff4d6,#3a3016);--ambk:light-dark(#6b4e00,#f2d68a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",system-ui,sans-serif;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b5d63">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PM Flashcards">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script>
+(function(){
+ var el=document.createElement('div');
+ el.style.cssText='position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;font:500 12px/1.3 -apple-system,system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:#0b5d63;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:opacity .6s;pointer-events:none';
+ function show(t,bad,stay){el.textContent=t;el.style.background=bad?'#b4441c':'#0b5d63';el.style.opacity='1';if(!el.isConnected)document.body.appendChild(el);clearTimeout(el._t);if(!stay)el._t=setTimeout(function(){el.style.opacity='0'},4000)}
+ if(!('serviceWorker' in navigator)){addEventListener('load',function(){show('Offline mode is not available in this browser',true,true)});return}
+ var had=!!navigator.serviceWorker.controller,reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!reloaded){reloaded=true;location.reload()}had=true;ask()});
+ navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};if(d.total){if(d.cached>=d.total)show('\u2713 Available offline');else show('Saving for offline\u2026 '+d.cached+'/'+d.total,false,true)}});
+ function ask(){var c=navigator.serviceWorker.controller;if(c)c.postMessage('status');else show('Saving for offline\u2026',false,true)}
+ addEventListener('load',function(){
+  navigator.serviceWorker.register('sw.js').then(function(r){
+   r.update().catch(function(){});
+   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')r.update().catch(function(){})});
+   navigator.serviceWorker.ready.then(function(){setTimeout(ask,300)});
+  }).catch(function(err){show('Offline setup failed: '+err.message,true,true)});
+ });
+})();
+</script>
+</head><body>
+<style>
+.top{background:var(--band);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px) 22px}
+.top h1{font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800}
+.top p{margin:6px 0 0;opacity:.85;max-width:68ch}
+.prog{height:6px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:16px;overflow:hidden}.prog i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+.stat{margin-top:8px;font-size:14px;opacity:.9}
+</style>
+<header class="top"><a href="./" style="display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:700;text-decoration:none;margin:-8px 0 6px">← Mind maps</a><h1>Patient Management flashcards</h1>
+<p>Each card asks one question. Show the short answer, and open “More” only if you need it. Cards follow your mind maps (VeraHealth-checked); where they offer options, the most recent European guideline wins. Amber notes flag where your notes or lecture differ.</p>
+<div class="prog"><i id="bar"></i></div><div class="stat" id="stat">Loading cards…</div></header>
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:18px max(4vw,14px) 48px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border:1.5px solid var(--rule);background:var(--card);color:var(--ink);padding:6px 14px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--card)}
+.lab{font-size:13px;color:var(--mute);margin:12px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 18px;font-size:15px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px}
+.opts input{width:20px;height:20px;accent-color:var(--teal)}
+</style>
+<main class="wrap">
+<div class="lab">Topic</div><div class="filters" id="topics"></div>
+<div class="lab">Card type</div><div class="filters" id="cats"></div>
+<div class="opts"><button class="chip" id="shuf">Shuffle</button><label><input type="checkbox" id="hideKnown"> Hide cards marked “Got it”</label><button class="chip" id="reset">Clear marks</button></div>
+<style>
+.card{background:var(--card);border-radius:16px;box-shadow:0 1px 0 var(--rule),0 12px 30px -18px rgba(0,40,50,.45);padding:clamp(20px,4vw,36px);min-height:340px;background-image:linear-gradient(var(--card) 62px,transparent 62px),repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mute);height:30px}
+.tag{border:1.5px solid currentColor;border-radius:99px;padding:1px 10px;font-weight:700}
+.tag.dm{color:var(--red)}
+.mm{margin-left:auto;color:var(--teal);font-weight:700;text-decoration:none}.meta{height:auto;min-height:30px}
+.q{font-size:clamp(21px,3vw,27px);line-height:1.25;margin:22px 0 18px;font-family:"Inter Tight",system-ui,sans-serif;font-weight:600}
+.reveal{width:100%;border:2px dashed var(--teal);background:transparent;color:var(--teal);font-weight:700;font-size:17px;min-height:56px}
+ul.a{margin:0;padding-left:22px;font-size:17px}ul.a li{margin:6px 0}
+details{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
+summary{cursor:pointer;color:var(--teal);font-weight:700;min-height:32px}
+details ul{margin:6px 0 0;padding-left:22px}
+.note{background:var(--amb);color:var(--ambk);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:15px}
+.src{font-size:13.5px;color:var(--mute);margin-top:14px}.src a{color:var(--teal)}
+.empty{text-align:center;color:var(--mute);padding:60px 10px}
+</style>
+<article class="card" id="card" aria-live="polite"><div class="empty">Loading…</div></article>
+<style>
+.nav{display:grid;grid-template-columns:1fr 1.3fr 1.3fr 1fr;gap:10px;margin-top:16px}
+.nav button{border:1.5px solid var(--rule);background:var(--card);color:var(--ink);font-weight:700}
+#again{border-color:var(--red);color:var(--red)}#got{background:var(--teal);border-color:var(--teal);color:var(--card)}
+.keys{font-size:13px;color:var(--mute);margin-top:10px;text-align:center}
+@media(max-width:600px){.nav{grid-template-columns:1fr 1fr}.keys{display:none}}
+</style>
+<div class="nav"><button id="prev">← Previous</button><button id="again">Again</button><button id="got">Got it</button><button id="next">Next →</button></div>
+<div class="keys">Keys: Space = show answer · ← → = move · 1 = Again · 2 = Got it</div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAPS={"Fever & FUO":"https://claude.ai/artifact/Uo7qDv67E7s5jPLQKZDVUH","Pain":"https://claude.ai/artifact/EsHxdmMWapxdD1PisjAdBq","Chest pain":"https://claude.ai/artifact/1SecQJJDBY5rt4qZCvuw2m","Dyspnoea":"https://claude.ai/artifact/HaBFqPVCom2cG7CKkhwTcZ","Anaphylaxis":"https://claude.ai/artifact/HaBFqPVCom2cG7CKkhwTcZ","Oxygen therapy & NIV":"https://claude.ai/artifact/HaBFqPVCom2cG7CKkhwTcZ","Haemoptysis":"https://claude.ai/artifact/7cyjoX17EBArzns4bYe54S","Purpura":"https://claude.ai/artifact/PD4cA4uCD72Gr2WmCek1tB","Lymphadenopathy":"https://claude.ai/artifact/CNDsHVN6UTwbcZg38YZLzA","Low back pain":"https://claude.ai/artifact/Cz4KP7HYaa5UrxiZgNTxKP","Altered mental status":"https://claude.ai/artifact/Lpj9WZEe1JQ6xWRv7V8mab","Syncope":"https://claude.ai/artifact/Dpx3pnHeYEa8qFnd39NGxt","Diarrhoea & constipation":"https://claude.ai/artifact/TFTmGaaMqRJqLX6K6J9CHv","Abdominal pain":"https://claude.ai/artifact/5QJ5kCBRJpVX6kDxTRXUWi","Weight loss":"https://claude.ai/artifact/FxA5wdiY5xNNmPmrcwv2NE","Dysphagia":"https://claude.ai/artifact/MYgExyzi1BuBrdgPVQ6bfz","Oedema":"https://claude.ai/artifact/9BRd2yfnmpLcY9KN1NaTfr","Ascites":"https://claude.ai/artifact/1z4GyzWm3X8qqbRZd77RjC","Obesity":"https://claude.ai/artifact/FuXyoH8Cdb7vwdCjviZgLX","Jaundice":"https://claude.ai/artifact/18sP8L2KUQ1AbgFdxd9jH8","Nausea & vomiting":"https://claude.ai/artifact/KzCce3hz4RCCZ9ZpPK319L","Pelvic & perianal pain":"https://claude.ai/artifact/7bnd3rG94Ansd1MZeJ9tmX","GI bleeding":"https://claude.ai/artifact/Kq8xR2auwnpyZ2AvwHctqa","Hypertension & hypotension":"https://claude.ai/artifact/RcgpvJuqi3Fo5vDVcQtxXS","Antibiotics":"https://claude.ai/artifact/GpZ8Pzk7vMf769DyF2zE7E","Tuberculosis":"https://claude.ai/artifact/AZ5k9wow75us4BTHUBXZn4","Arthritis":"https://claude.ai/artifact/BWginCyKgcjoMmEdHXscSH","Glucocorticoids":"https://claude.ai/artifact/2oLpWhSLYSDfdgKrXZ57zC","Asthma":"https://claude.ai/artifact/DdWYxrXNqTjaRpEg9iQKj7","Transplantation":"https://claude.ai/artifact/K3vbPimcBwZc4LSR37nFWN"};
+const ORDER=Object.keys(MAPS);
+let cards=[],deck=[],i=0,shown=false,topic='All',cat='All';
+let marks={};try{marks=JSON.parse(localStorage.getItem('pmfc-marks')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('pmfc-marks',JSON.stringify(marks))}catch(e){}};
+const chips=(el,list,cur,fn)=>{el.innerHTML=['All',...list].map(x=>`<button class="chip" aria-pressed="${x===cur}" data-v="${esc(x)}">${esc(x)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)fn(b.dataset.v)}};
+function build(keep){
+  deck=cards.filter(c=>(topic==='All'||c.t===topic)&&(cat==='All'||c.c===cat)&&!($('hideKnown').checked&&marks[c.id]==='got'));
+  if(!keep)i=0;if(i>=deck.length)i=0;
+  chips($('topics'),[...new Set(cards.map(c=>c.t))].sort((x,y)=>(ORDER.indexOf(x)+1||99)-(ORDER.indexOf(y)+1||99)),topic,v=>{topic=v;build()});
+  chips($('cats'),[...new Set(cards.map(c=>c.c))],cat,v=>{cat=v;build()});
+  shown=false;render();
+}
+function render(){
+  const got=cards.filter(c=>marks[c.id]==='got').length;
+  $('bar').style.width=(cards.length?got/cards.length*100:0)+'%';
+  $('stat').textContent=`${got} of ${cards.length} cards marked “Got it” · ${deck.length} in this selection`;
+  const k=$('card');
+  if(!deck.length){k.innerHTML='<div class="empty">No cards match these filters.</div>';return}
+  const c=deck[i],li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+  const m=marks[c.id]==='got'?' · marked Got it':marks[c.id]==='again'?' · marked Again':'';
+  let h=`<div class="meta"><span class="tag${c.c==="Don't miss"?' dm':''}">${esc(c.c)}</span><span>${esc(c.t)} · ${i+1}/${deck.length}${m}</span>${MAPS[c.t]?`<a class="mm" href="${MAPS[c.t]}" target="_blank" rel="noopener">Open mind map ↗</a>`:''}</div><h2 class="q">${esc(c.q)}</h2>`;
+  if(!shown)h+=`<button class="reveal" id="rev">Show answer</button>`;
+  else{
+    h+=`<ul class="a">${li(c.a)}</ul>`;
+    if(c.m)h+=`<details><summary>More</summary><ul>${li(c.m)}</ul></details>`;
+    if(c.n)h+=`<div class="note">Lecture check: ${esc(c.n)}</div>`;
+    h+=`<div class="src">Source: ${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.s)}</a>`:esc(c.s)}</div>`;
+  }
+  k.innerHTML=h;const r=$('rev');if(r)r.onclick=()=>{shown=true;render()};
+}
+const go=d=>{if(!deck.length)return;i=(i+d+deck.length)%deck.length;shown=false;render()};
+const mark=v=>{if(!deck.length)return;marks[deck[i].id]=v;save();if($('hideKnown').checked&&v==='got'){build(true)}else go(1)};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('again').onclick=()=>mark('again');$('got').onclick=()=>mark('got');
+$('shuf').onclick=()=>{for(let a=deck.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[deck[a],deck[b]]=[deck[b],deck[a]]}i=0;shown=false;render()};
+$('hideKnown').onchange=()=>build();
+$('reset').onclick=()=>{marks={};save();build()};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,summary'))return;if(e.key===' '){e.preventDefault();shown=!shown;render()}else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key==='1')mark('again');else if(e.key==='2')mark('got')});
+fetch('cards.json').then(r=>r.json()).then(d=>{cards=d;build()}).catch(()=>{$('card').innerHTML='<div class="empty">Could not load the cards. Reload the page.</div>'});
+}
+</script>
+</body></html>
