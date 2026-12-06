@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breast & Thyroid Focal Lesions — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Focal Lesions: Breast &amp; Thyroid</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. Z0011, TIR3, BI-RADS)…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={b1:"#2f5fa8",b2:"#5b4bc4",b3:"#a83279",b4:"#2b7a8c",b5:"#c0262d",t1:"#1f8a70",t2:"#c77d0a",t3:"#0f7a4a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"FOCAL LESIONS: BREAST & THYROID",sub:"Lecture 15 Oct 2024 (Gentile, Bernardi, Di Giuli, Cozzaglio) · 5th-year 'Focal lesions – breast/thyroid' · BREAST: history → exam → mammography ± US → needle biopsy (= TRIPLE ASSESSMENT"+A+") → MDT · THYROID: TSH first → US → FNAC by risk → surgery/observation",c:[
+
+ {t:"1 · Breast lesion: what & how found",color:C.b1,c:[
+  {t:"Definition",sub:"Area of abnormal breast tissue · ≥20% of women develop one (men rarely) · found by screening mammogram/US, physical exam or SELF-detection"},
+  {t:"Benign vs malignant",sub:"Commonest benign: CYSTS and FIBROADENOMAS (don't invade; may still be removed) · other benign: fat necrosis, papilloma, phyllodes (borderline), mastitis/abscess"+A+" · malignant: invade and destroy tissue, high mortality if not caught early"},
+  {t:"Risk factors"+A,sub:"Age, female sex, BRCA1/2 or TP53 mutation, family history (breast/ovary), early menarche/late menopause, nulliparity, HRT, alcohol, obesity after menopause, previous chest RT, dense breasts"}]},
+
+ {t:"2 · History & examination",color:C.b2,c:[
+  K("History (case: 65 y, lump for 2 months)",
+   ["WHEN noticed (30 years vs months), CHANGE in size (benign tends not to grow), variation with MENSES, previous surgery","NIPPLE DISCHARGE (character), fever/pain (abscess, mastitis)","FAMILY history: BRCA1/2, TP53 (breast + ovary)"],null,null,null),
+  K("Inspection",
+   ["Sit with arms by sides → over head → pressing on hips leaning forward (pectoralis contraction): contour, retraction","PAGET disease of the nipple (in-situ carcinoma; mimics eczema/infection)","PEAU D'ORANGE: locally advanced cancer with lymphatic obstruction","MASTITIS in lactation — but INFLAMMATORY CARCINOMA can mimic it → always image"],null,null,
+   ["Notes: spontaneous nipple discharge = 'sign of DCIS' — the commonest cause of bloody discharge is INTRADUCTAL PAPILLOMA (also duct ectasia); exclude DCIS/cancer if unilateral, spontaneous, single-duct or with a mass"+W+V]),
+  K("Palpation",
+   ["Sitting AND supine, flat fingers, both breasts (compare); texture varies with cycle (tender/nodular premenstrually)","Axilla (support patient's arm, press to apex), supra-/infraclavicular and cervical nodes: size, mobility"],null,null,
+   ["Breast pain rarely means cancer"])]},
+
+ {t:"3 · Imaging & biopsy",color:C.b3,c:[
+  K("Mammography",
+   ["Low-energy X-ray (~30 kVp), CC + MLO views of both breasts · screening AND diagnosis","Looks for MASSES, ARCHITECTURAL DISTORTION, ASYMMETRY, MICROCALCIFICATIONS (clustered → possible DCIS)","Density A–D: dense breasts (C–D) ↓ sensitivity → add US"],
+   ["Report as BI-RADS 0–6 (3 = probably benign → short follow-up; 4–5 = biopsy; 6 = proven cancer)"+A],null,null),
+  K("Ultrasound",
+   ["Cyst vs solid · dense breasts/young women (first test < 35–40 y"+A+") · axillary nodes · guide aspiration/biopsy","Not a screening tool alone: misses microcalcifications"],null,null,null),
+  K("Needle sampling (US or stereotactic guidance)",
+   ["FNAC: cells only, no architecture → less sensitive","CORE NEEDLE BIOPSY: 3–5 cores → histology + ER/PR/HER2/Ki67 (standard"+A+")","VACUUM-ASSISTED (8–12 G): 8–10 samples per insertion; stereotactic if only microcalcifications"],null,null,null),
+  K("MRI / contrast-enhanced mammography (CEM)",
+   ["MRI: staging of LOBULAR carcinoma (multifocal), response to neoadjuvant chemo, problem solving (high NPV), nipple discharge (92% vs 69% galactography), SCREENING in high risk (BRCA1/2, TP53)","CEM: iodinated contrast, low + high energy images subtracted → same information as MRI, cheaper/faster"],null,null,
+   ["Iodinated contrast: allergy, contrast nephropathy"+A]),
+  {t:"Screening (Italy/EU)"+A,sub:"Organised mammography every 2 years 50–69 y (some regions 45–74; EU 2022 recommends 45–74) · high risk (BRCA) → annual MRI from younger age"+V}]},
+
+ {t:"4 · Breast cancer: biology & systemic therapy",color:C.b4,c:[
+  {t:"Case",sub:"Right invasive LOBULAR carcinoma G2, ER 90%, PR 90%, Ki67 35% · MRI found a small contralateral cancer → final: right ILC 65 mm pT3 G2 N1; left IDC pT1b G1 N0 → MDT"},
+  {t:"MDT plan",sub:"Staging · surgery · chemotherapy · HORMONAL therapy · biological (anti-HER2) therapy · radiotherapy"},
+  {t:"Subtypes"+A,sub:"Luminal (ER/PR+) A/B · HER2-positive · triple-negative → choose therapy"},
+  K("Endocrine therapy (ER+)",["TAMOXIFEN (SERM): hot flushes, VTE, stroke, ENDOMETRIAL cancer, cataract","AROMATASE INHIBITORS (postmenopausal: anastrozole, letrozole): ARTHRALGIA, hot flushes, OSTEOPOROSIS → bone monitoring"+V],null,["5–10 years adjuvant"+A],
+   ["Notes: ER+ → 'immunotherapy with pertuzumab + trastuzumab' — WRONG: these are anti-HER2 antibodies, only for HER2-positive disease; ER+ gets ENDOCRINE therapy"+W+V]),
+  K("Anti-HER2 (HER2+)",["TRASTUZUMAB ± PERTUZUMAB (with chemo): CARDIOTOXICITY (↓ LVEF → echo before and during), infusion reactions, pulmonary toxicity"+V],null,null,null),
+  {t:"Neoadjuvant chemotherapy",sub:"Shrinks large tumours → may allow quadrantectomy instead of mastectomy (case) · response assessed by MRI/CEM"},
+  {t:"Radiotherapy"+A,sub:"Whole-breast RT after conservative surgery (part of BCS) · post-mastectomy RT if high risk"}]},
+
+ {t:"5 · Breast surgery",color:C.b5,c:[
+  {t:"Goals of modern surgery",sub:"1 local control with R0 margins · 2 preserve psychophysical integrity (oncoplastic/reconstruction) · 3 T and N staging · 4 clips in tumour bed to guide RT"},
+  {t:"Margins",sub:"Notes: ≥1 mm for invasive, ≥2 mm for DCIS · SSO-ASTRO: invasive cancer = 'NO INK ON TUMOUR' is enough; DCIS 2 mm"+W+V+" · R1 → ↑ local recurrence → re-excision"},
+  {t:"Halsted radical mastectomy",sub:"Breast + pectoral muscles + all axillary nodes · only option until 1970s; destructive (pain, lymphoedema)"},
+  K("Breast-conserving surgery (BCS)",["Quadrantectomy/lumpectomy (~1/4 breast, 2–3 cm radius, with skin and pectoral fascia) + reshaping ± contralateral symmetrisation + RT","Indications: DCIS (or LCIS) or invasive stage I–II resectable with free margins and acceptable cosmesis"],null,
+   ["Non-palpable lesion → ROLL (radio-guided occult lesion localisation)"],
+   ["CONTRAINDICATIONS: inflammatory cancer, MULTICENTRIC disease (not in large breasts), diffuse malignant microcalcifications, BRCA1/2 (prophylactic mastectomy), previous breast RT, persistent positive margins, scleroderma/SLE, 1st–2nd trimester pregnancy"]),
+  {t:"Mastectomy types",sub:"SIMPLE: breast + nipple + skin, no nodes (NAC invasion, large ptotic breast, comorbidities) · NIPPLE-SPARING: keeps NAC, skin, inframammary fold → best immediate reconstruction; preferred for prophylactic and tumours far from NAC · reconstruction: expander, implant, myocutaneous flap"},
+  {t:"Oncoplastic surgery",sub:"Close the defect without changing shape (else reshape both breasts) · periareolar (round-block), circumvertical, WISE pattern (vertical + inframammary scar) — choice by tumour site"},
+  K("Axilla",["SENTINEL NODE BIOPSY: 99mTc colloid ± blue dye near tumour → gamma probe → remove first node(s) → frozen section","Node status = strongest predictor of recurrence/survival; 30–40% of symptomatic early cancers are node-positive","AXILLARY DISSECTION: ≥10 nodes, levels I–II (± III)"],null,
+   ["ACOSOG Z0011: cT1–2, BCS + whole-breast RT + systemic therapy, 1–2 positive sentinel nodes → no axillary dissection (10-year OS non-inferior)"+P],
+   ["Notes say 'if the sentinel node is involved' — only 1–2 POSITIVE NODES in the Z0011 population (not mastectomy, ≥3 nodes, neoadjuvant, gross extranodal disease)"+W+V,"Axillary dissection: LYMPHOEDEMA, pain, shoulder stiffness, nerve injury"])]},
+
+ {t:"6 · Thyroid nodule: approach",color:C.t1,c:[
+  {t:"Key facts",sub:"Cancer in 4–6.5% of nodules · often incidental (neck/carotid US, PET) · focal FDG uptake → 34.8% malignant vs 4.4% with diffuse uptake (Hashimoto is diffusely FDG-avid) · screening only with familial thyroid disease"},
+  K("Step 1 — FUNCTION: TSH",[
+   "LOW TSH → fT3/fT4 + SCINTIGRAPHY: hot nodule (toxic adenoma) or toxic multinodular goitre (Graves = diffuse) — hot nodules are rarely malignant"+A,
+   "NORMAL/HIGH TSH → ULTRASOUND ± FNAC"],null,null,
+   ["Scintigraphy indicated only if TSH low/subnormal (< 0.5, or 0.5–1.0 mU/L)"]),
+  K("Step 2 — ULTRASOUND",["Size, location, solid/cystic/mixed, nodes · guides FNAC","SUSPICIOUS: HYPOECHOIC, MICROCALCIFICATIONS, IRREGULAR margins, TALLER-THAN-WIDE, extrathyroidal extension, suspicious nodes","BENIGN-looking: purely cystic, spongiform, halo, hyperechoic"],
+   ["ATA 2015 FNA thresholds: high or intermediate suspicion ≥ 1 cm · low ≥ 1.5 cm · very low ≥ 2 cm or observe · pure cyst no FNA"+V+P,"< 1 cm: generally no FNA (microcarcinomas stay stable) unless suspicious nodes"],null,null),
+  K("Step 3 — LABS",["CALCITONIN: medullary thyroid carcinoma (MTC) marker — cheap; Italian/European practice measures it in nodules","Anti-TPO (Hashimoto), anti-Tg (Hashimoto/Graves; and with Tg for differentiated cancer follow-up), TSH-receptor Ab (Graves)","Ca, PTH, vitamin D: parathyroid disease (MEN2 = MTC + hyperparathyroidism + phaeochromocytoma"+A+"; post-thyroidectomy hypoparathyroidism)"],null,null,
+   ["ATA 2015 makes no recommendation for or against routine calcitonin"+V])]},
+
+ {t:"7 · Cytology (FNAC) & decisions",color:C.t2,c:[
+  {t:"UK Thy / Italian TIR classes",sub:"Thy1/TIR1 NON-DIAGNOSTIC (< 6 groups of ≥ 10 cells) → repeat US-guided FNA · Thy2/TIR2 BENIGN (goitre, thyroiditis) → 2 benign results 3–6 months apart; surgery only for symptoms/cosmesis · Thy3/TIR3 FOLLICULAR lesion → LOBECTOMY (completion thyroidectomy if malignant) · Thy4/TIR4 SUSPICIOUS → surgery for differentiated tumours · Thy5/TIR5 MALIGNANT (papillary, medullary, anaplastic, lymphoma, metastasis) → surgery for differentiated; work-up + RT/chemo for anaplastic, lymphoma, mets"},
+  {t:"Italian TIR3 split"+A,sub:"TIR3A (low risk, ~5–15%) → repeat FNA/follow-up · TIR3B (high risk, ~15–30%) → surgery; TIR ≠ Bethesda categories exactly"+V+" · notes' case: oxyphil (Hürthle) TIR3 → differential adenomatoid hyperplasia, follicular adenoma, carcinoma (~25%)"},
+  {t:"Cytology accuracy",sub:"False-negative of benign result 0–10%, false-positive almost nil → malignant cytology = treat · don't re-aspirate unchanged nodules"},
+  {t:"Repeat after non-diagnostic",sub:"Notes: not before 6 months · ATA: repeat US-guided FNA, commonly after ~3 months (sooner if suspicious)"+W+V}]},
+
+ {t:"8 · Thyroid cancer & treatment",color:C.t3,c:[
+  {t:"Well-differentiated (papillary, follicular)",sub:"YOUNG, FEMALE, asymptomatic, very slow, often non-invasive, regular shape · nodal mets often don't change outcome · SURGERY is the main treatment · good prognosis"},
+  {t:"Poorly differentiated/anaplastic",sub:"OLDER, MALE, symptomatic, grows in WEEKS, invades muscle/jugular, very vascular, irregular · mets (nodes, bone, lung, brain, liver) change outcome · surgery not enough (RT) · very poor prognosis"},
+  {t:"Growth isn't diagnostic",sub:"15.4% of nodules grow, 18.5% shrink; 26% of malignant vs 12% of benign grow > 2 mm/year → FNAC anyway"},
+  K("Management",null,null,
+   ["Small asymptomatic nodule/benign cytology → OBSERVE","Symptoms (compression) or suspicion of malignancy → SURGERY (lobectomy or total thyroidectomy)","Hypothyroidism (high TSH) → LEVOTHYROXINE","Differentiated cancer: total thyroidectomy/lobectomy by risk ± radioiodine; TSH suppression by risk"+A,"Hot nodule/toxic goitre: radioiodine or surgery; antithyroid drugs"+A],
+   ["Notes: levothyroxine 'in the presence of a nodule' — TSH-SUPPRESSIVE levothyroxine for benign nodules is NOT recommended (AF, bone loss)"+W+V,"Levothyroxine overdose: AF, osteoporosis, palpitations · take fasting in the morning"+A,"Radioiodine: sialadenitis, dry mouth, transient thyroiditis; avoid pregnancy"+A]),
+  K("Case: 77 y, multinodular goitre",
+   ["10-year goitre; now dysphagia to solids + dyspnoea when SUPINE","Dysphagia is unusual from goitre (oesophagus is behind the trachea) → think GERD; positional dyspnoea = tracheal compression"],
+   ["TSH, calcitonin, antibodies normal (calcitonin not useful for goitre); US: left 41 × 30 mm nodule; FNAC TIR3 (oxyphil); CXR tracheal deviation"],
+   ["TOTAL THYROIDECTOMY (symptoms + tracheal deviation + TIR3) → daily Ca/PTH checks, lifelong levothyroxine"],
+   ["Thyroidectomy complications: HYPOCALCAEMIA (hypoparathyroidism), RECURRENT LARYNGEAL NERVE palsy (hoarseness), bleeding/neck haematoma (airway emergency)"+A])]},
+
+ {t:"9 · Syllabus checklist",color:C.syl,c:[
+  {t:"Commonest focal lesions, signs & symptoms",sub:"✓ branches 1–2, 6, 8"},
+  {t:"Approach, focused exam, differential",sub:"✓ branches 2–3, 6–7"},
+  {t:"Diagnostic & therapeutic strategy; surgical + non-surgical principles",sub:"✓ branches 3–5, 7–8 (endocrine/anti-HER2 therapy, RT, BI-RADS, screening, thyroid cancer types, surgical complications added †)"},
+  {t:"Cross-links",sub:"Dysphagia map (goitre vs oesophageal causes), Lymphadenopathy map, Dyspnea map (upper airway compression)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lung Focal Lesions — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Focal Lesions: Lung (SPN &amp; Lung Cancer)</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. Fleischner, Pancoast, osimertinib)…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={sp:"#2f5fa8",im:"#5b4bc4",mg:"#a83279",lc:"#2b7a8c",dx:"#c0262d",tx:"#1f8a70",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"FOCAL LESIONS: LUNG (SPN & LUNG CANCER)",sub:"PM_13D notes · 5th-year 'Focal lesions – lung' · SOLITARY PULMONARY NODULE = single well-defined lesion ≤ 3 cm surrounded by lung, no atelectasis/pneumonia (> 3 cm = MASS) · compare with OLD images → thin-section CT → risk (Mayo/Brock) → follow-up, PET-CT or biopsy",c:[
+
+ {t:"1 · SPN: definition & causes",color:C.sp,c:[
+  {t:"Facts",sub:"1 in 500 chest X-rays, 90% incidental; 50–60% benign; rising with CT use · up to 20% of 'nodules' on CXR are NOT in the lung (nipple, skin, bone, pleura, buttons/clips, artefact)"},
+  {t:"Malignant",sub:"Primary lung cancer (bronchogenic; carcinoid — slow; sarcoma; adenocarcinoma in situ/lepidic = old 'BAC', ground glass) · METASTASIS (colorectal, contralateral lung, sarcoma, breast, kidney, thyroid, prostate, uterus — usually MULTIPLE)"},
+  {t:"Benign",sub:"HAMARTOMA (popcorn calcification, fat), fibroma, neurofibroma · GRANULOMA (TB, histoplasmosis, coccidioidomycosis, cryptococcus, nocardia), abscess, round pneumonia, hydatid cyst (usually > 3 cm) · inflammatory: RA nodule, GPA (fever, symptoms), sarcoidosis, lipoid pneumonia · congenital: AVM, sequestration, bronchogenic cyst · infarct, ROUND ATELECTASIS, mucous plug, scar"}]},
+
+ {t:"2 · SPN imaging features",color:C.im,c:[
+  K("Modalities",["CXR: misses 20–50% (< 5 mm invisible, 5–8 mm partly, > 8 mm visible); upper lobe harder · compare with old films","Thin-section/HRCT = gold standard: detection (~70% of 5 mm), morphology, density (HU), staging, biopsy guidance","PET-CT: metabolic activity for nodules ≥ 8 mm (notes 7–10 mm)"],null,null,
+   ["PET FALSE POSITIVES: TB, sarcoid, silicosis, pneumonia · FALSE NEGATIVES: < 8 mm, low-metabolism tumours (adenocarcinoma in situ, carcinoid), glucose > 200 mg/dL"]),
+  {t:"Suggests MALIGNANCY",sub:"Larger size (2 cm ≈ 50% risk vs ≤ 5 mm ≈ 5%) · IRREGULAR/SPICULATED or lobulated margins, pleural tags/thickening · UPPER lobe · ECCENTRIC/stippled calcification (up to 14% of cancers) · thick-walled cavity > 16 mm (97% malignant; squamous) · enhancement > 25 HU (PPV 96%) · growth (doubling time 20–400 days"+A+")"},
+  {t:"Suggests BENIGN",sub:"Benign CALCIFICATION: central, laminated, diffuse, POPCORN (hamartoma) · FAT (−40 to −120 HU; 60% of hamartomas) · density > 164 HU (calcified) · thin cavity wall < 4 mm (93% benign) · enhancement < 15 HU (NPV 94%) · STABLE ≥ 2 YEARS (solid) · surrounding ground glass often infection"},
+  {t:"Growth maths",sub:"Volume doubling = 26% increase in diameter · doubling of diameter = 8× volume"}]},
+
+ {t:"3 · SPN management (Fleischner 2017)",color:C.mg,c:[
+  {t:"Risk",sub:"Clinical risk (age, smoking, family history, emphysema, upper lobe, spiculation) or model (MAYO: low < 5%, intermediate 5–65%, high > 65%) · exclude from guideline: < 35 y, immunocompromised, known cancer, symptomatic → case by case"},
+  K("Solid nodules (incidental, ≥ 35 y)"+U,null,null,
+   ["< 6 mm: low risk → no routine follow-up; high risk → optional CT at 12 months","6–8 mm: CT at 6–12 months, then consider 18–24 months","> 8 mm: CT at 3 months, PET-CT and/or TISSUE SAMPLING","Lecture algorithm for > 8 mm: high risk → surgical biopsy/resection; low–intermediate → PET-CT (positive → surgical biopsy; negative + intermediate → non-surgical biopsy; negative + low → serial CT)"+P+V],
+   ["Notes use OLD 2005 cut-offs (< 4 / 4–6 / 6–8 mm) — Fleischner 2017 uses < 6 / 6–8 / > 8 mm"+W+V,"Fleischner applies to INCIDENTAL nodules, not screening (Lung-RADS)"+V]),
+  K("Subsolid nodules",null,null,
+   ["Pure GROUND GLASS < 6 mm: no follow-up · ≥ 6 mm: CT at 6–12 months, then every 2 YEARS until 5 years","PART-SOLID ≥ 6 mm: CT at 3–6 months; persistent with solid part ≥ 6 mm → highly suspicious (PET/biopsy/resection)"+V+P],
+   ["Notes: pure GGO > 5 mm 'annual CT for 3 years' — not the Fleischner 2017 schedule"+W+V,"Subsolid lesions grow slowly → long follow-up (adenocarcinoma spectrum)"]),
+  {t:"Sum-up",sub:"CXR finding → old images (stable 2 y → follow) → CT → by risk: follow-up, PET-CT or biopsy (CT-guided TTNA peripheral; bronchoscopy/EBUS central)"}]},
+
+ {t:"4 · Lung cancer: epidemiology & types",color:C.lc,c:[
+  {t:"Epidemiology",sub:"GLOBOCAN 2022: MOST COMMON cancer worldwide (~2.5 million) and leading cause of cancer death"+V+" · notes say 'second most common' (US ranking)"+W+" · 65–75 y, M > F (adenocarcinoma more common in women/never-smokers) · 5-y survival < 20%"},
+  {t:"Causes",sub:"SMOKING 80–90% (pack-years) · passive smoking · RADON (2nd cause; uranium miners) · ASBESTOS (synergistic with smoking) · arsenic, chromium, nickel, beryllium, silica · air pollution · family history · scars, fibrosis, previous RT, TB, HIV"},
+  {t:"NSCLC (~85%)",sub:"ADENOCARCINOMA: peripheral, commonest, women/non-smokers, EGFR (~15% in West, more in Asians), ALK (~5%), KRAS, ROS1, BRAF; clubbing/HPOA; arises in scars · SQUAMOUS: central, smokers, CAVITATION, PTHrP HYPERCALCAEMIA, keratin pearls · LARGE CELL: peripheral, undifferentiated, poor prognosis"},
+  {t:"Neuroendocrine",sub:"SMALL CELL (SCLC): central, smokers, very aggressive, early mets, paraneoplastic (SIADH, Cushing/ectopic ACTH, Lambert-Eaton"+A+") · LARGE CELL NE: high grade · CARCINOID: 1–2%, central/peripheral, indolent, commonest in young people; wheeze/obstruction; carcinoid syndrome rare · markers chromogranin A, synaptophysin, NSE"},
+  {t:"Variants",sub:"PANCOAST (superior sulcus, mostly NSCLC): HORNER (miosis, ptosis, anhidrosis), shoulder/arm pain, hand weakness (brachial plexus), hoarseness, arm/face oedema, phrenic palsy · LYMPHANGITIC carcinomatosis (reticular pattern)"}]},
+
+ {t:"5 · Lung cancer: presentation & diagnosis",color:C.dx,c:[
+  {t:"Symptoms",sub:"Pulmonary: cough, HAEMOPTYSIS, dyspnoea, wheeze, chest pain · local spread: SVC syndrome, HOARSENESS (recurrent laryngeal — signals inoperability), phrenic palsy, malignant pleural effusion, post-obstructive pneumonia, dysphagia · constitutional (advanced) · METASTASES > 50% at diagnosis: BRAIN (headache, seizures, deficits), LIVER, ADRENAL (silent), BONE (pain, ↑ ALP/Ca)"},
+  K("Work-up (least → most invasive)",null,
+   ["CXR → CT chest (+ upper abdomen for liver/adrenals)","Labs: CBC, CMP (Ca, ALP, LFTs), LDH","TISSUE: central → BRONCHOSCOPY + biopsy; peripheral → CT-guided needle or EBUS/navigational; effusion → thoracentesis cytology (± pleural biopsy); nodes → EBUS-TBNA; last resort → mediastinoscopy/VATS","STAGING: PET-CT (mediastinal nodes, extrathoracic mets, bone), brain MRI with gadolinium","MOLECULAR (advanced NSCLC; non-smoker SCLC): NGS for EGFR, ALK, ROS1, BRAF, KRAS G12C, MET, RET, NTRK + PD-L1 IHC"],
+   ["Screening: annual LOW-DOSE CT, 50–80 y, ≥ 20 pack-years, current or quit < 15 y (USPSTF 2021); European programmes vary (Italy: RISP pilot)"+V]),
+  {t:"Staging",sub:"NSCLC: TNM (AJCC/IASLC) · SCLC: LIMITED (one hemithorax, one RT field) vs EXTENSIVE"}]},
+
+ {t:"6 · Lung cancer: treatment",color:C.tx,c:[
+  K("Surgery",null,
+   ["Pre-op PFTs: predicted FEV1/DLCO (notes: FEV1 < 1.5 L & DLCO < 60% → poor outcome after lobectomy; FEV1 < 2 L & DLCO < 80% → after pneumonectomy) ± CPET; cardiac risk (RCRI)"],
+   ["LOBECTOMY (± segmentectomy for small peripheral"+A+") + mediastinal node dissection for stage I–II NSCLC and selected IIIA (limited N2); very early SCLC (T1–2N0)"],
+   ["Contraindicated: N3, bulky/multistation N2, metastases (except selected oligometastatic), prohibitive cardiorespiratory risk"]),
+  K("Radiotherapy",null,null,
+   ["SBRT for inoperable early NSCLC · concurrent CHEMORADIATION for unresectable stage III → durvalumab consolidation"+A+" · limited-stage SCLC chemoradiation ± prophylactic cranial irradiation · palliative: SVC syndrome, bone pain, haemoptysis, brain mets"],
+   ["RT toxicity: pneumonitis, oesophagitis, fatigue"+A]),
+  K("Systemic therapy",["CHEMO: platinum doublet — CISPLATIN/carboplatin + etoposide (SCLC) or + pemetrexed/gemcitabine/taxane (NSCLC"+A+")","TARGETED (advanced NSCLC with driver): EGFR → OSIMERTINIB · ALK → ALECTINIB · ROS1 → crizotinib/entrectinib · BRAF V600E → dabrafenib + trametinib · KRAS G12C → sotorasib"+A,"IMMUNOTHERAPY (PD-1/PD-L1): pembrolizumab, atezolizumab, durvalumab — advanced NSCLC (no driver), extensive SCLC with chemo, adjuvant/peri-operative"+A],null,null,
+   ["Notes list CETUXIMAB for EGFR-mutant NSCLC — WRONG: not used; EGFR TKI (osimertinib) is standard"+W+V,"Osimertinib: diarrhoea, rash, nail changes, ILD/PNEUMONITIS, QT prolongation, cardiomyopathy"+V,"Checkpoint inhibitors: immune-related colitis, hepatitis, PNEUMONITIS, thyroiditis/hypophysitis, nephritis, myocarditis, rash → steroids"+V,"Cisplatin: NEPHROTOXICITY, OTOTOXICITY, severe emesis, neuropathy, hypomagnesaemia, myelosuppression"+V,"Etoposide: myelosuppression, alopecia"+A])]},
+
+ {t:"7 · Syllabus checklist",color:C.syl,c:[
+  {t:"Commonest focal lesions + signs/symptoms",sub:"✓ branches 1, 4–5"},
+  {t:"Approach, focused exam, differential",sub:"✓ branches 1–3"},
+  {t:"Strategy + surgical/non-surgical treatment",sub:"✓ branches 3, 6 (Fleischner 2017, screening, drug side effects added †)"},
+  {t:"Cross-links",sub:"Haemoptysis, Dyspnoea, Tuberculosis (granulomas, PET false positives), Weight loss, Lymphadenopathy maps"},
+  {t:"Sources",sub:"Fleischner 2017 doi 10.1148/radiol.2017161659"+P+" · VeraHealth check"+V}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retroperitoneal Masses — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Retroperitoneal Masses</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. liposarcoma, STRASS, GIST)…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={an:"#2f5fa8",cl:"#5b4bc4",dx:"#a83279",rps:"#2b7a8c",ly:"#c0262d",ot:"#1f8a70",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"RETROPERITONEAL MASSES",sub:"PM_51D notes + lecture 1 Dec 2025 (Cananzi, Lanza) · 6th-year 'Retroperitoneal masses' · large painless masses found late · CT (± MRI) → exclude organ origin → FAT? MARKERS? → percutaneous CT-guided BIOPSY before any treatment → MDT in a REFERRAL CENTRE",c:[
+
+ {t:"1 · Anatomy & differential",color:C.an,c:[
+  {t:"Spaces",sub:"ANTERIOR PARARENAL: pancreas, duodenum (2nd–4th parts), ascending/descending colon · PERIRENAL: kidneys, proximal ureters, ADRENALS, perirenal fat, great vessels · POSTERIOR PARARENAL: fat and muscle only · traversed by aorta and IVC"},
+  {t:"Abdominal mass origins",sub:"Bowel, stomach, liver/gallbladder, female genital tract, bladder, spleen, RETROPERITONEUM · swollen abdomen: ASCITES (ovary, colon, pancreas cancer) vs SOLID mass (ovary, sarcoma, kidney, nephroblastoma in children, mesothelioma)"},
+  {t:"Retroperitoneal diseases",sub:"INFECTION (spread from appendicitis, perforated duodenal ulcer, diverticulitis; PSOAS abscess) · PRIMARY tumours (0.2% of cancers; sarcomas commonest) · SECONDARY (kidney, adrenal, colon, pancreas, LYMPHOMA, distant primary — metastases are the commonest retroperitoneal finding overall) · FIBROSIS · great-vessel disease (aneurysm, aortitis) · BLEEDING"},
+  {t:"Primary retroperitoneal tumours",sub:"MESODERMAL (~80%): benign lipoma, leiomyoma, fibroma; malignant SOFT-TISSUE SARCOMAS (liposarcoma, leiomyosarcoma, UPS, rhabdomyosarcoma) · NEUROGENIC (15–20%): schwannoma, neurofibroma, paraganglioma, MPNST · GERM CELL (extragonadal or nodal mets of a 'burnt-out' testicular primary): teratoma, seminoma · others: GIST, myelolipoma, AVM, chordoma, Erdheim-Chester"}]},
+
+ {t:"2 · Presentation & imaging",color:C.cl,c:[
+  {t:"Why late",sub:"Abdomen is compliant, no anatomic barriers → organs displaced, mean size 15–18 cm (liposarcoma > 20 cm) · ~1 year to diagnosis"},
+  {t:"Symptoms",sub:"Asymptomatic/incidental · constitutional (fatigue, fever, weight loss) · back/flank/dull abdominal pain · COMPRESSION: duodenum/colon (vomiting, constipation, obstruction), URETERS (hydronephrosis, retention), aorta (HTN, mesenteric/limb ischaemia), IVC (leg oedema), nerves (numbness, weakness)"},
+  {t:"Exam",sub:"Often normal until huge: deep, smooth, firm–hard, non-tender, FIXED mass with ill-defined margins"},
+  K("Imaging",["US: limited (depth, bowel gas)","CT with contrast = workhorse (fast, whole body, bones, staging) · MRI for soft-tissue characterisation and fat-saturation","Assess: compartment, organ of origin (CLAW/beak, embedded organ, phantom organ, prominent feeding artery signs → organ origin), FAT (negative HU), calcification, myxoid stroma, NECROSIS, enhancement, bilaterality (lymphoma, mets)","FDG-PET; 68Ga-DOTATOC PET for neuroendocrine/paraganglioma"],null,null,
+   ["Notes: 'NET tumours do not enhance in arterial phase' — WRONG: NETs are usually HYPERVASCULAR with arterial enhancement"+W+V]),
+  K("Decision tree (surgeon)",null,
+   ["FAT present → well-differentiated ± dedifferentiated LIPOSARCOMA (common); renal AML/adrenal myelolipoma (rare)","No fat → serum MARKERS: positive (AFP, β-hCG, LDH, CEA/CA19-9) → GERM CELL or carcinoma; negative → sarcoma (LMS, rhabdo), schwannoma, neurofibroma, lymphoma…","Nodal spread → lymphoma, germ cell, carcinoma (sarcomas rarely, except epithelioid/clear-cell)"],null,null)]},
+
+ {t:"3 · Work-up",color:C.dx,c:[
+  K("Steps",null,
+   ["History, exam, PERFORMANCE STATUS (ECOG 0–2 treatable; ≥ 3 / Karnofsky < 70 → poor prognosis, palliation)","CT chest/abdomen/pelvis (± brain), MRI, PET as needed","CT-GUIDED CORE BIOPSY (coaxial, posterior/retroperitoneal route through muscle) — mandatory before treatment: histotype, grade, planning, required for neoadjuvant therapy; minimally invasive, cheap, very low seeding risk","Testicular US if germ-cell suspected; markers","MDT in a referral centre"],
+   ["NEVER biopsy a suspected AVM (bleeding) or phaeochromocytoma before biochemistry (crisis)"+A,"Lymphoma vs leiomyosarcoma can look identical — histology decides (chemo vs surgery)"])]},
+
+ {t:"4 · Retroperitoneal sarcoma (RPS)",color:C.rps,c:[
+  {t:"Facts",sub:"0.7/100,000/y (~400/y in Italy); rare cancer (< 6/100,000) · 5th–6th decade · > 70–80 histotypes; 70% are WD-LPS, DD-LPS (G2/G3) and LEIOMYOSARCOMA; then solitary fibrous tumour, MPNST (NF1; very poor), UPS · > 50% treated in non-specialised centres → worse outcomes"},
+  {t:"Liposarcoma (~33%+)",sub:"Fatty mass, displaces organs, thick enhancing nodular SEPTA (vs lipoma) · well-differentiated fat easily mistaken for normal fat (non-referral error) · CALCIFICATION (~30%) and non-fatty nodules → DEDIFFERENTIATION · WD: best prognosis, local recurrence · DD G3: worst local recurrence/OS"},
+  {t:"Leiomyosarcoma (~28%)",sub:"Women, 5th–6th decade · smooth muscle, VESSELS (IVC ~6%), Wolffian remnants · necrosis, haemorrhage · IVC: above hepatic veins → BUDD-CHIARI; middle → RUQ pain, nephrotic syndrome; below renal veins → leg oedema · LOW local recurrence but HIGHEST DISTANT METASTASIS → systemic focus"},
+  {t:"UPS (old 'malignant fibrous histiocytoma')",sub:"Men 50–60, infiltrative heterogeneous mass, necrosis, peripheral calcification · notes call MFH 'the most common soft-tissue sarcoma' — outdated term/category"+W+A},
+  {t:"Prognosis",sub:"5-y OS 50–60% · 5-y metastasis ~13% · 5-y local-recurrence-free 52–60% (local recurrence is the main killer) · driven by SIZE, GRADE (FNCLCC), HISTOTYPE, location, quality of first surgery"},
+  K("Treatment",null,null,
+   ["SURGERY = only cure: COMPLETE EN-BLOC resection with LIBERAL multivisceral resection — ipsilateral kidney + colon; left: spleen + distal pancreas; psoas fascia/muscle, peritonectomy; duodenopancreatectomy/hepatectomy, vascular (IVC, aorta) and bone resection only if infiltrated · first operation in a high-volume centre","RT: STRASS — preoperative RT did NOT improve abdominal recurrence-free survival → not standard; may be considered in selected (well-differentiated/low-grade DD) LIPOSARCOMA"+P+V,"CHEMO: preoperative for recurrent/locally advanced or chemo-sensitive histotypes (LMS); advanced disease: DOXORUBICIN monotherapy standard 1st line; doxorubicin + IFOSFAMIDE ↑ response (no OS gain) when shrinkage needed"+V,"Histotype-specific/targeted therapy; trials"],
+   ["Notes: 'combination chemotherapy is the standard' — first-line standard is doxorubicin alone; combination for selected cases (EORTC 62012)"+W+V,"Doxorubicin: CARDIOTOXICITY (cumulative), myelosuppression, mucositis, alopecia · ifosfamide: haemorrhagic CYSTITIS (give mesna), nephrotoxicity, encephalopathy"+A,"RT: enteritis, fistula (STRASS: one gastropleural fistula death)"])]},
+
+ {t:"5 · Retroperitoneal lymphoma",color:C.ly,c:[
+  {t:"Facts",sub:"~1/3 of retroperitoneal malignancies (Hodgkin and non-Hodgkin) · peaks 20–30 & 50–60 (HL), 40–70 (NHL) · abdominal lymphomas are almost always retroperitoneal"},
+  {t:"Clinical",sub:"Often asymptomatic; abdominal swelling/discomfort; B SYMPTOMS (fever, night sweats, > 10% weight loss in 6 months)"},
+  {t:"Imaging",sub:"Homogeneous, well-defined, mild homogeneous enhancement · surrounds and DISPLACES vessels without invading: FLOATING AORTA sign · ureteric obstruction/hydronephrosis, IVC flattening (leg oedema) · notes' 'obstruction of the uterus' = ureters"+W},
+  {t:"Treatment",sub:"Biopsy → CHEMO ± RT, NEVER surgery · excellent response (~80% shrinkage) · cases: hairy-cell leukaemia patient → B-cell NHL; HBV + NHL relapse (HBV reactivation risk with rituximab"+A+")"}]},
+
+ {t:"6 · Other retroperitoneal lesions",color:C.ot,c:[
+  K("GIST",["Commonest GI mesenchymal tumour (interstitial cells of Cajal); median 60 y, M > F · stomach 60%, small bowel 35%, colon/rectum/oesophagus 5% · incidental, pain, mass, BLEEDING"],
+   ["CT/MRI, endoscopy + biopsy, IHC (KIT/DOG1), mutation (KIT, PDGFRA)"],
+   ["< 2 cm gastric: observe or endoscopic removal; elsewhere resect · > 2 cm: surgical excision; neoadjuvant imatinib to downsize; ADJUVANT IMATINIB 3 years for high risk · advanced: IMATINIB → SUNITINIB → REGORAFENIB → RIPRETINIB; AVAPRITINIB for PDGFRA D842V"+V],
+   ["Notes: 'imatinib or DASATINIB' — dasatinib is not standard"+W+V,"Imatinib: periorbital OEDEMA, fluid retention, nausea, diarrhoea, muscle cramps, myelosuppression, hepatotoxicity · sunitinib: HTN, hand-foot, hypothyroidism"+A]),
+  K("Retroperitoneal fibrosis (Ormond)",["Plaque around infrarenal aorta, iliacs, IVC, URETERS — does NOT displace aorta/IVC (vs lymphoma) · rare (0.1/100,000), men 50–70 · idiopathic (> 70%; IgG4-related"+A+") or secondary (methysergide, hydralazine, β-blockers, malignancy, aneurysm, infection, RT, haemorrhage)","Back/flank pain, leg swelling, oliguria/renal failure, testicular swelling, HTN, DVT · ↑ ESR (80–90%)"],
+   ["CT best: active phase avid enhancement, chronic little/none · MRI · biopsy if atypical (exclude lymphoma/malignancy)"],
+   ["GLUCOCORTICOIDS first line (+ steroid-sparing: mycophenolate, rituximab) · ureteric STENTS/nephrostomy for obstruction; ureterolysis if refractory"+V],
+   ["GC side effects → see Glucocorticoids map"]),
+  {t:"Aortitis & aneurysms",sub:"INFECTIOUS aortitis (S. aureus, Salmonella, syphilis, TB; after grafts/endoprostheses): fever, pain, mass, positive blood cultures, wall thickening, periaortic fluid, rapidly growing saccular/pseudoaneurysm, air · NON-infectious: Takayasu, GCA, Behçet, AS, RA — wall thickening, stenoses · INFLAMMATORY AAA (5–23% of AAA, younger, pain/fever, perianeurysmal cuff sparing the back wall) · RUPTURED AAA: shock + pain → immediate surgery"},
+  {t:"Adrenal masses",sub:"DDx: adenoma, nodular hyperplasia, carcinoma, metastasis (lung, kidney, breast, lymphoma; bilateral 50%), phaeochromocytoma, myelolipoma (fat), cyst, haematoma · test FUNCTION (cortisol, aldosterone if HTN/hypoK, METANEPHRINES) · unenhanced CT ≤ 10 HU + homogeneous = benign adenoma → no further imaging · indeterminate → repeat imaging 6–12 months or surgery if suspicious/large · functioning → adrenalectomy (laparoscopic/robotic preferred)"+V},
+  {t:"Notes error (adrenal)",sub:"'> 4 cm removed as PROPHYLAXIS for phaeochromocytoma' + imaging at 6/12/24 months and yearly hormones for 4 years — ESE 2023: size is about MALIGNANCY risk (adrenocortical carcinoma); phaeo is excluded BIOCHEMICALLY; routine long follow-up not needed for benign-appearing lesions"+W+V},
+  {t:"Retroperitoneal haemorrhage",sub:"Pain (abdomen, flank, back), SHOCK, mass, femoral neuropathy; few external signs · causes: trauma/pelvic fracture, ANTICOAGULANTS, ruptured AAA, procedures, renal AML/tumour · CT (acute high attenuation), angiography → EMBOLISATION (case: bleeding after nephrostomy)"},
+  {t:"Lecture cases (diagnoses)",sub:"NHL in hairy-cell leukaemia · adrenal mets from lung cancer · IVC leiomyosarcoma · DD-liposarcoma · liposarcoma (en bloc with kidney) · seminoma (marbled testis, microlithiasis) · post-op collection with air (perforation → surgery) · ruptured AAA · psoas abscess (drain) · arterial bleed (embolise) · mesothelioma mets · indolent lymphoma relapse · CHORDOMA · syphilitic aortitis · AVM (don't biopsy; high-output heart failure) · Erdheim-Chester · myelolipoma"}]},
+
+ {t:"7 · Syllabus checklist",color:C.syl,c:[
+  {t:"Diagnose retroperitoneal masses + differential",sub:"✓ branches 1–2, 5–6"},
+  {t:"Most appropriate investigations",sub:"✓ branch 3 (CT/MRI, biopsy rules, markers, PS)"},
+  {t:"Plan treatment",sub:"✓ branches 4–6 (STRASS, doxorubicin standard, GIST lines, RPF steroids, adrenal ESE 2023 added †)"},
+  {t:"Cross-links",sub:"Kidney & Prostate map (RCC, AML), Glucocorticoids map (RPF, IgG4), Back Pain map, Lymphadenopathy map, Abdominal pain map"},
+  {t:"Sources",sub:"STRASS (Bonvalot 2020) doi 10.1016/S1470-2045(20)30446-0"+P+" · VeraHealth check (ESE adrenal, GIST, STS chemo)"+V}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

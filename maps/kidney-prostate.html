@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kidney & Prostate Focal Lesions — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Focal Lesions: Kidney &amp; Prostate</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. Bosniak, Gleason, abiraterone)…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={cy:"#2f5fa8",bn:"#5b4bc4",rcc:"#a83279",tx:"#2b7a8c",pc:"#c0262d",dx:"#1f8a70",ptx:"#c77d0a",bph:"#0f7a4a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"FOCAL LESIONS: KIDNEY & PROSTATE",sub:"PM_15D (kidney) + PM_14D (prostate) · 5th-year 'Focal lesions – kidney/prostate' · KIDNEY: US (cyst vs solid) → contrast CT/MRI (Bosniak) → surgery/surveillance; biopsy only if it changes management · PROSTATE: PSA + DRE → mpMRI (PI-RADS) → targeted biopsy (Gleason/ISUP) → risk group → treatment",c:[
+
+ {t:"1 · Renal cysts",color:C.cy,c:[
+  {t:"Facts",sub:"Most frequent renal mass (~50% of adults); SIMPLE cyst = thin wall, water content, anechoic with posterior enhancement, asymptomatic · COMPLEX = septa, enhancement, solid parts → pain, fever, haematuria, suspect malignancy"},
+  K("Bosniak (contrast CT/MRI)",["I simple · II minimally complex (thin septa, fine calcification) → no follow-up · IIF → imaging follow-up · III (thick enhancing walls/septa, ~50% malignant"+A+") and IV (enhancing soft tissue) → SURGERY (or surveillance in selected III"+A+")"],
+   ["Second-line CT/MRI need unenhanced + enhanced phases"],
+   ["Simple cyst: observe; treat only if large/symptomatic (pain, obstruction, bleeding)"],
+   ["NO BIOPSY of cystic masses (spillage)"])]},
+
+ {t:"2 · Benign solid renal tumours",color:C.bn,c:[
+  K("Angiomyolipoma",["Perivascular epithelioid cells: vessels + smooth muscle + FAT · ~80% SPORADIC; 20% with TUBEROUS SCLEROSIS (multiple, bilateral; 25–50%+ of TSC patients) or sporadic LAM · more common in WOMEN (~4:1)","Mostly asymptomatic; large → flank pain, haematuria, RETROPERITONEAL HAEMORRHAGE (Wunderlich), renal impairment"],
+   ["US: very echogenic, near capsule · CT: MACROSCOPIC FAT, no calcification · epithelioid variant: little fat, malignant potential"],
+   ["Intervene (selective EMBOLISATION, nephron-sparing surgery) if SYMPTOMATIC, growing, large (classically > 4 cm), aneurysm > 5 mm, women of childbearing age · TSC: mTOR inhibitor EVEROLIMUS"+A+V],
+   ["Notes: 'present in 80% of adults', '4× more common in males', 'surgery if < 4 cm' — WRONG on all three (80% are sporadic; women; intervention for large/symptomatic lesions)"+W+V,"Everolimus: stomatitis, pneumonitis, hyperglycaemia, infections"+A]),
+  K("Oncocytoma",["Benign, from intercalated cells of collecting duct · brown, central STELLATE SCAR; mitochondria-rich eosinophilic cells","Haematuria, mass, flank pain (often incidental)"],
+   ["Cannot reliably be told from RCC (esp. chromophobe) on imaging"],
+   ["Often resected (partial nephrectomy) to exclude RCC; small/biopsy-proven → surveillance"],
+   ["Notes: 'risk of malignant transformation' — considered benign; problem is misdiagnosis vs chromophobe RCC"+W+A])]},
+
+ {t:"3 · Renal cell carcinoma",color:C.rcc,c:[
+  {t:"Facts",sub:"Most common renal malignancy (~70–90% of adult kidney cancers); ♂:♀ 2:1; 55–75 y (median 64) · > 50% INCIDENTAL · histology: CLEAR CELL (proximal tubule; chromosome 3p/VHL), papillary, chromophobe · urothelial carcinoma of pelvis ~8%"},
+  {t:"Risk factors",sub:"SMOKING, OBESITY, HYPERTENSION, acquired cystic kidney disease (dialysis), cadmium, asbestos, petroleum, analgesics, childhood cisplatin, HCV · sickle cell → medullary carcinoma · ADPKD not a risk factor"},
+  {t:"Hereditary (~4%; young, bilateral, multifocal)",sub:"VON HIPPEL-LINDAU (clear cell, ~40%) · tuberous sclerosis · BIRT-HOGG-DUBÉ (FLCN; fibrofolliculomas, lung cysts, chromophobe/oncocytic) · HLRCC (FUMARATE HYDRATASE — notes say 'dehydrogenase'"+W+V+"; leiomyomas, type 2 papillary) · hereditary papillary (MET; type 1) · SDH deficiency (paraganglioma)"},
+  {t:"Clinical",sub:"Classic triad (haematuria, flank pain, palpable mass) is LATE (< 10%"+A+") · constitutional: weight loss, FUO, night sweats, anaemia · LEFT VARICOCELE (tumour thrombus in left renal vein) · IVC thrombus → Budd-Chiari, leg oedema · paraneoplastic: POLYCYTHAEMIA (EPO), HYPERCALCAEMIA (PTHrP), HYPERTENSION (renin), Cushing (ACTH), leukaemoid reaction, Stauffer/hepatic dysfunction"+A+", AA amyloidosis"},
+  {t:"Spread",sub:"Renal vein → IVC → right atrium · nodes (hilar, para-aortic) · mets: LUNG most common ('cannonball'), then BONE (lytic), liver, adrenal, brain"+V+" · notes call adrenal 'the most common metastatic site'"+W+V},
+  K("Diagnosis",null,
+   ["US first (operator dependent) → multiphase CONTRAST CT (or MRI: < 1.5 cm lesions, Bosniak IIF/III, IVC thrombus; or CEUS if contrast contraindicated)","Labs: urinalysis (haematuria, proteinuria), CBC, Ca, LFTs, creatinine/eGFR; split renal function if CKD, solitary kidney, bilateral","Staging: CT chest (large tumours); bone scan if bone pain/↑ ALP; brain imaging if neurological","BIOPSY only if it changes management: before ablation or systemic therapy, small masses for surveillance, suspected lymphoma/metastasis/infection — not needed before surgery in fit patients with typical imaging; 10–15% non-diagnostic"],null)]},
+
+ {t:"4 · RCC treatment",color:C.tx,c:[
+  K("Localised",null,null,
+   ["PARTIAL NEPHRECTOMY (mostly robotic) = preferred for T1a and whenever feasible; mandatory-type indications: solitary kidney, bilateral/familial tumours, CKD, proteinuria","RADICAL NEPHRECTOMY (kidney + perinephric fat ± nodes for staging) for large/complex tumours","THERMAL ABLATION (cryo/RFA/MWA) for ≤ 3 cm in frail/high-risk patients","ACTIVE SURVEILLANCE: small masses (< 2–3 cm), elderly/comorbid, limited life expectancy — 20–30% of < 4 cm masses are benign; slow growth, < 1–2% metastasis"],
+   ["Notes: radical nephrectomy 'along with the adrenal gland' — routine ADRENALECTOMY not recommended without adrenal involvement (EAU)"+W+V,"Notes: adjuvant SUNITINIB — EAU/ESMO: adjuvant PEMBROLIZUMAB (1 year) for intermediate-high/high-risk clear-cell RCC; sunitinib not recommended in Europe"+W+V+P]),
+  K("Metastatic",null,["Prognosis: IMDC/MSKCC (Motzer) risk score"],
+   ["IO-based combinations 1st line: PEMBROLIZUMAB + AXITINIB, NIVOLUMAB + CABOZANTINIB, PEMBROLIZUMAB + LENVATINIB, NIVOLUMAB + IPILIMUMAB (intermediate/poor risk)"+V,"Selected: cytoreductive nephrectomy, metastasectomy (oligometastatic), embolisation for symptoms","Conventional chemo and RT largely ineffective (MDR1)"],
+   ["Checkpoint inhibitors: immune-related colitis, hepatitis, thyroiditis, pneumonitis, hypophysitis","VEGF-TKIs (axitinib, cabozantinib, lenvatinib, sunitinib): HYPERTENSION, hand-foot syndrome, diarrhoea, HYPOTHYROIDISM, fatigue, proteinuria, bleeding"+A])]},
+
+ {t:"5 · Prostate cancer: basics & detection",color:C.pc,c:[
+  {t:"Epidemiology",sub:"Most common cancer in men in Europe (≈214/100,000 — notes write 'per 1000'"+W+V+") · 3rd cause of cancer death in European men (after lung, colorectal; notes say 2nd)"+W+V},
+  {t:"Risk factors",sub:"AGE > 50 · AFRICAN ancestry (earlier, more aggressive) · FAMILY history (first-degree doubles risk) · BRCA2 (aggressive, young), ATM, Lynch"},
+  {t:"Pathology",sub:"ADENOCARCINOMA of acini; ~70% in PERIPHERAL zone (palpable on DRE) · BPH in TRANSITION zone"},
+  K("PSA",["Organ-specific, not cancer-specific: ↑ in BPH, prostatitis, instrumentation, ejaculation · no safe cut-off (old 4 ng/mL misses cancers) · 5-ARIs HALVE PSA","Refine: PSA density, free/total PSA, PCA3, risk calculators"],
+   ["EAU 2025 risk-adapted early detection (informed men): from 50 y; from 45 y with family history or African descent; from 40 y in BRCA2 carriers; interval by baseline PSA"+V],null,
+   ["Notes: 'only men > 50 WITH family history; every 2 years' — EAU: offer to well-informed men ≥ 50 regardless, earlier if higher risk"+W+V,"DRE alone is NOT a screening test (low PPV)"]),
+  {t:"Clinical",sub:"Usually ASYMPTOMATIC (screen-detected) · locally advanced: LUTS, retention, haematuria, hydronephrosis/flank pain · metastatic: BONE PAIN (lumbosacral spine), cord compression, leg lymphoedema, weight loss · DRE: hard, irregular, nodular, asymmetric, obliterated median sulcus"}]},
+
+ {t:"6 · Prostate cancer: diagnosis & staging",color:C.dx,c:[
+  K("Pathway",null,
+   ["Suspicion: raised PSA and/or abnormal DRE → mpMRI BEFORE biopsy (PI-RADS 1–5; NPV high, < 10% significant cancers missed)","Targeted ± systematic BIOPSY, TRANSPERINEAL preferred (lower sepsis"+A+"); transrectal needs antibiotic prophylaxis","GLEASON: primary (most extensive) + SECONDARY (second most extensive) pattern → score; ISUP GRADE GROUPS 1–5 (3+3 = GG1)"],
+   ["Notes: the secondary pattern is 'the more aggressive' — it is simply the SECOND MOST PREVALENT pattern"+W+V+" · in practice scores range 6–10 (patterns 1–2 no longer reported)"+A]),
+  K("Staging",null,
+   ["Low/very-low risk (PSA < 10, GG1, low volume): no routine staging imaging","Intermediate/high risk (PSA > 10, GG ≥ 2–3): cross-sectional ± bone scan; PSMA PET-CT more sensitive (increasingly standard)","mpMRI for local extent · ALP may rise with bone mets · M1a distant nodes, M1b BONE (commonest), M1c viscera"],null),
+  {t:"Stage groups",sub:"LOCALISED T1–T2 (or T3a) N0 M0 · LOCALLY ADVANCED T3b–T4 or N1 · METASTATIC M1"}]},
+
+ {t:"7 · Prostate cancer: treatment",color:C.ptx,c:[
+  {t:"Watchful waiting",sub:"Life expectancy ≤ 5 (–10) y, slow tumour, few symptoms → PSA/DRE, treat symptoms only (palliative ADT)"},
+  {t:"Active surveillance",sub:"Very-low/low risk (GG1, PSA < 10, limited cores) with longer life expectancy → PSA every 3–6 months, mpMRI, repeat biopsy at ~1 y → treat if progression · avoids overtreatment (notes' '100% survival' = cancer-specific survival very high"+W+")"},
+  K("Radical treatment (localised)",null,null,
+   ["RADICAL PROSTATECTOMY (robotic) ± pelvic node dissection: prostate + seminal vesicles · PSA should become undetectable","RADIOTHERAPY: external beam or brachytherapy; + ADT for intermediate/high risk; salvage after prostatectomy"],
+   ["Prostatectomy: URINARY INCONTINENCE (~10% at 1 y), ERECTILE DYSFUNCTION (20–30%+), infertility (dry ejaculation)","RT: proctitis, cystitis, urethral stricture, ED, secondary rectal/bladder cancer"]),
+  K("Advanced: hormones & chemo",["ADT: GnRH AGONIST (leuprorelin; flare → cover with antiandrogen), ANTAGONIST (degarelix, oral relugolix), or ORCHIDECTOMY","+ ARPI: ABIRATERONE (CYP17 inhibitor) + PREDNISONE · ENZALUTAMIDE, APALUTAMIDE, darolutamide (AR antagonists)","+ DOCETAXEL in high-volume metastatic disease · bone health: DEXA, Ca/vit D, denosumab/zoledronate for high skeletal risk"],null,null,
+   ["ADT: hot flushes, ↓ libido/ED, OSTEOPOROSIS/fractures, sarcopenia, weight gain, insulin resistance, dyslipidaemia, CV risk, anaemia"+V,"Abiraterone: mineralocorticoid excess → HYPERTENSION, HYPOKALAEMIA, fluid retention; hepatotoxicity · PREDNISONE is given to suppress ACTH and this mineralocorticoid excess (notes frame it only as preventing adrenal insufficiency)"+V,"Enzalutamide: fatigue, hot flushes, HTN, falls/fractures, SEIZURES (rare), PRES · apalutamide: rash, hypothyroidism"+V+A,"Docetaxel: neutropenia, neuropathy, fluid retention, alopecia"+A]),
+  {t:"Focal therapy",sub:"HIFU, cryotherapy, focal brachytherapy, hemi-ablation of the index lesion — experimental, within trials"}]},
+
+ {t:"8 · BPH & prostatitis",color:C.bph,c:[
+  K("Benign prostatic hyperplasia",["Transition-zone nodular hyperplasia (not premalignant); DHT-driven; 50% > 50 y, > 80% > 80 y","STORAGE LUTS (frequency, urgency, nocturia) + VOIDING LUTS (hesitancy, weak/intermittent stream, straining, dribbling, incomplete emptying) · retention · DRE: smooth, symmetric, rubbery"],
+   ["DRE, IPSS (0–7 mild, 8–19 moderate, 20–35 severe), voiding diary, urinalysis/culture, PSA, US prostate volume ± post-void residual, uroflowmetry"],
+   ["Watchful waiting/lifestyle if mild · α1-BLOCKER (tamsulosin) · 5-ARI (finasteride, dutasteride) for large glands · PDE5 inhibitor (tadalafil) · combinations · TURP/laser surgery if refractory or complications"],
+   ["α-blockers: dizziness, ORTHOSTATIC hypotension, ejaculatory dysfunction, FLOPPY IRIS (warn before cataract surgery)"+V,"5-ARIs: ↓ libido, ED, ↓ ejaculate, gynaecomastia, HALVE PSA (double value when interpreting)"+V]),
+  K("Prostatitis",["ACUTE bacterial: spiking fever, perineal pain, irritative LUTS, tender BOGGY prostate (avoid vigorous massage) · CHRONIC bacterial: recurrent UTIs · CPPS: pain, no organism · E. coli commonest; PSA rises"],
+   ["Urine culture/fractionated samples; blood cultures if septic"],
+   ["Acute: FLUOROQUINOLONE or TMP-SMX (or IV β-lactam if severe) for 2–4 WEEKS · chronic bacterial: 4–6 weeks · CPPS: α-blockers, analgesics, physiotherapy, psychology"+V],
+   ["Notes: '6 weeks usually' — acute 2–4 weeks; 4–6 weeks for chronic"+W+V,"Complications: retention (suprapubic catheter), ABSCESS (drain), sepsis","FQ: tendon rupture, QT, dysglycaemia (see Antibiotics map)"])]},
+
+ {t:"9 · Syllabus checklist",color:C.syl,c:[
+  {t:"Commonest focal lesions + signs/symptoms",sub:"✓ branches 1–3, 5, 8"},
+  {t:"Approach, focused exam (DRE, flank), differential",sub:"✓ branches 2–3, 5–6, 8"},
+  {t:"Strategy + surgical/non-surgical treatment",sub:"✓ branches 4, 7–8 (current adjuvant/metastatic RCC therapy, EAU detection, drug side effects added †)"},
+  {t:"Cross-links",sub:"Retroperitoneal masses map (kidney/adrenal), FUO map (RCC), Back Pain map (bone mets/cord compression), Antibiotics map"},
+  {t:"Sources",sub:"KEYNOTE-564 adjuvant pembrolizumab doi 10.1056/NEJMoa2106391"+P+" · VeraHealth check (EAU/ESMO)"+V}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

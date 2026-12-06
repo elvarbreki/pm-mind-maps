@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liver & Pancreas Focal Lesions — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Focal Lesions: Liver &amp; Pancreas</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search (e.g. BCLC, IPMN, FNH)…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Nov 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={im:"#2f5fa8",bn:"#5b4bc4",hcc:"#a83279",mal:"#2b7a8c",pp:"#c0262d",pdac:"#1f8a70",net:"#c77d0a",cy:"#0f7a4a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"FOCAL LESIONS: LIVER & PANCREAS",sub:"Lectures 16 Oct 2024 (Lanza, Procopio, Nappo) + 24 Oct 2022 (Francone, Zerbi) + PM_92D HCC & liver metastases · 5th-year 'Focal lesions – liver/pancreas' · LIVER: US first → CT/MRI → biopsy only if it changes management · PANCREAS: CT (pancreas protocol) + EUS-guided biopsy; MRI for small/cystic lesions",c:[
+
+ {t:"1 · Imaging toolbox",color:C.im,c:[
+  K("Ultrasound (1st level)",["Cheap, safe, bedside, real time; operator-dependent","Cyst: anechoic + POSTERIOR ACOUSTIC ENHANCEMENT (diagnostic, no further test)","Haemangioma: hyperechoic (80%) · HCC: usually hypoechoic · metastases: hypo- or hyperechoic, often multiple, 'bull's-eye/target' · FNH: iso, central scar with central Doppler signal · steatosis: bright liver, focal fatty SPARING near gallbladder"],null,null,
+   ["Notes call the bright area behind a cyst 'acoustic shadowing' — it is posterior acoustic ENHANCEMENT (shadowing = behind stones/calcium)"+W+A]),
+  K("CEUS",["IV microbubbles; perfusion pattern separates benign from malignant; good for small/indeterminate nodules","Haemangioma: peripheral nodular CENTRIPETAL fill-in (same on CT/MRI)"],null,null,
+   ["Notes: 'CO2-filled microbubbles' — standard agents are sulphur hexafluoride (SonoVue) or perfluorobutane gas"+W+V]),
+  K("Triple-phase CT (oncologist's tool, stages chest/abdomen/pelvis)",["Late arterial 35–45 s · portal venous 60–75 s · delayed 2–5 min","HCC: ARTERIAL HYPERENHANCEMENT + WASHOUT (portal/delayed) ± enhancing CAPSULE (arterial supply only)","Metastases: neovessels → darker than liver in portal phase (CRC 'black'; NET/kidney/melanoma hypervascular)","Haemangioma: progressive peripheral filling · FNH: arterial bright, iso later, central scar · cholangiocarcinoma: delayed enhancement of fibrous tissue, CAPSULAR RETRACTION"],null,null,null),
+  K("MRI (best contrast resolution)",["DWI: restricted diffusion = malignancy; benign lesions fade with higher b value","HEPATOBILIARY phase (≥ 20 min, hepatocyte-specific agent): FNH retains contrast; HCC/metastases hypointense (no functioning hepatocytes)","MRI preferred for liver characterisation; CT for staging speed"],null,null,
+   ["Don't start with FDG-PET: it is for staging once a primary is known, and misses well-differentiated NETs (use 68Ga-DOTATOC PET)"]),
+  {t:"Lesion features",sub:"CENTRAL SCAR: FNH, fibrolamellar HCC, cholangiocarcinoma, large haemangioma · CAPSULE: HCC (commonest), adenoma, cystadenoma — good prognostic sign (cleaner margins, better ablation) · BLOOD (bright on non-contrast CT) = haemorrhagic adenoma · ABSCESS: clustered, septated, hypovascular · HYDATID: daughter cysts, look at whole abdomen"}]},
+
+ {t:"2 · Cystic & benign liver lesions",color:C.bn,c:[
+  K("Simple hepatic cyst (commonest FLL, 1–5%)",["Anechoic, back-wall reinforcement; rarely grows (< 10% symptomatic by compression, e.g. IVC thrombosis)"],
+   ["Septations, calcifications, irregular wall, daughter cysts (= complicated) → CT/MRI"],
+   ["Asymptomatic → OBSERVE (don't aspirate) · symptomatic → LAPAROSCOPIC DEROOFING/fenestration (aspiration ± sclerotherapy recurs)"],null),
+  K("Hydatid cyst (Echinococcus)",["Most common complicated cyst (India, Africa, Mediterranean"+A+"); > 90% asymptomatic"],["US mostly diagnostic; CT/MRI to confirm"],
+   ["Every patient is treated: ALBENDAZOLE ± PAIR/surgery by stage"],["Albendazole: hepatotoxicity, neutropenia, teratogenic"+A,"Never puncture blindly — anaphylaxis/spillage"+A]),
+  K("Haemangioma (most common benign TUMOUR)",["F:M 3.5–5:1, 30–50 y, < 2% of population, usually single, > 80% < 5 cm; risk of rupture < 2%; giant/cavernous > 10 cm → avoid contact activities"],
+   ["US diagnostic in > 90%; MRI/CT to confirm (MRI gold standard) · intraoperative US: compressible","AVOID BIOPSY (bleeding)"],
+   ["No treatment if asymptomatic whatever the size · pregnancy, OCP, steroids allowed · symptomatic → surgery/embolisation"],null),
+  K("Focal nodular hyperplasia (2nd commonest)",["Arteriovenous shunt/portal tract injury → hyperperfusion → central scar; 0.3–3%, F:M 2:1, 80% single","~No malignancy, very low rupture risk"],
+   ["MRI/CT to confirm; biopsy not routine"],
+   ["Asymptomatic (90%) → no intervention; surgery only if symptomatic or diagnosis uncertain · OCP allowed (annual US for 2–3 y if continued)"],null),
+  K("Hepatocellular adenoma",["Young women on OCP; anabolic steroids, metabolic syndrome, glycogen storage disease · rare (0.007–0.012%)","Risks: RUPTURE/haemorrhage and MALIGNANT transformation (~3%, ↑ > 5 cm, β-catenin-mutated, men"+A+") · inflammatory subtype; adenomatosis > 10"],
+   ["MRI: heterogeneous arterial enhancement, no washout, ± fat/blood · biopsy only if it changes treatment"],
+   ["STOP OCP/hormonal IUD/steroids · ≥ 5 cm → resection or non-surgical ablation/embolisation · < 5 cm → CT/MRI every 6–12 months · pregnancy individualised"],
+   ["Case: 31 y on OCP collapses, FAST positive, Hb 9 → RUPTURED adenoma → theatre (or embolisation"+A+")"])]},
+
+ {t:"3 · Hepatocellular carcinoma",color:C.hcc,c:[
+  {t:"Epidemiology",sub:"Commonest primary liver malignancy · ♂ > ♀ · highest in SE Asia/Africa · GLOBOCAN 2022: liver cancer ≈ 6th most common, 3rd cause of cancer death"+A+" · notes say '3rd most common & 2nd cause of death' (lecture) and '5th most common' (PM_92D) → don't memorise one rank"+W+V},
+  {t:"Risk factors",sub:"CIRRHOSIS (80%) of any cause · HBV (can cause HCC without cirrhosis), HCV, ALCOHOL, MASLD/NASH, haemochromatosis, Wilson, α1-antitrypsin, autoimmune hepatitis, PBC/PSC, AFLATOXIN, schistosomiasis, glycogen storage"},
+  {t:"Clinical",sub:"Early: asymptomatic, features of underlying cirrhosis · advanced: weight loss, RUQ pain, hepatomegaly, jaundice, ascites, decompensation · paraneoplastic: HYPOGLYCAEMIA, HYPERCALCAEMIA (PTHrP), erythrocytosis, hypercholesterolaemia · Budd-Chiari if hepatic veins invaded"},
+  K("Surveillance & diagnosis",["SURVEILLANCE every 6 MONTHS with US ± AFP in cirrhosis (any cause) and selected chronic HBV (Asian men > 40, women > 50, African ≥ 20, family history)"],
+   ["Nodule < 10 mm → repeat US in 3–6 months · ≥ 10 mm or AFP ≥ 20 ng/mL → MULTIPHASE CT/MRI","In CIRRHOSIS, typical imaging (arterial hyperenhancement + washout ± capsule) = DIAGNOSIS without biopsy · biopsy if atypical or NON-cirrhotic liver (risks: bleeding, needle-tract seeding)","Labs: CBC (low platelets = portal hypertension), LFTs, INR, AFP; Ca, glucose, lipids if paraneoplastic suspected"],null,null),
+  K("Staging & treatment (BCLC 2022)"+U,null,
+   ["Based on TUMOUR burden + LIVER FUNCTION (Child-Pugh/ALBI) + PERFORMANCE STATUS (ECOG)"+P],
+   ["BCLC 0/A (single or ≤ 3 nodules ≤ 3 cm, PS 0): RESECTION (no clinically significant portal hypertension, enough remnant) · ABLATION (RFA/MWA; ≤ 3 cm ≈ surgery) · TRANSPLANT within MILAN (1 ≤ 5 cm or ≤ 3 nodules each ≤ 3 cm, no vascular invasion/extrahepatic spread) — cures tumour AND cirrhosis; issues: organ shortage, waiting-list drop-out"+V,"BCLC B (multinodular, PS 0): TACE (or transplant if downstaged)","BCLC C (vascular invasion/extrahepatic, PS 1–2): SYSTEMIC — 1st line ATEZOLIZUMAB + BEVACIZUMAB or DURVALUMAB + TREMELIMUMAB; SORAFENIB/LENVATINIB if IO unsuitable"+V+P,"BCLC D (Child-Pugh C/PS > 2): best supportive care"],
+   ["Atezo + bev: HYPERTENSION, proteinuria, BLEEDING (scope varices first), immune-related AEs","Durva + treme: immune hepatitis, colitis, endocrinopathies, pneumonitis","Sorafenib: HAND-FOOT syndrome, diarrhoea, HTN, fatigue · lenvatinib: HTN, proteinuria, diarrhoea, hypothyroidism"+V,"TACE: post-embolisation syndrome (fever, pain, nausea), liver failure"+A]),
+  {t:"Prevent & protect the liver",sub:"Treat underlying cause (antivirals for HBV/HCV, chelation/venesection), stop alcohol, avoid hepatotoxins · prevention: HBV vaccination, harm reduction, weight control"},
+  {t:"Prognosis",sub:"Early stage 5-y survival > 70% · advanced ~20% (median 1–1.5 y) · Case: 58 y, alcohol, raised transaminases → HCC resected · Homer case: alcohol + MASLD + diabetes, AFP ↑ → US hypoechoic → CT → MRI (HBP hypointense, DWI bright) → small HCC → ablation/TACE options"}]},
+
+ {t:"4 · Other malignant liver lesions",color:C.mal,c:[
+  K("Liver METASTASES (most common malignant FLL)",["Primaries: GI (colon, stomach, pancreas), lung, breast, melanoma, NET, kidney · usually multiple"],
+   ["CT with IV contrast (also finds primary) or liver MRI · pattern follows the primary (CRC hypovascular; NET hypervascular; necrosis, target sign)"],
+   ["Resection if resectable (CRC/NET) ± ablation, systemic chemo, palliative care — see CRC map"],null),
+  K("Cholangiocarcinoma (2nd primary liver cancer)",["Risk: PSC, Caroli disease, hepatolithiasis, liver flukes, MASLD/metabolic syndrome · intrahepatic (mass-forming most common, periductal, intraductal), perihilar (Klatskin), distal","Late presentation → few operable"],
+   ["CT/MRI (+ MRCP) for staging; FDG-PET for spread · biopsy if NOT operable"],
+   ["Resection when possible"],
+   ["Notes: 'CA19-9 very specific for cholangiocarcinoma' — WRONG: also raised in pancreatic cancer, cholestasis/cholangitis; absent in Lewis-negative patients → prognosis/response marker only"+W+V]),
+  {t:"Rare",sub:"ANGIOSARCOMA (vinyl chloride, arsenic, thorotrast; haemorrhage; ~6-month survival) · primary hepatic LYMPHOMA (HIV, HBV, HCV) · fibrolamellar HCC (young, central scar)"},
+  {t:"Take-home",sub:"Always weigh risk factors (age, sex, history) · describe size, number, margins, enhancement pattern · in follow-up of benign lesions watch for growth"}]},
+
+ {t:"5 · Pancreatic lesions: presentation",color:C.pp,c:[
+  {t:"Symptoms",sub:"Epigastric/mesogastric pain radiating to the BACK · obstructive JAUNDICE + PRURITUS, dark urine, pale stools · WEIGHT LOSS (> 90% of malignant), anorexia · vomiting (duodenal compression) · STEATORRHOEA · new DIABETES (60%; sudden onset or sudden insulin need) · acute pancreatitis · haematemesis/melaena"},
+  {t:"Signs",sub:"Jaundice · COURVOISIER sign (palpable non-tender gallbladder + jaundice → malignant obstruction until proven otherwise) · epigastric mass (late) · anaemia"},
+  {t:"Classification",sub:"SOLID: adenocarcinoma (90% of malignant), NET, metastasis, focal/groove/autoimmune pancreatitis, accessory spleen · CYSTIC: inflammatory (pseudocyst, abscess, hydatid), epithelial cysts (VHL, CF), serous cystadenoma (benign), mucinous cystic neoplasm, IPMN, solid pseudopapillary neoplasm (potentially malignant), cystadenocarcinoma/carcinoma in IPMN"},
+  {t:"Imaging",sub:"Pancreatic-protocol CT: hypodense mass, DOUBLE-DUCT sign (CBD + Wirsung dilated = red flag), vessels, metastases · MRI/MRCP: small, cystic lesions · EUS: most sensitive, FNA/FNB for tissue · FDG-PET only selected (70% positive; unreliable in diabetics)"}]},
+
+ {t:"6 · Pancreatic adenocarcinoma",color:C.pdac,c:[
+  {t:"Facts",sub:"60–80 y, M:F 2:1 · head 60–70% (earlier jaundice), body 10–20%, tail 5–10% · 5-y survival 5–10% · 80–90% unresectable at diagnosis · early venous and perineural spread"},
+  {t:"Risk factors",sub:"SMOKING, obesity, diabetes, chronic pancreatitis (small risk), high-fat/protein diet, industrial carcinogens, family history (≥ 2 first-degree relatives), BRCA1/2, Peutz-Jeghers, hereditary pancreatitis, IPMN"},
+  {t:"Resectability (NCCN/ISGPS"+A+")",sub:"RESECTABLE (15–20%): no arterial contact (coeliac, SMA, hepatic), no/≤ 180° vein contact without distortion · BORDERLINE: vein distortion/short-segment occlusion reconstructable, short hepatic artery abutment → NEOADJUVANT chemo · LOCALLY ADVANCED/UNRESECTABLE: arterial encasement, unreconstructable vein · METASTATIC"},
+  K("Treatment",null,
+   ["CA19-9 for prognosis/follow-up (20% non-secretors)","EUS biopsy before chemo (needed in most because unresectable)"],
+   ["Surgery: PANCREATICODUODENECTOMY (Whipple; pylorus-preserving variant) for head · DISTAL pancreatectomy + splenectomy for body/tail · TOTAL pancreatectomy if diffuse","Adjuvant: modified FOLFIRINOX for fit patients (gemcitabine-based otherwise)"+V,"Borderline: neoadjuvant mFOLFIRINOX or gemcitabine + nab-paclitaxel → re-stage"+V,"Metastatic: FOLFIRINOX (fit) or gemcitabine + nab-paclitaxel · germline BRCA testing (olaparib maintenance"+A+")","Palliation: biliary STENT (ERCP), duodenal stent; surgical bypass now rare; coeliac plexus block for pain"+A],
+   ["Notes: Whipple mortality 'up to 30%' — modern high-volume centres < 5% (often 1–3%); morbidity still high (pancreatic fistula, delayed gastric emptying, cholangitis, exocrine/endocrine insufficiency)"+W+V,"FOLFIRINOX: neutropenia, diarrhoea (irinotecan), NEUROPATHY (oxaliplatin), mucositis · gem + nab-paclitaxel: myelosuppression, neuropathy, fatigue"+A,"Post-pancreatectomy: diabetes, PERT (pancreatic enzymes) · splenectomy → vaccinate against encapsulated bacteria"])]},
+
+ {t:"7 · Pancreatic NETs, metastases, pancreatitis mimics",color:C.net,c:[
+  K("Pancreatic NET",["1–5% (lecture 2022: 10%) of pancreatic lesions; 51–57 y; 90% sporadic, 10% syndromic (MEN1, VHL, NF1)","NON-FUNCTIONING (~75–80%): mass effect, 1–25 cm, up to 60% malignant","FUNCTIONING: INSULINOMA (commonest; ~90% benign) → WHIPPLE TRIAD (hypoglycaemia symptoms, low glucose, relief with glucose) · GASTRINOMA → Zollinger-Ellison (mostly malignant)"],
+   ["Arterial-phase HYPERENHANCING on CT · somatostatin receptor 68Ga-DOTATOC PET · insulinoma: 72-h FAST (glucose + insulin/C-peptide), localise with US/CT/MRI/EUS/68Ga PET","GRADE by Ki-67: G1 < 3%, G2 3–20%, G3 > 20% — most important prognostic factor"],
+   ["G1–G2: resection — parenchyma-sparing ENUCLEATION or middle pancreatectomy possible · small (< 2 cm) low-grade non-functioning: may observe · G3/advanced: chemotherapy; somatostatin analogues, PRRT"+A],
+   ["Somatostatin analogues: gallstones, steatorrhoea, hyperglycaemia"+A]),
+  {t:"Metastases to pancreas",sub:"2–5% (rare): RENAL clear cell, melanoma, breast, lung · hypervascular → mimic NET · isolated RCC metastasis → resect; disseminated → systemic"},
+  {t:"Pancreatitis mimicking tumour",sub:"FOCAL CHRONIC pancreatitis (head mass; calcifications; history crucial) · GROOVE pancreatitis (young heavy-drinking men; duodenal stenosis/jaundice; Whipple if symptomatic) · AUTOIMMUNE: type 1 = IgG4-related systemic disease (lymphoplasmacytic, storiform fibrosis), type 2 = granulocytic, no IgG4 · 'sausage' pancreas → GLUCOCORTICOIDS (see GC map)"}]},
+
+ {t:"8 · Pancreatic cystic lesions",color:C.cy,c:[
+  {t:"Pseudocyst (commonest cyst overall)",sub:"After acute/chronic pancreatitis or trauma; fibrous wall, NO epithelium; unilocular · drain only if symptomatic/infected (endoscopic)"+A},
+  {t:"Serous cystadenoma",sub:"BENIGN · women (4–5:1), ~60 y, VHL · microcystic 'honeycomb/bunch of grapes', central scar ± stellate calcification · resect only if large/symptomatic"},
+  {t:"Mucinous cystic neoplasm",sub:"Almost only WOMEN, ~60 y, body/tail (70–90%), ovarian-type stroma, no duct communication · enhancing wall/septa · usually RESECTED (fit patients)"+A+" · notes: 'up to 70% malignant in 5 years' — overall malignancy risk < 15% (higher if large/nodules)"+W+V},
+  K("IPMN (most frequent cystic neoplasm)",["Papillary mucinous proliferation COMMUNICATING with the duct · older men · MAIN-duct (high malignancy risk, ~45–60%), BRANCH-duct (~20–25%), mixed · MRI: duct dilatation without stenosis; EUS for cytology/fluid"],null,
+   ["European 2018 ABSOLUTE surgery: jaundice, enhancing MURAL NODULE > 5 mm (or solid component), MAIN DUCT > 10 mm, positive cytology · RELATIVE: MPD 5–9.9 mm, cyst ≥ 40 mm, growth ≥ 5 mm/year, ↑ CA19-9, new diabetes, pancreatitis · otherwise lifelong SURVEILLANCE if fit"+P+V],
+   ["Notes (2022): 'both main- and branch-duct IPMN have indication for surgery' — branch-duct without worrisome/high-risk features is SURVEILLED"+W+V])]},
+
+ {t:"9 · Syllabus checklist",color:C.syl,c:[
+  {t:"Commonest focal lesions + signs/symptoms",sub:"✓ branches 2–8"},
+  {t:"Approach, focused exam, differential",sub:"✓ branches 1, 5 (US first; hyper- vs hypoechoic DDx)"},
+  {t:"Diagnostic/therapeutic strategy; surgical + non-surgical treatment",sub:"✓ BCLC staging, systemic HCC therapy, PDAC chemo, NET/IPMN indications added †"},
+  {t:"Cross-links",sub:"Jaundice map (obstructive jaundice), CRC map (liver metastases), Transplantation map (liver transplant, Milan), Ascites map, Weight loss map, Abdominal pain map"},
+  {t:"Sources",sub:"BCLC 2022 doi 10.1016/j.jhep.2021.11.018"+P+" · European pancreatic cyst guidelines 2018 doi 10.1136/gutjnl-2018-316027"+P+" · VeraHealth check"+V}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>
