@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anticoagulants — mind map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Anticoagulants: old & new</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <a href="anticoagulants-flowchart.html" style="font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;color:inherit;text-decoration:none;font-weight:600">Open flowcharts →</a>
+  <input type="search" id="q" placeholder="Search anticoagulants…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Dec 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={pri:"#2f5fa8",par:"#5b4bc4",vka:"#a83279",doac:"#2b7a8c",af:"#c0262d",spe:"#1f8a70",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"ANTICOAGULANTS — OLD & NEW",sub:"Lecture 13 Nov 2025 (Lodigiani) · 6th-year 'How to treat: warfarin and the newer oral anticoagulants' · ESC 2024 AF, ESC 2019 PE, ASH 2018 HIT · drug cards here, decisions in the companion FLOWCHART page",c:[
+
+ {t:"1 · Principles",color:C.pri,c:[
+  {t:"Virchow's triad",sub:"Stasis · endothelial injury · hypercoagulability"},
+  {t:"Arterial vs venous",sub:"ARTERIAL (platelet-rich 'white' thrombus, high shear: MI, stroke) → ANTIPLATELETS · VENOUS/low-flow (fibrin-rich 'red' thrombus: DVT/PE, AF left atrial appendage, LV thrombus) → ANTICOAGULANTS"},
+  {t:"Main indications",sub:"VTE treatment/prophylaxis · stroke prevention in AF · mechanical valves · LV thrombus · ECMO/dialysis circuits · ACS (parenteral, short-term)"},
+  {t:"Bleeding risk is the price",sub:"Every anticoagulant: bleeding (GI, intracranial) is the main side effect · check Hb, platelets, renal and liver function, weight, interacting drugs before starting"}]},
+
+ {t:"2 · Parenteral",color:C.par,c:[
+  K("Unfractionated heparin (UFH)",null,null,
+   ["Binds ANTITHROMBIN → inhibits IIa and Xa equally · IV bolus 80 U/kg then 18 U/kg/h (weight-based nomogram)"+A,"Monitor aPTT 1.5–2.5 × control (or anti-Xa) · short half-life → useful when bleeding/procedure risk, CrCl <30, haemodynamically unstable PE before thrombolysis","Reversal: PROTAMINE 1 mg per 100 U of heparin given in the previous ~2–3 h (max 50 mg)"],
+   ["SE: bleeding, HIT (higher risk than LMWH), osteoporosis (long-term), hyperkalaemia (aldosterone suppression), transaminase rise"+A]),
+  K("LMWH (enoxaparin)",null,null,
+   ["Mainly anti-Xa · prophylaxis 4000 IU (40 mg) SC OD · treatment 100 IU/kg (1 mg/kg) SC BID or 150 IU/kg OD","Anti-Xa monitoring only in renal failure, obesity, pregnancy, extremes of weight · reduce to OD if CrCl <30","Drug of choice in PREGNANCY and (with DOACs) cancer-associated VTE","Reversal: protamine only PARTIAL (~60% of anti-Xa); PCC not a real antidote"+W],
+   ["SE: bleeding, injection-site haematoma, HIT (rarer), hyperkalaemia, osteoporosis (long-term) · accumulates in CKD"+V]),
+  K("Fondaparinux",null,null,
+   ["Synthetic pentasaccharide: INDIRECT, antithrombin-dependent selective Xa inhibitor","Prophylaxis 2.5 mg SC OD · treatment 7.5 mg OD (5 mg if <50 kg, 10 mg if >100 kg)","Superficial vein thrombosis 2.5 mg × 45 days (CALISTO: ↓ symptomatic VTE extension, not mortality)","Can be used in HIT (does not cross-react meaningfully)"],
+   ["Notes: 'irreversibly inhibits FXa directly' — WRONG: it acts through antithrombin (indirect, reversible binding)"+W+V,"CI CrCl <30 (renal elimination, long t½ ~17 h); no specific antidote"+V]),
+  K("Direct thrombin inhibitors (IV)",null,null,
+   ["ARGATROBAN (hepatic clearance — choose in renal failure) · BIVALIRUDIN (renal; PCI) — for HIT and PCI"],
+   ["SE: bleeding; argatroban raises INR (complicates warfarin overlap)"+A]),
+  K("HIT (type II)",["Platelets fall >50% (rarely <20×10⁹/L) 5–10 days after heparin (within 24 h if exposure in previous 100 days)","THROMBOSIS (venous > arterial), skin necrosis at injection sites, anaphylactoid reaction to IV bolus"],
+   ["4T score (thrombocytopenia, timing, thrombosis, other causes): 0–3 low, 4–5 intermediate, 6–8 high","Intermediate/high → anti-PF4/heparin immunoassay → functional assay (HIPA/SRA)"],
+   ["STOP ALL heparin (flushes, LMWH) · start non-heparin anticoagulant: argatroban, bivalirudin, fondaparinux, or a DOAC · NO platelet transfusion, NO warfarin until platelets ≥150 (risk of venous limb gangrene); give vitamin K if already on warfarin"],
+   ["Notes: antibodies against a 'platelet receptor', day 10–14 — CORRECT: IgG against PF4–heparin complexes, activating platelets via FcγRIIa; typical onset day 5–10"+W+V])]},
+
+ {t:"3 · VKA (warfarin)",color:C.vka,c:[
+  K("Warfarin",null,null,
+   ["Inhibits vitamin K epoxide reductase → ↓ factors II, VII, IX, X and proteins C and S","Target INR 2–3 (2.5–3.5 for some mechanical mitral valves) · INR monthly once stable; narrow therapeutic window, many food/drug interactions","START with heparin overlap ≥5 days AND until INR ≥2 for 24 h (2 consecutive days) — early protein C fall = transient pro-thrombotic state","Still the ONLY oral option for: MECHANICAL VALVES, moderate–severe (rheumatic) MITRAL STENOSIS, triple-positive ANTIPHOSPHOLIPID syndrome"],
+   ["Bleeding · teratogenic (embryopathy 1st trimester) · WARFARIN SKIN NECROSIS (early, protein C deficiency, breasts/thighs/buttocks) · PURPLE TOE syndrome (cholesterol microemboli, weeks 3–8) · calciphylaxis"+V,"Notes conflate purple toes with skin necrosis — they are different entities"+W+V,"Interactions: ↑INR with amiodarone, azoles, macrolides, metronidazole, cotrimoxazole, paracetamol regular use; ↓INR with rifampicin, carbamazepine, green vegetables (vit K)"+A]),
+  K("High INR / bleeding",null,null,
+   ["INR above range, no bleeding → hold dose(s), oral vitamin K 1–2.5 mg if INR >10 (or high risk)","MAJOR bleeding → STOP + IV vitamin K 5–10 mg (acts in 4–6 h, ~24 h for full effect) + 4-factor PCC (immediate) · FFP only if PCC unavailable"],null)]},
+
+ {t:"4 · DOACs",color:C.doac,c:[
+  {t:"Common features",sub:"Fixed dose, no routine monitoring, fewer food interactions, rapid onset (peak 2–4 h) and offset · ↓ intracranial bleeding vs warfarin · all P-gp SUBSTRATES (P-gp is an efflux TRANSPORTER, not an enzyme — notes call it an enzyme"+W+") · apixaban/rivaroxaban also CYP3A4 · AVOID with strong inducers (rifampicin, carbamazepine, phenytoin, St John's wort) and HIV protease inhibitors; dronedarone CI with dabigatran"+V},
+  K("Dabigatran (IIa inhibitor)",null,null,
+   ["AF: 150 mg BID (110 mg BID if ≥80 y, verapamil, high bleeding risk) · VTE: after ≥5 days parenteral heparin → 150 mg BID","~80% renal → CI CrCl <30","Reversal: IDARUCIZUMAB 5 g IV (2 × 2.5 g; RE-VERSE AD) · dialysable"],
+   ["SE: DYSPEPSIA/GI upset (tartaric acid capsule — do not open), GI bleeding · not with mechanical valves (RE-ALIGN: more thrombosis and bleeding)"+V]),
+  K("Apixaban (Xa)",null,null,
+   ["VTE: 10 mg BID × 7 days → 5 mg BID → after 6 months 2.5 mg BID for extended prevention","AF: 5 mg BID; 2.5 mg BID if ≥2 of 3: age ≥80, weight ≤60 kg, creatinine ≥1.5 mg/dL (133 µmol/L)","Least renal clearance (~27%); usable with caution CrCl 15–29"],
+   ["Notes list dose-reduction criteria without '2 of 3' — only TWO criteria trigger the reduction"+W+V,"SE: bleeding, anaemia, nausea"+A]),
+  K("Rivaroxaban (Xa)",null,null,
+   ["VTE: 15 mg BID × 21 days → 20 mg OD (extended 10 mg OD) · AF: 20 mg OD, 15 mg OD if CrCl 15–49 · TAKE WITH FOOD (15/20 mg)"],
+   ["Notes: 'contraindicated CrCl <30' — EU SmPC: use with CAUTION at CrCl 15–29, avoid <15"+W+V,"SE: bleeding (GI more than apixaban), anaemia"+A]),
+  K("Edoxaban (Xa)",null,null,
+   ["VTE: after ≥5 days parenteral heparin → 60 mg OD · AF: 60 mg OD; 30 mg if CrCl 15–50, weight ≤60 kg or strong P-gp inhibitor","Reduced efficacy at very high CrCl (>95) in AF (FDA caution)"+A],
+   ["SE: bleeding, anaemia, rash, abnormal LFTs"+A]),
+  K("Reversal of Xa inhibitors",null,null,
+   ["ANDEXANET ALFA (decoy Xa) for life-threatening bleeding on apixaban/rivaroxaban · ANNEXA-I (ICH, 2024): better haemostatic efficacy than usual care but MORE thrombotic events incl. ischaemic stroke · availability varies","4F-PCC 25–50 IU/kg as non-specific alternative","Activated charcoal if ingestion <2–4 h"],
+   ["Andexanet: thrombosis, ischaemic stroke, infusion reactions"+V]),
+  {t:"DOAC monitoring (lecture table)",sub:"Not routine · emergency/pre-op: dabigatran → dTT or ecarin time (aPTT gives a rough idea; normal TT excludes it) · Xa inhibitors → drug-calibrated ANTI-Xa assay; PT/INR unreliable"},
+  {t:"DOACs NOT for",sub:"Mechanical valves · moderate–severe mitral stenosis · triple-positive APS · pregnancy/breastfeeding · CrCl <15 (all) or <30 (dabigatran) · severe liver disease (Child C)"+V}]},
+
+ {t:"5 · AF scores (ESC 2024)",color:C.af,c:[
+  K("CHA2DS2-VA",null,
+   ["CHF 1 · Hypertension 1 · Age ≥75 2 · Diabetes 1 · Stroke/TIA/thromboembolism 2 · Vascular disease 1 · Age 65–74 1 — SEX REMOVED in ESC 2024"+U,"≥2 → OAC recommended · 1 → OAC should be considered · DOAC preferred over VKA (except valves/MS)"],null,
+   ["Notes use CHA2DS2-VASc — ESC 2024 switched to CHA2DS2-VA"+W+V]),
+  K("Bleeding risk (HAS-BLED)",null,
+   ["Hypertension, Abnormal renal/liver, Stroke, Bleeding, Labile INR, Elderly >65, Drugs/alcohol"],null,
+   ["HAS-BLED ≥3 = correct MODIFIABLE factors (BP, NSAIDs/antiplatelets, alcohol, labile INR) and follow closely — NOT a reason to withhold OAC"+V])]},
+
+ {t:"6 · Special populations",color:C.spe,c:[
+  {t:"Cancer-associated VTE",sub:"LMWH, apixaban, edoxaban or rivaroxaban · caution with edoxaban/rivaroxaban in luminal GI/GU cancers (bleeding) · watch interactions with chemotherapy"+V+A},
+  {t:"Pregnancy",sub:"LMWH (weight-adjusted) — warfarin teratogenic, DOACs not studied · mechanical valve in pregnancy = specialist (LMWH with anti-Xa vs warfarin ≤5 mg)"+V+A},
+  {t:"Antiphospholipid syndrome",sub:"Warfarin INR 2–3 · avoid DOACs, especially triple-positive or arterial events (TRAPS)"+V+A},
+  {t:"Elderly, frail, falls",sub:"Falls alone are NOT a reason to withhold OAC · review renal function at least yearly (more often if CrCl <60)"+A}]},
+
+ {t:"7 · Syllabus fit & cross-links",color:C.syl,c:[
+  {t:"Syllabus (6th year)",sub:"'Warfarin and the newer oral anticoagulants' — lecture covers drugs, doses, reversal and interactions in depth; added †: HIT management, APS/pregnancy/cancer, ESC 2024 CHA2DS2-VA · decision trees → Anticoagulant FLOWCHART page"},
+  {t:"Related maps",sub:"Dyspnea (PE) · Chest pain · Hemoptysis · GI bleeding · Cardiomyopathy (AF, LV thrombus) · Edema (DVT)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oxygen therapy, HFNO, CPAP & NIV — mind map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Oxygen therapy · HFNO · CPAP · NIV</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search oxygen/NIV…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Dec 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={phy:"#2f5fa8",o2:"#5b4bc4",low:"#a83279",hf:"#2b7a8c",cpap:"#c0262d",niv:"#1f8a70",esc:"#c77d0a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"OXYGEN THERAPY · HFNO · CPAP · NIV",sub:"Workshops 2026: O2 therapy (nasal cannulas & masks), HFNO (Respiratory Unit), NIV (Protti) · 6th-year 'Hands-on oxygen therapy' · BTS 2017 O2, ERS/ATS 2017 NIV, ERS 2022 HFNC · choose the device by: hypoxaemic vs HYPERCAPNIC failure, severity (FiO2 need, work of breathing) and failure signs",c:[
+
+ {t:"1 · Physiology",color:C.phy,c:[
+  {t:"Hypoxaemia vs hypercapnia",sub:"HYPOXAEMIC (type 1): PaO2 <60 mmHg / SpO2 <90% — alveolar/gas-exchange problem · HYPERCAPNIC (type 2): PaCO2 >45 mmHg ± acidosis — VENTILATION (pump) problem"},
+  {t:"Respiratory system components",sub:"Muscle pump (diaphragm: fatigue, neuromuscular disease, high cord injury → ↓VE, ↑PaCO2) · chest wall–lung coupling (effusion, pneumothorax → atelectasis, ↓PaO2) · airways (asthma, glottic oedema, foreign body → ↑WOB, wheeze, ↑PaCO2) · alveolar-capillary membrane (pneumonia, pulmonary oedema, fibrosis, PE → ↓PaO2)"},
+  {t:"P/F ratio",sub:"PaO2/FiO2 — normal ~430 (90/0.21) · ARDS (Berlin, with PEEP ≥5): mild 200–300, moderate 100–200, severe ≤100"+A+" · workshop: same SpO2 95% — Gina (AECOPD) on 4 L/min NC, FiO2 ~0.36 → 264; Marco (Legionella) on 15 L/min reservoir mask, FiO2 ~0.8 → 119 = much sicker"},
+  {t:"Look at the patient",sub:"SpO2 + ABG, but also RR, effort/accessory muscles, ability to speak, cyanosis, consciousness, distress"}]},
+
+ {t:"2 · Oxygen as a drug",color:C.o2,c:[
+  K("Indications & targets",null,
+   ["Hypoxaemia/hypoxia; critical illness (shock, sepsis, major trauma, cardiac arrest) during stabilisation; CO poisoning (100% via reservoir mask, regardless of SpO2 — oximetry falsely normal)","BTS target 94–98% for most acutely ill adults · 88–92% if at RISK OF HYPERCAPNIA (COPD, obesity hypoventilation, neuromuscular, chest wall disease, CF) until ABG known","Prescribe O2 with a target range; titrate; recheck ABG after 30–60 min in hypercapnic-risk patients"+A],null,
+   ["Not indicated for breathlessness without hypoxaemia, nor in normoxaemic MI/stroke"+A+V]),
+  K("Harms of oxygen",null,null,null,
+   ["HYPERCAPNIA in at-risk patients (loss of hypoxic pulmonary vasoconstriction → V/Q worsening, Haldane effect, ↓ drive)","Absorption atelectasis · free radicals · coronary/cerebral vasoconstriction · delayed recognition of hypoventilation (high SpO2 hides it) · fire risk"+V])]},
+
+ {t:"3 · Low-flow devices",color:C.low,c:[
+  K("Nasal cannula",null,null,
+   ["1–6 L/min ≈ FiO2 24–44% (≈+4% per L) — comfortable, can eat/talk; workshop says 1–8 L/min","Variant with CO2 sampling line → ETCO2 monitoring (procedural sedation)"],
+   ["Above ~6 L/min: dryness, epistaxis, little extra FiO2"+V,"Workshop: 'always humidify' — BTS: humidification NOT needed for low-flow O2 or short-term use; consider for high flows >24 h or tracheostomy"+W]),
+  K("Simple face mask",null,null,
+   ["5–10 L/min ≈ FiO2 40–60% (not measurable) · keep ≥5 L/min to avoid CO2 rebreathing"+V],null),
+  K("Venturi mask",null,null,
+   ["FIXED, known FiO2 (24, 28, 31, 35, 40, 60%) via colour-coded valves — independent of patient's breathing pattern","Choice for hypercapnic-risk patients (start 24–28%) and when you need to quantify FiO2 (P/F ratio)"],null),
+  K("Non-rebreather (reservoir) mask",null,null,
+   ["10–15 L/min, fill reservoir first · FiO2 ~60–90% (workshop ~80–90%) · emergency/critically ill, CO poisoning"+V],
+   ["Short-term bridge — if still hypoxaemic, escalate (HFNO/CPAP/NIV/ICU)"])]},
+
+ {t:"4 · High-flow nasal oxygen (HFNO)",color:C.hf,c:[
+  K("Device & settings",null,null,
+   ["Air–O2 blender + heated humidifier + wide-bore nasal prongs · set FiO2 (21–100%), FLOW 30–60 L/min, temperature 31–37 °C"+V,"Titrate FiO2 to SpO2 target, flow to work of breathing and comfort"],null),
+  K("Mechanisms",null,null,
+   ["High flow matches peak inspiratory flow → reliable, high FiO2","Washout of nasopharyngeal DEAD SPACE → better ventilation/CO2 clearance","Small PEEP effect (~1 cmH2O per 10 L/min, mouth closed) → recruitment, unloads auto-PEEP","Heat + humidity → secretion clearance, no mucosal drying, ↓WOB, comfort and compliance","Net: ↓RR, ↓inspiratory effort, ↑PaO2"],null),
+  K("ERS 2022 recommendations",null,
+   ["Acute HYPOXAEMIC failure: HFNC over conventional O2 (moderate certainty) and over NIV (very low certainty)","During breaks from NIV: HFNC over conventional O2","Post-op extubation: low risk → HFNC or conventional O2; high risk → HFNC or NIV","Non-surgical extubation: HFNC over conventional O2; HIGH risk of extubation failure → NIV over HFNC","Acute HYPERCAPNIC failure in COPD: trial NIV FIRST, before HFNC"],null,
+   ["All recommendations are CONDITIONAL (weak)"+V]),
+  K("Failure (ROX index)",null,
+   ["ROX = (SpO2/FiO2)/RR · <4.88 at 2, 6 or 12 h predicts HFNC failure in pneumonia — supports, does not replace, clinical judgement"+V+A],
+   ["Do not delay intubation: rising RR, paradoxical breathing, worsening FiO2 need"],null)]},
+
+ {t:"5 · CPAP",color:C.cpap,c:[
+  K("CPAP",null,null,
+   ["One continuous pressure through the whole cycle (typically 5–10 cmH2O) — no inspiratory support · recruits alveoli, ↑FRC, ↓ LV afterload and preload","HELMET connected to a ventilator or a high-flow wall flowmeter (Venturi generator) with PEEP valve; or face mask","Best for HYPOXAEMIC failure: CARDIOGENIC PULMONARY OEDEMA (CPAP or NIV), selected pneumonia/COVID-19, atelectasis; OSA at home"],
+   ["Helmet: noise, CO2 rebreathing if flow too low (keep high flow ≥ ~60 L/min), axillary strap pressure · mask: skin injury, gastric distension, eye irritation · hypotension in hypovolaemia"+A])]},
+
+ {t:"6 · NIV (bilevel)",color:C.niv,c:[
+  {t:"Definition",sub:"Positive-pressure ventilation without an endotracheal tube (usually oronasal face mask) · ventilator cycles between EPAP (= PEEP) and IPAP; IPAP − EPAP = PRESSURE SUPPORT (PS) during inspiration · expiration is not assisted"},
+  {t:"Effects",sub:"Ventilator generates part of the inspiratory pressure gradient → ↓ work of breathing → ↑ tidal/minute ventilation → ↓PaCO2, ↑pH → less muscle exhaustion, less intubation, lower mortality (AECOPD)"},
+  K("Indications (ERS/ATS 2017)",null,
+   ["AECOPD with respiratory ACIDOSIS: pH <7.35 and PaCO2 >45 mmHg (strong recommendation) — even severe acidosis can be trialled in a monitored setting","Cardiogenic pulmonary oedema: bilevel NIV or CPAP (strong)","Immunocompromised hypoxaemic failure, chest trauma, post-operative ARF, palliation (dyspnoea relief), prevention of post-extubation failure in high-risk patients","Obesity hypoventilation, neuromuscular disease (acute and home)"],null,
+   ["Not recommended for prolonged use in de-novo hypoxaemic failure if worsening — risk of delayed intubation"+V]),
+  K("Settings (lecture)",null,null,
+   ["PEEP 5–8 cmH2O · PS 8–14 cmH2O (titrate to VT ~6–8 mL/kg, RR, comfort) · inspiratory trigger 2 L/min · expiratory trigger (cycling) 20–50% of peak inspiratory flow · FiO2 for SpO2 88–92% (hypercapnic patient)","Set-up: face mask, double-limb circuit with Y piece, active humidifier","Recheck ABG at 1–2 h and 4 h"+A],null),
+  K("Contraindications",null,null,null,
+   ["Cardiac/respiratory ARREST, need for immediate intubation · unable to protect airway (coma, vomiting, copious secretions) · severe agitation/uncooperative · haemodynamic instability (shock, uncontrolled arrhythmia) · facial trauma/burns/recent facial or upper GI surgery · UNDRAINED pneumothorax · bowel obstruction"+V+A]),
+  K("Side effects / problems",null,null,null,
+   ["SKIN BREAKDOWN (nasal bridge) · AIR LEAK from poor seal → ineffective pressure and patient–ventilator ASYNCHRONY · poor tolerance/claustrophobia · gastric distension, aspiration · eye irritation, dry mouth"+V])]},
+
+ {t:"7 · Choosing & escalating",color:C.esc,c:[
+  {t:"Device by scenario",sub:"Mild hypoxaemia → nasal cannula · moderate → simple mask/Venturi · severe/critically ill → reservoir mask then HFNO · COPD/hypercapnic risk → Venturi 24–28% → NIV if pH <7.35 & PaCO2 >45 · acute pulmonary oedema → CPAP/NIV · de-novo hypoxaemic failure (pneumonia) → HFNO (helmet CPAP in selected) · CO poisoning → 100% O2 (hyperbaric if severe)"},
+  K("Failure → intubation",["Worsening pH/PaCO2 after 1–2 h of NIV","Persisting tachypnoea, accessory muscles, paradoxical breathing, exhaustion","Falling consciousness (GCS), agitation","Refractory hypoxaemia, rising FiO2 need, ROX <4.88","Haemodynamic instability, arrhythmia, inability to clear secretions, intolerance"],null,
+   ["Escalate to ICU/invasive ventilation early — delayed intubation after failed non-invasive support increases mortality","Decide ceiling of care (DNI) before starting NIV"+A],null)]},
+
+ {t:"8 · Syllabus fit & cross-links",color:C.syl,c:[
+  {t:"Syllabus (6th year)",sub:"'Hands-on oxygen therapy' — all learning outcomes covered (devices + FiO2 ranges, HFNO, CPAP/NIV indications and contraindications, interface/monitoring, failure) · workshop slides are thin on CPAP and contraindications → added † from ERS/ATS 2017"},
+  {t:"Related maps",sub:"Dyspnea · Asthma (acute severe) · Hypertension (pulmonary oedema) · Altered mental status (hypercapnia) · Antibiotics (pneumonia)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

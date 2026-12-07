@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardiomyopathies — mind map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cardiomyopathies</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search cardiomyopathy…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Dec 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={def:"#2f5fa8",cl:"#5b4bc4",dx:"#a83279",tx:"#2b7a8c",hcm:"#c0262d",arvc:"#1f8a70",amy:"#c77d0a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"CARDIOMYOPATHIES",sub:"Lecture 24 Nov 2025 (Panico) · 6th-year 'How to treat: cardiomyopathy' · ESC 2023 cardiomyopathy + ESC 2021/2023 HF guidelines · phenotype first (HCM · DCM · NDLVC · ARVC · RCM) → then aetiology (genetic vs acquired) → treat HF, prevent SCD, screen family",c:[
+
+ {t:"1 · Definitions & classification",color:C.def,c:[
+  {t:"Cardiomyopathy (ESC 2023)",sub:"Myocardial disorder with structurally and functionally abnormal heart muscle NOT explained by CAD, hypertension, valve disease or congenital heart disease · classify by PHENOTYPE: HCM, DCM, non-dilated LV cardiomyopathy (NDLVC — new 2023 category"+A+"), ARVC, RCM · then look for a genetic or acquired cause"+V},
+  {t:"DCM criteria (lecture)",sub:"LV dilatation: LVEDD >58 mm men, >52 mm women · LVEDVi ≥75 mL/m² men, ≥62 mL/m² women · plus global systolic dysfunction (LVEF <50%) not explained by abnormal loading or CAD"},
+  {t:"DCM causes",sub:"GENETIC 30–40% (mostly autosomal dominant, incomplete penetrance): sarcomeric TTN (commonest), MYH7, TNNT2 · nuclear LMNA, RBM20 · desmosomal DSP, PKP2 · channel SCN5A · ACQUIRED: myocarditis (viral, immune), ALCOHOL, chemotherapy (anthracyclines, trastuzumab), tachycardia-induced, peripartum, endocrine, nutritional · MODIFIERS that unmask a genetic DCM: pregnancy, hypertension, alcohol, toxins"},
+  {t:"HCM",sub:"LV wall ≥15 mm in any segment (≥13 mm in first-degree relatives) not explained by loading · sarcomeric genes MYH7 / MYBPC3 · septal (asymmetric, commonest), apical, concentric, mid-ventricular forms · prevalence about 1 in 500 (newer screening ≈1 in 200)"+V+W},
+  {t:"ARVC / ACM",sub:"Fibro-fatty replacement of myocardium (RV, LV or both) · desmosomal genes (PKP2 most common) · young athletes · VT with LBBB morphology, epsilon wave, T inversion V1–V3 · diagnosis in Italy with the PADOVA criteria (major/minor: structure-function on CMR, tissue, ECG repolarisation and depolarisation, arrhythmias, family history/genetics)"},
+  {t:"RCM / infiltrative",sub:"Restrictive filling with normal or small cavities and biatrial enlargement · AMYLOIDOSIS (AL light-chain vs ATTR wild-type or hereditary), sarcoid, haemochromatosis, Fabry, endomyocardial fibrosis"}]},
+
+ {t:"2 · Presentation & red flags",color:C.cl,c:[
+  {t:"Heart-failure picture",sub:"Progressive dyspnoea, orthopnoea, oedema, fatigue · raised JVP, crackles, S3, functional MR murmur · tachycardia, low-normal BP"},
+  {t:"Arrhythmic picture",sub:"Palpitations, (exertional) syncope, aborted SCD — think ARVC or HCM in a young athlete, LMNA DCM if conduction disease"},
+  {t:"Red flags for amyloid (ATTR)",sub:"Elderly man, HFpEF with thick walls but LOW ECG voltage (voltage–mass discordance), bilateral carpal tunnel, lumbar canal stenosis, biceps tendon rupture, low-flow aortic stenosis, intolerance of BB/ACEi, raised troponin persistently"},
+  {t:"HCM features",sub:"Exertional dyspnoea/angina, syncope; harsh ejection systolic murmur that INCREASES with Valsalva/standing (↓ preload) and decreases with squatting · SAM of the mitral valve → MR"},
+  {t:"Family history",sub:"Ask about SCD <50 y, DCM, ICD/pacemaker in relatives — mandatory 3-generation pedigree"}]},
+
+ {t:"3 · Work-up (least → most invasive)",color:C.dx,c:[
+  K("Ordered tests",null,
+   ["History + 3-generation family history → exam","Labs: NT-proBNP, troponin, renal function, electrolytes, TSH, iron studies (haemochromatosis), CK, HIV/serology when suggested; free light chains + serum/urine immunofixation if amyloid suspected","ECG: LBBB, AF, Q waves, low voltage, epsilon wave, T inversion, AV block (LMNA, sarcoid)","ECHO: chamber size, LVEF, wall thickness, LVOT gradient (rest + Valsalva/exercise), diastology, valves, RV","CARDIAC MRI: now the gold standard for tissue characterisation — LGE pattern (mid-wall in DCM, patchy in HCM, diffuse subendocardial in amyloid), oedema in myocarditis","Holter 24–48 h: AF, NSVT, PVC burden → SCD risk","Coronary assessment: CCTA if low–intermediate CAD probability; invasive angiography ONLY if high pre-test probability AND ischaemia","Bone scintigraphy (99mTc-DPD/PYP) for ATTR — only after excluding a monoclonal protein","GENETIC testing (index case, then cascade screening of relatives)","Endomyocardial biopsy if myocarditis/infiltration and result changes treatment"],null,
+   ["Coronary disease must be excluded before calling it 'cardiomyopathy'"+V]),
+  K("Amyloid algorithm (ESC)",null,
+   ["Suspicion: wall ≥12 mm + red flag","Step 1: serum free light chains + serum AND urine immunofixation","No monoclonal protein + bone scan Perugini grade 2–3 → ATTR-CM diagnosed non-invasively → TTR gene test (hereditary vs wild-type)","Monoclonal protein present → haematology, TISSUE biopsy (AL is a haematological emergency)"],null,
+   ["A positive bone scan does NOT exclude AL if a monoclonal protein is present"+V+A])]},
+
+ {t:"4 · DCM / HFrEF treatment",color:C.tx,c:[
+  {t:"Acute decompensation",sub:"Sit up, O2 if SpO2 <90%, IV loop diuretic (furosemide 20–40 mg IV, or ≥ home oral dose IV), vasodilator if hypertensive · inotropes (dobutamine) or mechanical support only in low output/cardiogenic shock · NIV/CPAP for pulmonary oedema with distress"+A+V},
+  K("Beta-blocker",null,null,
+   ["Bisoprolol 1.25 → 10 mg OD · carvedilol 3.125 → 25 mg BID · metoprolol succinate 12.5/25 → 200 mg OD · nebivolol (≥70 y) — start low, double every ≥2 weeks"+A],
+   ["SE: bradycardia, AV block, hypotension, fatigue, transient worsening of congestion on start/up-titration, bronchospasm (avoid non-selective in asthma), masks hypoglycaemia"+V]),
+  K("ARNI (or ACEi/ARB)",null,null,
+   ["Sacubitril/valsartan 24/26 → 97/103 mg BID; stop ACEi ≥36 h before starting · ramipril 2.5 → 5 mg BID, enalapril 2.5 → 10–20 mg BID · ARB (candesartan, valsartan) if ACEi intolerant"+A],
+   ["SE: hypotension, hyperkalaemia, rising creatinine, ANGIOEDEMA (ACEi, ARNI — never combine ACEi + ARNI), dry cough (ACEi) · CI: pregnancy, bilateral renal artery stenosis, previous angioedema"+V]),
+  K("MRA",null,null,
+   ["Spironolactone 25 → 50 mg OD or eplerenone 25 → 50 mg OD if K+ ≤5.0 and eGFR >30"+A],
+   ["SE: HYPERKALAEMIA, worsening renal function; gynaecomastia/breast pain (spironolactone → switch to eplerenone)"+V]),
+  K("SGLT2 inhibitor",null,null,
+   ["Dapagliflozin 10 mg OD or empagliflozin 10 mg OD — regardless of diabetes"+A],
+   ["SE: genital mycotic infection, volume depletion, early small eGFR dip, rare EUGLYCAEMIC ketoacidosis (stop before surgery/acute illness)"+V]),
+  {t:"Start all 4 pillars early",sub:"ESC 2023 focused update: start the four classes quickly (in-hospital or within weeks) at low dose rather than fully titrating one drug before the next"+V},
+  K("Add-ons",null,
+   ["CRT: LVEF ≤35%, sinus rhythm, LBBB with QRS ≥150 ms (I), 130–149 ms (IIa) despite OMT","Ivabradine: sinus rhythm ≥70 bpm despite max BB","Vericiguat (sGC stimulator) 2.5 → 10 mg OD: LVEF <45% after a recent worsening HF event · SE hypotension, anaemia; CI with nitrates/PDE5 inhibitors","Iron: IV ferric carboxymaltose if ferritin <100 or 100–299 with TSAT <20%","Diuretics for congestion (furosemide) — SE hypokalaemia, hyponatraemia, renal impairment, gout, ototoxicity at high IV doses","Digoxin for AF rate control in HFrEF"],
+   ["Notes list OMECAMTIV MECARBIL as an add-on — it is NOT approved (EMA/FDA); investigational only"+W+V]),
+  K("Sudden death prevention in DCM",null,
+   ["Primary-prevention ICD: LVEF ≤35% despite ≥3 months OMT, NYHA II–III, expected survival >1 y","ESC 2023: consider ICD at HIGHER LVEF when genotype/substrate is high risk — LMNA (use LMNA risk score), FLNC truncating, RBM20, DSP; extensive LGE, unexplained syncope, NSVT, inducible VT","Secondary prevention ICD after VF/haemodynamically unstable VT","Wearable defibrillator as a bridge (e.g. early post-myocarditis)"],null,
+   ["Alcohol DCM: total ABSTINENCE can recover LVEF — reassess before ICD"+A]),
+  {t:"Case 1 (lecture)",sub:"55-y man, alcohol + hyperlipidaemia, 3 months dyspnoea and leg oedema, HR 105, SpO2 92%, S3 → acute HF: IV diuretic, then 4 pillars; echo DCM; exclude CAD (CCTA/angio by pre-test probability); stop alcohol; AF → anticoagulate (CHA2DS2-VA) + rate control; LBBB → CRT if LVEF ≤35% after OMT"}]},
+
+ {t:"5 · HCM",color:C.hcm,c:[
+  {t:"Obstruction",sub:"LVOTO = gradient ≥30 mmHg (rest or provoked); ≥50 mmHg = haemodynamically significant, threshold for septal reduction · provoke with Valsalva, standing, exercise echo"+V},
+  {t:"Prognosis",sub:"Obstruction is associated with MORE symptoms, HF progression and higher SCD risk — notes say obstructive HCM has a 'better prognosis': INCORRECT"+W+V},
+  K("Obstructive HCM — drugs",null,
+   ["1st line: non-vasodilating BETA-BLOCKER titrated to max (or verapamil/diltiazem if BB not tolerated)","2nd line (ESC 2023, both IIa): MAVACAMTEN (cardiac myosin inhibitor) OR DISOPYRAMIDE added to BB","Avoid: vasodilators (nitrates, dihydropyridines, ACEi), high-dose diuretics, digoxin — they worsen the gradient; treat dehydration with fluids"],
+   ["Notes: 'mavacamten now preferred over disopyramide in ESC' — ESC 2023 lists both as second-line options (Vera: both IIa); not a ranked preference"+W]),
+  K("Mavacamten",null,null,
+   ["2.5–15 mg OD titrated on echo LVOT gradient and LVEF"+A],
+   ["Start only if LVEF ≥55%; INTERRUPT if LVEF <50% (risk of systolic HF) · serial ECHO mandatory · interactions: CYP2C19 and CYP3A4 inhibitors/inducers · teratogenic — contraception (reduces hormonal contraceptive efficacy) · avoid combining with disopyramide or BB + verapamil/diltiazem"+V]),
+  K("Disopyramide",null,null,
+   ["Class Ia antiarrhythmic with negative inotropy; give with BB/AV-nodal blocker (can accelerate AV conduction in AF)"+A],
+   ["SE: anticholinergic (dry mouth, urinary retention — avoid in prostatism, glaucoma), QT prolongation/torsades"+A]),
+  {t:"Septal reduction therapy",sub:"Gradient ≥50 mmHg + NYHA III–IV despite max drugs: surgical MYECTOMY (preferred if concomitant valve/papillary disease) or ALCOHOL SEPTAL ABLATION in experienced centres · mavacamten reduces the need for SRT"},
+  K("SCD risk & ICD",null,
+   ["Risk factors: maximal wall thickness ≥30 mm, unexplained syncope, NSVT on Holter (risk mainly ≤30 y), family history of SCD, LA size, LVOT gradient, age","Modifiers: extensive LGE (≥15%), apical aneurysm, LVEF <50%","HCM Risk-SCD 5-year: ≥6% → ICD should be considered; 4–<6% → may be considered (shared decision); <4% → generally not, unless modifiers","Secondary prevention ICD after cardiac arrest/sustained VT"],null,null),
+  {t:"Lifestyle & family",sub:"AF → anticoagulate REGARDLESS of CHA2DS2-VA · cascade genetic screening · individualised sport advice (ESC 2023 allows more participation in low-risk patients)"+A}]},
+
+ {t:"6 · ARVC / ACM",color:C.arvc,c:[
+  {t:"Case 2 (lecture)",sub:"17-y male, uncle died suddenly, resuscitated cardiac arrest playing basketball · ECG: T inversion in almost all leads, EPSILON wave, normal QT, no Brugada · Holter: NSVT with LBBB morphology (RV origin) · CMR: RV dilatation, LGE · PKP2 variant → ACM by Padova criteria"},
+  K("Management",null,
+   ["ICD — secondary prevention (aborted SCD) · S-ICD option if no pacing need","Stop competitive and high-intensity sport (exercise accelerates disease)","Beta-blocker; amiodarone/sotalol for VT; catheter ablation for recurrent VT","HF therapy if ventricular dysfunction","Cascade family screening"],
+   ["Amiodarone SE: thyroid (hypo/hyper), pulmonary fibrosis, liver toxicity, photosensitivity, corneal deposits, QT, bradycardia · sotalol: QT/torsades, bradycardia"+A])]},
+
+ {t:"7 · Cardiac amyloidosis",color:C.amy,c:[
+  {t:"AL vs ATTR",sub:"AL: plasma-cell clone → light chains; rapid, multi-organ (kidney nephrotic, nerve, macroglossia) → chemotherapy (daratumumab-based) by haematology · ATTR: wild-type (elderly men) or hereditary (e.g. Val122Ile, Val30Met) → TTR-directed therapy"},
+  K("ATTR-CM therapy (2025)",null,null,
+   ["TAFAMIDIS 61 mg OD — TTR stabiliser (ATTR-ACT: ↓ mortality, ↓ CV hospitalisation)","ACORAMIDIS — TTR stabiliser, approved for ATTR-CM (EMA/FDA)"+A,"VUTRISIRAN — siRNA silencer, approved for ATTR-CM (HELIOS-B) and hATTR polyneuropathy"+A,"Diuretics for congestion; avoid digoxin/non-DHP CCB (bind amyloid), poor BB tolerance; anticoagulate AF regardless of score"],
+   ["Notes list PATISIRAN as a cardiomyopathy treatment that 'decreases existing deposits' — patisiran is approved only for hATTR POLYNEUROPATHY; deposit regression is not established"+W+V,"Silencers (vutrisiran, patisiran) lower vitamin A → supplement; patisiran infusion reactions"+V])]},
+
+ {t:"8 · Syllabus fit & cross-links",color:C.syl,c:[
+  {t:"Syllabus (6th year)",sub:"'How to treat: cardiomyopathy' — notes cover classification, work-up, HCM/ACM/amyloid well · added †: drug doses and side effects of every HF drug, NDLVC, amyloid algorithm details, newer ATTR drugs"},
+  {t:"Related maps",sub:"Dyspnea (acute HF) · Syncope (HCM, ARVC) · Hypertension · Anticoagulants map + flowchart (AF in cardiomyopathy) · Edema"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

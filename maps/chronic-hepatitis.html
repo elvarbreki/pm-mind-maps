@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronic hepatitis — mind map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chronic hepatitis: old & new drugs</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search hepatitis…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Dec 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={bur:"#2f5fa8",hcv:"#5b4bc4",hbv:"#a83279",hdv:"#2b7a8c",masl:"#c0262d",pbc:"#1f8a70",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"CHRONIC HEPATITIS — OLD & NEW DRUGS",sub:"Lecture 10 Dec 2025 (Ronca) · 6th-year 'How to treat: chronic hepatitis' (old drugs, new drugs, side effects, costs, limits) · EASL HCV 2020, EASL HBV 2025, EASL-EASD-EASO MASLD 2024 · HBV and HDV were NOT in the lecture — added † because the syllabus asks for chronic hepatitis therapy",c:[
+
+ {t:"1 · Burden & big picture",color:C.bur,c:[
+  {t:"Global burden",sub:"Viral hepatitis (HBV ~30%, HCV ~26% of cirrhosis DALYs) + alcohol (~24%) = >79% of cirrhosis burden · MASLD is the fast-growing cause (≈1/3 of adults) · prevention: HBV vaccination, antivirals, alcohol reduction"},
+  {t:"Why treat",sub:"Prevent cirrhosis, decompensation, HCC, death and extra-hepatic disease · SVR in HCV = cure; fibrosis and even CIRRHOSIS can regress after removing the cause (HCV cure, abstinence)"},
+  {t:"Limits & costs",sub:"DAAs were very expensive at launch (now cheaper, generics) · GLP-1 drugs costly and weight regain on stopping · drug development in liver disease relies on surrogate endpoints (biopsy, ALP) and accelerated/conditional approvals that may be withdrawn (e.g. obeticholic acid for PBC withdrawn in the EU 2024)"+A}]},
+
+ {t:"2 · Hepatitis C",color:C.hcv,c:[
+  K("Diagnosis",null,
+   ["Anti-HCV antibody → HCV RNA (or core antigen) confirms active infection","Fibrosis staging non-invasively: FIB-4, transient elastography (FibroScan) — cirrhosis changes duration only for some regimens and mandates HCC surveillance","Before treatment: HBsAg/anti-HBc (HBV reactivation risk), HIV, drug–drug interaction check, pregnancy test"],null,
+   ["Every patient with HCV RNA+ should be treated (EASL 2020)"+V+A]),
+  K("OLD drugs: peg-IFN-α + ribavirin",null,null,
+   ["Pegylated interferon-α SC weekly (immunomodulatory, antiviral) + ribavirin (guanosine analogue) 24–48 weeks; SVR only ~40–50% in genotype 1"],
+   ["Peg-IFN: flu-like syndrome, fatigue, DEPRESSION/suicidality, cytopenias, thyroiditis, autoimmune flares, retinopathy · CI decompensated cirrhosis, severe psychiatric disease, autoimmune disease, pregnancy","Ribavirin: HAEMOLYTIC ANAEMIA, TERATOGENIC (contraception 6 months both partners), cough, rash, gout"+V]),
+  K("NEW drugs: DAAs (since ~2014)",null,null,
+   ["Targets: NS3/4A PROTEASE inhibitors (-previr: glecaprevir, voxilaprevir, grazoprevir) · NS5A inhibitors (-asvir: velpatasvir, pibrentasvir, ledipasvir) · NS5B POLYMERASE inhibitors (-buvir: sofosbuvir, nucleotide analogue)","Pangenotypic: SOFOSBUVIR/VELPATASVIR 400/100 mg OD × 12 weeks · GLECAPREVIR/PIBRENTASVIR 300/120 mg (3 tabs OD with food) × 8 weeks — including compensated cirrhosis in treatment-naive patients","Retreatment: sofosbuvir/velpatasvir/voxilaprevir × 12 weeks","SVR12 (undetectable RNA 12 weeks after end of therapy) >95%"],
+   ["Notes: 'NS5A and NS5B are proteases' — WRONG: the protease is NS3/4A; NS5A is a replication-complex protein; NS5B is the RNA polymerase"+W+V,"Notes: 'cirrhotic patients need 24 weeks' — OUTDATED: pangenotypic regimens are 8–12 weeks in compensated cirrhosis"+W+V]),
+  K("DAA side effects & limits",null,null,null,
+   ["Generally well tolerated: headache, fatigue, nausea","SOFOSBUVIR + AMIODARONE → severe BRADYCARDIA (contraindicated)","Protease inhibitors (glecaprevir, voxilaprevir) CONTRAINDICATED in decompensated cirrhosis (Child-Pugh B/C) — use sofosbuvir/velpatasvir ± ribavirin","HBV REACTIVATION in HBsAg+ patients (monitor/prophylaxis)","Interactions: statins, amiodarone, antiepileptics/rifampicin (inducers ↓ levels), PPIs (velpatasvir absorption), ethinylestradiol with glecaprevir/pibrentasvir"+V]),
+  {t:"After SVR",sub:"No cirrhosis → discharge · cirrhosis/advanced fibrosis → HCC ultrasound every 6 months for life (risk persists) · reinfection possible (PWID counselling)"+A}]},
+
+ {t:"3 · Hepatitis B †",color:C.hbv,c:[
+  {t:"Serology",sub:"HBsAg >6 months = chronic · anti-HBc IgM acute · HBeAg/anti-HBe phase · HBV DNA, ALT, fibrosis (elastography) · test HDV (anti-HDV) in every HBsAg+ patient · anti-HBs alone = vaccinated"+A},
+  {t:"Phases",sub:"HBeAg+ infection (high DNA, normal ALT) → HBeAg+ hepatitis → HBeAg– infection (low DNA, normal ALT, 'inactive carrier') → HBeAg– hepatitis → HBsAg loss (functional cure)"+A},
+  K("Who to treat (EASL 2025)",null,
+   ["EASL indications (summary): cirrhosis with any detectable DNA; HBV DNA >2,000 IU/mL with elevated ALT and/or ≥moderate fibrosis; family history of HCC/cirrhosis or extrahepatic manifestations; may be considered in HBeAg+ infection with high viraemia, especially >30 y","Prophylaxis before immunosuppression/chemo/rituximab in HBsAg+ (and anti-HBc+ high-risk)","Pregnancy: TDF from about week 24–32 if HBV DNA >200,000 IU/mL to prevent vertical transmission + baby HBIG + vaccine at birth"],null,
+   ["Decision uses DNA + ALT + fibrosis + context, not one number"+V+A]),
+  K("Drugs",null,null,
+   ["First line, high barrier, long-term: ENTECAVIR 0.5 mg OD (1 mg if lamivudine-exposed/decompensated) · TENOFOVIR DISOPROXIL (TDF) 245 mg OD · TENOFOVIR ALAFENAMIDE (TAF) 25 mg OD","Peg-IFN-α 48 weeks: finite, for selected HBeAg+ with high ALT, low DNA, no cirrhosis","OLD: lamivudine, adefovir, telbivudine — low barrier → resistance, no longer first line"],
+   ["TDF: proximal tubulopathy/Fanconi, ↓eGFR, ↓bone mineral density → prefer TAF or entecavir in CKD/osteoporosis/age >60","Entecavir: rare lactic acidosis (decompensated), avoid if lamivudine resistance","Stopping NAs → hepatitis flare (only under specialist follow-up)","Doses adjusted for eGFR (TDF, entecavir)"+V+A])]},
+
+ {t:"4 · Hepatitis D †",color:C.hdv,c:[
+  K("HDV",null,null,
+   ["Defective virus needing HBsAg · most severe viral hepatitis (fast cirrhosis, HCC)","BULEVIRTIDE 2 mg SC daily (entry inhibitor of NTCP; EMA-authorised) ± peg-IFN","Treat underlying HBV with NA if indicated"],
+   ["Bulevirtide: raised bile acids (asymptomatic), injection-site reactions"+A])]},
+
+ {t:"5 · MASLD / MASH",color:C.masl,c:[
+  {t:"Definition",sub:"Steatotic liver + ≥1 cardiometabolic risk factor, no harmful alcohol · spectrum steatosis → MASH → fibrosis → cirrhosis → HCC · fibrosis stage drives prognosis · case-finding with FIB-4 then elastography"+V},
+  K("Lifestyle (first line)",null,null,
+   ["Weight loss: ≥5% ↓ steatosis, 7–10% resolves MASH, ≥10% can improve fibrosis","Exercise: aerobic 150–300 min/week moderate or 75–150 min/week vigorous + resistance training","Mediterranean diet, no alcohol, avoid sugary drinks/ultra-processed food","Treat diabetes, dyslipidaemia (statins are SAFE), hypertension · bariatric surgery when indicated"],null),
+  K("Resmetirom",null,null,
+   ["Oral liver-directed THR-β agonist, once daily (80 mg <100 kg, 100 mg ≥100 kg) + diet/exercise · non-cirrhotic MASH with F2–F3 fibrosis (not F4); elastography ~8–15 kPa used for selection; biopsy not required","MAESTRO-NASH: MASH resolution ~26–30% vs 10%, fibrosis improvement ~25% vs 14%"],
+   ["Notes: 'approved end of 2023' — FDA approval March 2024; EU conditional authorisation 18 Aug 2025"+W+V,"Notes: 'no contraindications or monitoring' — WRONG: diarrhoea and nausea (common, early), pruritus, gallbladder events, hepatotoxicity; CYP2C8 interactions (avoid strong inhibitors e.g. gemfibrozil; reduce dose with clopidogrel); raises statin levels → cap statin doses"+W+V]),
+  K("Incretins",null,null,
+   ["SEMAGLUTIDE 2.4 mg SC weekly — FDA accelerated approval for non-cirrhotic MASH F2–F3 (Aug 2025, ESSENCE)"+U,"Tirzepatide (GLP-1/GIP), survodutide (GLP-1/glucagon, up to ~50% fibrosis improvement) — trials"],
+   ["GLP-1 RA SE: nausea, vomiting, diarrhoea, gallstones, pancreatitis, loss of lean mass, weight regain on stopping · CI personal/family MTC/MEN2, pregnancy"+A]),
+  {t:"Pipeline (lecture)",sub:"FGF21 analogue EFRUXIFERMIN (phase 2: high MASH resolution, fibrosis regression) · pan-PPAR LANIFIBRANOR (~40% fibrosis improvement) · triple agonists · none approved"}]},
+
+ {t:"6 · PBC (lecture extra)",color:C.pbc,c:[
+  K("PBC second line",null,null,
+   ["1st line UDCA 13–15 mg/kg/day","2nd line (inadequate ALP response): PPAR agonists SELADELPAR (PPAR-δ) and ELAFIBRANOR (PPAR-α/δ) — approved on ALP surrogate endpoint","Obeticholic acid: EU authorisation revoked 2024 (confirmatory trial failed)"+A],
+   ["UDCA: diarrhoea, weight gain · elafibranor: abdominal pain, myalgia/CK rise, avoid in pregnancy · seladelpar: abdominal pain, nausea · OCA: PRURITUS, decompensation in cirrhosis"+A])]},
+
+ {t:"7 · Syllabus fit & cross-links",color:C.syl,c:[
+  {t:"Syllabus (6th year)",sub:"Old vs new drugs, side effects, costs, limits — the HCV and MASH parts are covered; HBV/HDV are missing from the lecture and added † from EASL 2025 · expect: 'patient with HCV on amiodarone', 'HBsAg+ before rituximab', 'pregnant HBV carrier'"},
+  {t:"Related maps",sub:"Jaundice · Liver & pancreas focal lesions (HCC surveillance) · Ascites · Obesity (GLP-1) · Transplantation"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>
