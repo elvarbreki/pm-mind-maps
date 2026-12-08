@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surgery vs non-surgical procedures — mind map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Surgery vs non-surgical procedures</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search procedures…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Dec 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={pri:"#2f5fa8",per:"#5b4bc4",endo:"#a83279",mis:"#2b7a8c",cho:"#c0262d",org:"#1f8a70",em:"#c77d0a",fut:"#0f7a4a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"SURGERY vs NON-SURGICAL PROCEDURES",sub:"6th-year 'How to treat: Surgery vs non-surgical procedures' · Cozzaglio 'Minimally invasive therapies — surgical vs non-surgical, when and why' + PM_3P notes + Ferrillo 'Interventional radiology perspective' · three routes to the same target: PERCUTANEOUS (IR) · ENDOSCOPIC · SURGICAL (open → laparoscopic/robotic) · choose by patient, disease, target organ, local expertise — they are complementary, not rivals",c:[
+
+ {t:"1 · Principles",color:C.pri,c:[
+  {t:"Minimally invasive therapy",sub:"Reach the target through NATURAL ORIFICES (GI, genito-urinary tract, airways, vessels) or tiny incisions → less surgical trauma for the same goal · 'do the common things in an uncommon way' (Cozzaglio)"},
+  {t:"Advantages",sub:"Less tissue damage, pain, bleeding and metabolic/inflammatory stress response · fewer minor complications (hyperglycaemia, pneumonia, UTI), fewer wound infections and INCISIONAL HERNIAS, fewer adhesions, smaller scars · faster recovery, shorter stay, fewer lost working days · possible in elderly/critical patients · early and late results comparable or better than open in many fields"},
+  {t:"Disadvantages / limits",sub:"Technology-dependent, high expertise, HIGH COST (devices, staff) · PATIENT (anatomy hard to navigate) · TARGET organ unreachable · DISEASE (large, awkward position, many organs involved) · need an expert OPEN surgeon available for failure or complications · IR/endoscopy: more REINTERVENTIONS or local recurrence than the surgical comparator in several fields"+V},
+  {t:"Fields of application",sub:"Diagnosis (biopsy) · prevention (treat precancerous lesions) · treatment — elective, urgent, of SURGICAL COMPLICATIONS · palliation (symptoms)"},
+  {t:"Head-to-head (Ferrillo)",sub:"SURGERY: open/laparoscopic access, mostly general anaesthesia, direct vision, recovery days–weeks, DURABLE/DEFINITIVE, full pathology · IR: needle/catheter, local ± sedation, IMAGING guidance, recovery hours–days, less invasive but more re-interventions"}]},
+
+ {t:"2 · Percutaneous (interventional radiology)",color:C.per,c:[
+  {t:"Characteristics",sub:"Imaging guidance (fluoroscopy, CT, US, MRI, contrast), dedicated devices, IMMEDIATE check of the result · interventional radiologists, neuroradiologists, interventional cardiologists"},
+  {t:"Non-oncological",sub:"DRAINAGE of fluid/abscess · HAEMOSTASIS by embolisation · stone treatment · balloon/stent of vascular, biliary, urinary stenoses · valve/structural heart procedures · portosystemic shunt (TIPS) · OSTOMIES: gastrostomy, jejunostomy, NEPHROSTOMY, cystostomy"},
+  {t:"Oncological",sub:"Biopsy of deep organs · EMBOLISATION · CHEMOembolisation (TACE: ischaemia + local drug) · RADIOembolisation (TARE, Y-90) · THERMAL ABLATION (RFA, microwave, cryo, laser) · ELECTROCHEMOTHERAPY (electric pulses make membranes permeable to the drug) · intra-arterial INFUSION / isolated PERFUSION (liver, limbs)"},
+  K("Typical complications",null,null,null,["Bleeding, infection, non-target embolisation, post-embolisation syndrome (pain, fever, nausea), contrast nephropathy/allergy, radiation exposure, pneumothorax after lung/liver biopsy"+A])]},
+
+ {t:"3 · Endoscopic",color:C.endo,c:[
+  {t:"Characteristics",sub:"Natural orifices, optical fibres → thin devices · video magnification · combined with X-ray (early check), vital dyes (guide biopsies), endoluminal ultrasound (EUS/EBUS: deep organs like pancreas, mediastinal nodes, trans-wall biopsy)"},
+  {t:"Uses",sub:"Biopsy · stones (bile duct, urinary) · dilation/stent of airway, GI, biliary, urinary strictures · GI BLEEDING (clips, thermal, adrenaline as adjunct, bands) · FISTULAE and post-op leaks (stent, glue, clip) · PEG/gastro-jejunostomy · resection of precancerous/superficial cancers (EMR, ESD) · drainage of abscess/cysts (EUS) · endoscopic obesity treatment"},
+  K("Typical complications",null,null,null,["Perforation, bleeding (after polypectomy/EMR/ESD), post-ERCP PANCREATITIS, cholangitis, sedation-related hypoxia, aspiration"+A])]},
+
+ {t:"4 · Minimally invasive surgery",color:C.mis,c:[
+  {t:"Types",sub:"Laparoscopy (VLS) · thoracoscopy (VATS) · ROBOTIC · arthroscopy · hysteroscopy and cystoscopy (no incision) · names come from the Greek organ name"},
+  {t:"Technique",sub:"Trocars (ports) → working space by gas insufflation (pneumoperitoneum) or lung collapse (thorax) → camera + instruments; specimen extracted through a port site · single-incision (umbilical) surgery is one variant, not the general goal"+W},
+  {t:"Insufflation gas",sub:"CO₂ standard (non-flammable, rapidly absorbed) · notes 'NO' = nitrous oxide N₂O (combustible with diathermy — rarely used) · HELIUM: poorly soluble → more serious gas EMBOLISM — not routine"+W+V},
+  K("Physiology of pneumoperitoneum",null,["Pressure usually 12–15 mmHg — EAES: lowest pressure giving an adequate view (often <12)"],null,
+   ["Hypercapnia/respiratory acidosis · ↑ SVR and sympathetic tone · ↓ venous return and cardiac output · ↑ airway pressure, ↓ FRC · vagal BRADYCARDIA on peritoneal stretch · less systemic inflammation, immunosuppression and coagulation activation than laparotomy"+V]),
+  K("Indications (VLS)",null,null,
+   ["Standard: diagnostic laparoscopy, cholecystectomy, appendectomy, antireflux surgery, Heller myotomy, colectomy, splenectomy, BARIATRIC surgery, inguinal/incisional hernia","Selected: oesophagectomy, gastrectomy, hepatectomy, pancreatectomy","Colorectal (benign, IBD, diverticular, cancer), VATS lung resection, robotic surgery expanding","Guidelines: laparoscopy as standard of care — look for reasons to go OPEN, not for good laparoscopy candidates"],null),
+  K("Contraindications (now mostly relative)",null,null,null,
+   ["Old 'absolute' → now relative: elderly/high risk, multiple previous operations, complex surgery, comorbidity","Relative: haemodynamic instability, severe cardiac or pulmonary disease (CO₂, ↓ venous return), raised ICP, very large mass, dense adhesions, bowel obstruction or haemoperitoneum preventing a working space/view"+V]),
+  K("Complications",null,null,null,
+   ["Gas EMBOLISM (→ desufflate, stabilise), subcutaneous emphysema, capnothorax/pneumothorax, trocar injury to vessels/bowel, port-site bleeding or HERNIA, shoulder-tip pain, positioning injuries (pressure sores, nerve compression)"+V])]},
+
+ {t:"5 · Choosing between options",color:C.cho,c:[
+  {t:"Criteria",sub:"PATIENT (fitness, comorbidity, frailty, wishes e.g. fertility/uterus preservation) · DISEASE (size, number, site, need for pathology/margins, benign vs malignant) · ORGAN function (liver reserve, kidney function) · URGENCY and haemodynamic stability · LOCAL EXPERTISE and 24-h rescue · cost and access"},
+  {t:"Who decides",sub:"Multidisciplinary team: surgeon, interventional radiologist, endoscopist, oncologist, anaesthetist, nuclear medicine — patient involved in shared decision-making"},
+  K("Operator expertise & volume †",null,null,
+   ["Hospital volume ↔ operative mortality for complex surgery: very-low vs very-high-volume hospitals — pancreatic resection 16.3% vs 3.8%; >5% difference for oesophagectomy and pneumonectomy; <2% for colectomy, lobectomy, nephrectomy (Birkmeyer, NEJM 2002)","→ CENTRALISATION of complex procedures (oesophagectomy, pancreatectomy, complex liver surgery) in high-volume centres","Learning curves are operator- and procedure-specific → credentialing by audited outcomes, not volume alone","Part of the benefit = 'failure to rescue' capability (ICU, IR, endoscopy 24/7)","Downsides: travel, delays, unequal access (developed vs developing, big vs small, private vs public)"],
+   ["Not in the lecture notes — added (Vera/PubMed)"])]},
+
+ {t:"6 · Elective: surgery vs IR by organ",color:C.org,c:[
+  K("Uterine fibroids",null,null,
+   ["Surgery: hysterectomy (definitive) or myomectomy (keeps uterus, fertility) · IR: UTERINE ARTERY EMBOLISATION (keeps uterus, short stay)","FEMME (NEJM 2020, n=254): myomectomy gave slightly better fibroid quality of life at 2 years; complications 29% vs 24%","EMMY/REST: UAE vs hysterectomy — similar QoL at 10 years, but UAE more reinterventions (EMMY: ~1/3 later hysterectomy)","NICE NG88: consider UAE for fibroids ≥3 cm with heavy menstrual bleeding"],
+   ["UAE avoid: pregnancy, active pelvic infection, suspected malignancy; wish for pregnancy = relative · SE: post-embolisation syndrome, fibroid expulsion, infection, ovarian failure"+V]),
+  K("Small renal mass (cT1a)",null,null,
+   ["PARTIAL NEPHRECTOMY = reference standard for fit patients (lowest recurrence, full pathology)","THERMAL ABLATION (cryo/RFA/MWA) ≤3 cm: older, comorbid, solitary kidney, CKD — fewer complications, preserves function, repeatable; BIOPSY first","Ablation: higher local recurrence, closer imaging follow-up; data mostly observational (EAU)"],null),
+  K("BPH: TURP vs prostate artery embolisation",null,null,
+   ["Abt BMJ 2018 (RCT, n=103): symptom improvement close to TURP (IPSS −9.2 vs −10.8) but non-inferiority NOT shown; TURP far better for flow, residual urine, prostate volume and de-obstruction; fewer adverse events after PAE","EAU: PAE for carefully selected men after counselling (lower efficacy, more retreatment)"],
+   ["TURP SE: retrograde ejaculation, bleeding, TUR syndrome (hyponatraemia), strictures, incontinence · PAE SE: early pain, dysuria, non-target embolisation (bladder, rectum, penis)"+A]),
+  K("Varicocele",null,null,
+   ["Treat infertile men with a CLINICAL varicocele, abnormal semen and no other explanation (EAU) — not subclinical, not normal semen","Microsurgical sub-inguinal ligation: lowest recurrence and hydrocele · venous embolisation: local anaesthesia, both sides via one puncture, good after recurrence"],null),
+  K("HCC ≤3 cm",null,null,
+   ["SURF RCT (JCO 2025, n=302, mostly solitary ≤2 cm): 5-y OS 74.6% surgery vs 70.4% RFA, RFS 42.9 vs 42.7% — surgery NOT superior; serious AEs 3.3% vs 0%","Favour RESECTION: larger/adjacent tumours, near bowel/gallbladder/hilum, good liver function, need for margins/pathology","Favour ABLATION: deep tumour needing major hepatectomy, cirrhosis/portal hypertension, elderly/comorbid, recurrence after surgery","3–5 cm: microwave or combined · >5 cm: resection, TACE · BCLC B: TACE · TARE/downstaging as bridge to transplant"],
+   ["Ablation limits: best ≤3 cm, HEAT-SINK effect near large vessels"]),
+  K("Colorectal liver metastases ≤3 cm",null,null,
+   ["COLLISION (Lancet Oncol 2025, n=300, ≤10 lesions ≤3 cm): thermal ablation non-inferior for OS (HR 1.05), local control non-inferior; adverse events 19% vs 46%; treatment-related deaths 0 vs 3","Only for technically ablatable lesions in experienced MDTs"],null)]},
+
+ {t:"7 · Emergencies: IR before the knife?",color:C.em,c:[
+  K("Upper GI bleeding",null,null,
+   ["Resuscitate (restrictive transfusion) → Glasgow-Blatchford → endoscopy ≤24 h → rebleed: repeat endoscopy → TAE (transcatheter arterial embolisation) → surgery as last resort","After failed endoscopy, TAE vs surgery: more rebleeding but fewer complications, similar mortality (WJES 2019 meta-analysis)","NICE CG141: offer IR to unstable patients who rebleed after endoscopic treatment; urgent surgery if IR not promptly available"],null),
+  K("Lower GI bleeding",null,null,
+   ["Oakland score · ongoing haemodynamically significant bleeding → CT ANGIOGRAPHY first → active blush → superselective TAE → surgery if this fails","Avoid BLIND colectomy (high mortality); localise first"],
+   ["Embolisation SE: bowel ischaemia (low with superselective technique), contrast nephropathy"]),
+  K("Variceal bleeding",null,null,
+   ["TIPS = percutaneous portosystemic shunt, same aim as a surgical shunt without laparotomy (DIVERT: distal splenorenal shunt vs bare TIPS — similar rebleeding/survival, more TIPS reinterventions)","Baveno VII: PRE-EMPTIVE covered TIPS within 72 h (ideally 24 h) if Child C <14 or Child B >7 with active bleeding"],
+   ["TIPS SE: hepatic encephalopathy, liver failure, heart failure (↑ preload), stent dysfunction"+A]),
+  K("Splenic trauma",null,null,
+   ["Contrast CT · STABLE + arterial blush/pseudoaneurysm → ANGIOEMBOLISATION (keeps spleen and immune function; WSES) · UNSTABLE, peritonitis or failed non-operative management → SURGERY/hybrid room","Embolise only with immediate surgical backup"],
+   ["If splenectomy: vaccinate (pneumococcus, meningococcus, Hib) — OPSI risk"+A]),
+  K("High-risk pulmonary embolism",null,null,
+   ["Systemic thrombolysis first · if contraindicated or failed: SURGICAL EMBOLECTOMY (ESC 2019, class I) or CATHETER-DIRECTED therapy (class IIa) · PE response team","New: AHA/ACC 2026 guideline, PRAGUE-26 — ESC update expected 2027"],
+   ["Thrombolysis: major/intracranial bleeding"]),
+  K("Sepsis: source control by drainage",null,null,
+   ["Obstructed INFECTED kidney: urgent nephrostomy OR ureteric stent (EAU, strong) + antibiotics; stone later","Acute cholangitis: ERCP first; PTBD if ERCP fails/not feasible (Tokyo 2018)","Abscess/post-op collection (e.g. after Whipple): PERCUTANEOUS DRAIN under local anaesthesia — bridge or alternative to re-laparotomy","Lecture cases: cirrhotic with gastric ulcer rebleeding after 2 endoscopies; 87-y woman with acute abdomen; post-cystectomy ileal-conduit sepsis; fever 5 days after Whipple"],null),
+  {t:"Conclusion (lecture)",sub:"In emergencies IR is often the first approach — but only in a patient stable enough for imaging; unstable trauma, peritonitis and failed IR go to surgery · lecture slide says IR 'almost always preferred' — an overstatement"+W}]},
+
+ {t:"8 · Consequences & future",color:C.fut,c:[
+  {t:"Consequences",sub:"Super-specialised units and dedicated staff/rooms · multidisciplinary teams · higher costs · centralisation in expert centres · widening gaps (developed vs developing countries, big vs small, private vs public hospitals) · new postgraduate training"},
+  {t:"Future",sub:"Miniaturisation, 3-D view, combined devices (endoscopy + CT/MRI + dyes), ROBOTICS (surgery and IR: endovascular robots, needle-guidance, tele-intervention), intra-operative functional feedback, AI (planning/digital twins, computer vision, training, prediction) · MRI-guided procedures: focused ultrasound (fibroids, bone metastases), prostate focal therapy, targeted biopsy"}]},
+
+ {t:"9 · Syllabus fit & cross-links",color:C.syl,c:[
+  {t:"Syllabus (6th year)",sub:"Non-surgical alternatives ✓ · pros and cons ✓ · criteria for choice ✓ (Ferrillo) · OPERATOR EXPERTISE ↔ OUTCOMES: only mentioned in lectures → volume–outcome data added † · multidisciplinary planning ✓ (also its own syllabus topic)"},
+  {t:"Related maps",sub:"Liver & pancreas (HCC: ablation/TACE/resection) · Kidney & prostate (ablation, PAE, varicocele) · GI bleeding · Ascites (TIPS) · Dyspnoea + anticoagulant flowchart (PE) · Pelvic & perianal pain (fibroids) · Jaundice (cholangitis, PTBD) · Abdominal pain (infected obstructed kidney) · Retroperitoneal (drainage, embolisation)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>
