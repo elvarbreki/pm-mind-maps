@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Syncope (TLOC) — decision flowcharts</title>
+<style>
+:root{--bg:#f6f5f1;--ink:#1f2328;--muted:#6b6f76;--line:#c9c6bd;--card:#fff;--q:#2f5fa8;--a:#0f7a4a;--stop:#c0262d;--warn:#c77d0a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px;line-height:1.45}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 18px}
+h1{font-size:19px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+main{padding:18px;max-width:1500px;margin:0 auto}
+section{display:none}
+section.on{display:block}
+h2{font-size:17px;margin:4px 0 4px}
+.intro{color:var(--muted);margin:0 0 14px;max-width:820px}
+.tree{display:flex;flex-direction:column;align-items:center}
+.node{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 13px;max-width:440px;text-align:center;position:relative}
+.node b{display:block;font-size:13.5px}
+.node small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.q{border-color:var(--q);background:#eef3fb}
+.a{border-color:var(--a);background:#eef8f2}
+.stop{border-color:var(--stop);background:#fcefef}
+.warn{border-color:var(--warn);background:#fdf5e8}
+.v{width:2px;height:18px;background:var(--line)}
+.split{display:flex;gap:18px;align-items:flex-start;justify-content:center;flex-wrap:wrap;width:100%}
+.branch{display:flex;flex-direction:column;align-items:center;flex:1 1 260px;min-width:240px;border-top:2px solid var(--line);padding-top:0}
+.lab{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--bg);padding:2px 8px;border-radius:6px;margin:6px 0 0}
+.lab.y{color:var(--a)}.lab.n{color:var(--stop)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:18px;max-width:900px}
+.box h3{margin:0 0 6px;font-size:14px}
+.box ul{margin:0;padding-left:18px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#ecebe5}
+.src{color:var(--muted);font-size:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+.src a{color:var(--q)}
+.mark{font-size:11px;font-weight:700;padding:0 5px;border-radius:4px;margin-left:4px}
+.mk-w{background:#fde7c7;color:#8a4b00}.mk-a{color:#c2412d}
+@media print{header{position:static}section{display:block!important;page-break-after:always}nav{display:none}}
+.tree{overflow-x:auto;padding-bottom:6px}.split{flex-wrap:nowrap;gap:10px}.branch{min-width:130px;flex:1 1 0}.node{max-width:400px}.node small{font-size:11.5px}</style></head><body><header><h1>Syncope (TLOC) — decision flowcharts</h1><p class="sub">Companion to the syncope mind map · ESC 2018 syncope guideline · <span class="mark mk-a">†</span> = added beyond the notes · <span class="mark mk-w">⚠</span> = the notes say something different</p><nav id="nav"></nav>
+<div class="legend"><span style="--c:var(--q)">question</span><span style="--c:var(--a)">action</span><span style="--c:var(--warn)">caution</span><span style="--c:var(--stop)">stop / urgent</span></div></header><main>
+<section id="tloc" data-t="1 · Was it syncope?"><h2>1 · Transient loss of consciousness (ESC 2018)</h2><p class="intro">TLOC = short, self-limited loss of consciousness with spontaneous full recovery.</p><div class="tree"><div class="node q"><b>Traumatic (head injury)?</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node a"><b>Concussion pathway</b></div></div><div class="branch"><span class="lab n">No</span><div class="v"></div><div class="node q"><b>Features of epilepsy or psychogenic TLOC? Or another cause (intoxication, hypoglycaemia, TIA)?</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node a"><b>Seizure / psychogenic / other pathway</b><small>tongue bite (lateral), prolonged confusion, head turning → seizure</small></div></div><div class="branch"><span class="lab n">No</span><div class="v"></div><div class="node a"><b>SYNCOPE</b><small>transient global cerebral hypoperfusion</small></div></div></div></div></div><div class="v"></div><div class="node a"><b>Initial evaluation for EVERY patient</b><small>history (eyewitness), exam, orthostatic BP (lying → standing 3 min), 12-lead ECG</small></div><div class="v"></div><div class="node q"><b>Diagnosis certain? (e.g. typical vasovagal, OH, arrhythmia on ECG)</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node a"><b>Treat the cause</b></div></div><div class="branch"><span class="lab n">No</span><div class="v"></div><div class="node a"><b>Risk stratify</b><small>tab 2</small></div></div></div></div></section><section id="risk" data-t="2 · ED risk"><h2>2 · Emergency department risk stratification</h2><div class="tree"><div class="node q"><b>Any HIGH-risk feature?</b><small>event: new chest pain, dyspnoea, abdominal pain, headache · during exertion or supine · palpitations right before · ECG: ischaemia, Mobitz II/3rd-degree block, slow AF, VT, long QT, Brugada · severe structural/coronary disease · SBP <90, bradycardia <40, GI bleed, undiagnosed systolic murmur</small></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node stop"><b>Admit / monitored evaluation</b><small>echo, telemetry, EP study, coronary assessment as needed</small></div></div><div class="branch"><span class="lab n">No</span><div class="v"></div><div class="node q"><b>Only LOW-risk features? (prodrome, after pain/fear/standing/meal, young, no heart disease, normal ECG)</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node a"><b>Discharge</b><small>education, triggers, counter-pressure manoeuvres</small></div></div><div class="branch"><span class="lab">Neither</span><div class="v"></div><div class="node warn"><b>ED observation / syncope unit</b><small>expedited work-up</small></div></div></div></div></div></div><div class="box"><h3>Next tests (by suspicion)</h3><ul><li>Carotid sinus massage if >40 y.</li><li>Tilt test: suspected reflex or orthostatic syncope.</li><li>Holter (frequent symptoms) → external loop recorder → IMPLANTABLE loop recorder (recurrent, infrequent, unexplained).</li><li>Echo if structural heart disease suspected; exercise test if exertional.</li></ul></div></section>
+<div class="src"><b>Sources.</b> 2018 ESC syncope guidelines <a href="https://doi.org/10.1093/eurheartj/ehy037">10.1093/eurheartj/ehy037</a> · your syncope map. Checked with VeraHealth (Dec 2026). Study aid only — not for clinical decisions.</div></main>
+<script>
+const secs=[...document.querySelectorAll('section')],nav=document.getElementById('nav');
+function show(id){secs.forEach(s=>s.classList.toggle('on',s.id===id));[...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.id===id));try{history.replaceState(null,'','#'+id)}catch(e){}}
+secs.forEach(s=>{const b=document.createElement('button');b.textContent=s.dataset.t;b.dataset.id=s.id;b.onclick=()=>show(s.id);nav.appendChild(b)});
+let h=(location.hash||'').slice(1);show(secs.some(s=>s.id===h)?h:'tloc');
+</script></body></html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acute asthma & oxygen — decision flowcharts</title>
+<style>
+:root{--bg:#f6f5f1;--ink:#1f2328;--muted:#6b6f76;--line:#c9c6bd;--card:#fff;--q:#2f5fa8;--a:#0f7a4a;--stop:#c0262d;--warn:#c77d0a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px;line-height:1.45}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 18px}
+h1{font-size:19px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+main{padding:18px;max-width:1500px;margin:0 auto}
+section{display:none}
+section.on{display:block}
+h2{font-size:17px;margin:4px 0 4px}
+.intro{color:var(--muted);margin:0 0 14px;max-width:820px}
+.tree{display:flex;flex-direction:column;align-items:center}
+.node{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 13px;max-width:440px;text-align:center;position:relative}
+.node b{display:block;font-size:13.5px}
+.node small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.q{border-color:var(--q);background:#eef3fb}
+.a{border-color:var(--a);background:#eef8f2}
+.stop{border-color:var(--stop);background:#fcefef}
+.warn{border-color:var(--warn);background:#fdf5e8}
+.v{width:2px;height:18px;background:var(--line)}
+.split{display:flex;gap:18px;align-items:flex-start;justify-content:center;flex-wrap:wrap;width:100%}
+.branch{display:flex;flex-direction:column;align-items:center;flex:1 1 260px;min-width:240px;border-top:2px solid var(--line);padding-top:0}
+.lab{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--bg);padding:2px 8px;border-radius:6px;margin:6px 0 0}
+.lab.y{color:var(--a)}.lab.n{color:var(--stop)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:18px;max-width:900px}
+.box h3{margin:0 0 6px;font-size:14px}
+.box ul{margin:0;padding-left:18px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#ecebe5}
+.src{color:var(--muted);font-size:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+.src a{color:var(--q)}
+.mark{font-size:11px;font-weight:700;padding:0 5px;border-radius:4px;margin-left:4px}
+.mk-w{background:#fde7c7;color:#8a4b00}.mk-a{color:#c2412d}
+@media print{header{position:static}section{display:block!important;page-break-after:always}nav{display:none}}
+.tree{overflow-x:auto;padding-bottom:6px}.split{flex-wrap:nowrap;gap:10px}.branch{min-width:130px;flex:1 1 0}.node{max-width:400px}.node small{font-size:11.5px}</style></head><body><header><h1>Acute asthma & oxygen — decision flowcharts</h1><p class="sub">Companion to the asthma and oxygen/NIV mind maps · GINA 2025, BTS 2017, ERS/ATS 2017 · <span class="mark mk-a">†</span> = added beyond the notes · <span class="mark mk-w">⚠</span> = the notes say something different</p><nav id="nav"></nav>
+<div class="legend"><span style="--c:var(--q)">question</span><span style="--c:var(--a)">action</span><span style="--c:var(--warn)">caution</span><span style="--c:var(--stop)">stop / urgent</span></div></header><main>
+<section id="ast" data-t="1 · Acute asthma"><h2>1 · Acute asthma attack (GINA 2025)</h2><div class="tree"><div class="node q"><b>Severity</b></div><div class="split"><div class="branch"><span class="lab">Mild–moderate</span><div class="v"></div><div class="node a"><b>Talks in phrases, RR ↑, HR 100–120, SpO₂ 90–95%, PEF >50%</b></div></div><div class="branch"><span class="lab">Severe</span><div class="v"></div><div class="node warn"><b>Talks in words, agitated, RR >30, accessory muscles, HR >120, SpO₂ <90%, PEF ≤50%</b></div></div><div class="branch"><span class="lab">Life-threatening</span><div class="v"></div><div class="node stop"><b>Drowsy, confused, silent chest → ICU</b><small>prepare for intubation</small></div></div></div><div class="v"></div><div class="node a"><b>Treat</b><small>SABA 4–10 puffs via spacer every 20 min for 1 h (or ICS-formoterol) · prednisolone 40–50 mg 5–7 days · O₂ to SpO₂ 93–95% · severe: + ipratropium</small></div><div class="v"></div><div class="node q"><b>Not responding / severe?</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node warn"><b>IV magnesium sulfate 2 g</b><small>consider ICU; NIV not routine in asthma</small></div></div><div class="branch"><span class="lab n">No</span><div class="v"></div><div class="node a"><b>Reassess at 1 h</b></div></div></div><div class="v"></div><div class="node q"><b>Improved? (PEF >60–80%, SpO₂ stable, symptoms better)</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node a"><b>Discharge</b><small>ICS-containing controller, action plan, review in 2–7 days</small></div></div><div class="branch"><span class="lab n">No</span><div class="v"></div><div class="node stop"><b>Admit / escalate</b></div></div></div></div><div class="box"><h3>Side effects</h3><ul><li>SABA: tremor, tachycardia, HYPOKALAEMIA, lactic acidosis.</li><li>Prednisolone: hyperglycaemia, mood change, GI upset.</li><li>Magnesium: hypotension, flushing.</li></ul></div></section><section id="o2" data-t="2 · Oxygen device"><h2>2 · Choosing and escalating oxygen support</h2><div class="tree"><div class="node q"><b>Risk of hypercapnia? (COPD, obesity hypoventilation, neuromuscular)</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node a"><b>Target 88–92% · Venturi 24–28% · ABG at 30–60 min</b></div><div class="v"></div><div class="node q"><b>pH <7.35 and PaCO₂ >45 mmHg?</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node warn"><b>NIV</b><small>EPAP 5–8, PS 8–14 · ABG at 1–2 h</small></div></div></div></div><div class="branch"><span class="lab n">No</span><div class="v"></div><div class="node a"><b>Target 94–98%</b></div><div class="v"></div><div class="node q"><b>How hypoxaemic?</b></div><div class="split"><div class="branch"><span class="lab">Mild</span><div class="v"></div><div class="node a"><b>Nasal cannula 1–6 L/min (24–44%)</b></div></div><div class="branch"><span class="lab">Moderate</span><div class="v"></div><div class="node a"><b>Simple mask 5–10 L/min / Venturi</b></div></div><div class="branch"><span class="lab">Severe</span><div class="v"></div><div class="node warn"><b>Reservoir mask 10–15 L/min → HFNO 30–60 L/min</b><small>pulmonary oedema → CPAP/NIV</small></div></div></div></div></div><div class="v"></div><div class="node q"><b>Failing? (worse pH after 1–2 h, exhaustion, ↓ GCS, ROX <4.88, shock)</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node stop"><b>ICU — intubate</b><small>set ceiling of care before starting NIV</small></div></div></div></div></section>
+<div class="src"><b>Sources.</b> GINA 2025 report (ginasthma.org) · BTS 2017 oxygen guideline <a href="https://doi.org/10.1136/thoraxjnl-2016-209729">10.1136/thoraxjnl-2016-209729</a> · ERS/ATS 2017 NIV <a href="https://doi.org/10.1183/13993003.02426-2016">10.1183/13993003.02426-2016</a> · your asthma and oxygen maps. Checked with VeraHealth (Dec 2026). Study aid only — not for clinical decisions.</div></main>
+<script>
+const secs=[...document.querySelectorAll('section')],nav=document.getElementById('nav');
+function show(id){secs.forEach(s=>s.classList.toggle('on',s.id===id));[...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.id===id));try{history.replaceState(null,'','#'+id)}catch(e){}}
+secs.forEach(s=>{const b=document.createElement('button');b.textContent=s.dataset.t;b.dataset.id=s.id;b.onclick=()=>show(s.id);nav.appendChild(b)});
+let h=(location.hash||'').slice(1);show(secs.some(s=>s.id===h)?h:'ast');
+</script></body></html>

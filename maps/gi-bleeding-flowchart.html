@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GI bleeding — decision flowcharts</title>
+<style>
+:root{--bg:#f6f5f1;--ink:#1f2328;--muted:#6b6f76;--line:#c9c6bd;--card:#fff;--q:#2f5fa8;--a:#0f7a4a;--stop:#c0262d;--warn:#c77d0a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px;line-height:1.45}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 18px}
+h1{font-size:19px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+main{padding:18px;max-width:1500px;margin:0 auto}
+section{display:none}
+section.on{display:block}
+h2{font-size:17px;margin:4px 0 4px}
+.intro{color:var(--muted);margin:0 0 14px;max-width:820px}
+.tree{display:flex;flex-direction:column;align-items:center}
+.node{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 13px;max-width:440px;text-align:center;position:relative}
+.node b{display:block;font-size:13.5px}
+.node small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.q{border-color:var(--q);background:#eef3fb}
+.a{border-color:var(--a);background:#eef8f2}
+.stop{border-color:var(--stop);background:#fcefef}
+.warn{border-color:var(--warn);background:#fdf5e8}
+.v{width:2px;height:18px;background:var(--line)}
+.split{display:flex;gap:18px;align-items:flex-start;justify-content:center;flex-wrap:wrap;width:100%}
+.branch{display:flex;flex-direction:column;align-items:center;flex:1 1 260px;min-width:240px;border-top:2px solid var(--line);padding-top:0}
+.lab{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--bg);padding:2px 8px;border-radius:6px;margin:6px 0 0}
+.lab.y{color:var(--a)}.lab.n{color:var(--stop)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:18px;max-width:900px}
+.box h3{margin:0 0 6px;font-size:14px}
+.box ul{margin:0;padding-left:18px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#ecebe5}
+.src{color:var(--muted);font-size:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+.src a{color:var(--q)}
+.mark{font-size:11px;font-weight:700;padding:0 5px;border-radius:4px;margin-left:4px}
+.mk-w{background:#fde7c7;color:#8a4b00}.mk-a{color:#c2412d}
+@media print{header{position:static}section{display:block!important;page-break-after:always}nav{display:none}}
+.tree{overflow-x:auto;padding-bottom:6px}.split{flex-wrap:nowrap;gap:10px}.branch{min-width:130px;flex:1 1 0}.node{max-width:400px}.node small{font-size:11.5px}</style></head><body><header><h1>GI bleeding — decision flowcharts</h1><p class="sub">Companion to the GI bleeding mind map · ESGE 2021 + 2026 update, Baveno VII, BSG 2019 · <span class="mark mk-a">†</span> = added beyond the notes · <span class="mark mk-w">⚠</span> = the notes say something different</p><nav id="nav"></nav>
+<div class="legend"><span style="--c:var(--q)">question</span><span style="--c:var(--a)">action</span><span style="--c:var(--warn)">caution</span><span style="--c:var(--stop)">stop / urgent</span></div></header><main>
+<section id="ugib" data-t="1 · Upper GI bleed"><h2>1 · Upper GI bleeding (ESGE 2021 + peptic ulcer update 2026)</h2><p class="intro">Haematemesis, coffee-ground vomit or melaena.</p><div class="tree"><div class="node stop"><b>Resuscitate</b><small>2 large-bore IV lines, crystalloids, restrictive transfusion: Hb ≤7 g/dL → target 7–9 (≤8 → ≥10 if cardiovascular disease)</small></div><div class="v"></div><div class="node q"><b>Suspected VARICEAL bleed? (cirrhosis, portal hypertension)</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node stop"><b>Vasoactive drug now</b><small>terlipressin / somatostatin / octreotide (up to 5 days) + ceftriaxone 1 g/day (up to 7 days)</small></div><div class="v"></div><div class="node a"><b>Endoscopy within 12 h → band ligation</b><small>gastric varices: cyanoacrylate</small></div><div class="v"></div><div class="node q"><b>High risk? (Child C <14, or Child B >7 with active bleeding)</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node warn"><b>Pre-emptive TIPS within 72 h</b><small>ideally <24 h (Baveno VII)</small></div></div><div class="branch"><span class="lab">Uncontrolled</span><div class="v"></div><div class="node stop"><b>Rescue TIPS · oesophageal stent as bridge</b></div></div></div></div><div class="branch"><span class="lab n">No</span><div class="v"></div><div class="node q"><b>Glasgow-Blatchford score 0–1?</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node a"><b>Outpatient management + outpatient endoscopy</b></div></div><div class="branch"><span class="lab n">No</span><div class="v"></div><div class="node a"><b>Before endoscopy</b><small>consider high-dose IV PPI (must not delay endoscopy) · IV erythromycin (or metoclopramide) if severe/active bleeding</small></div><div class="v"></div><div class="node a"><b>Endoscopy within 24 h after resuscitation</b><small>NOT emergent ≤6 h / urgent ≤12 h unless still unstable despite resuscitation</small></div><div class="v"></div><div class="node q"><b>Forrest class → treatment</b><small>see table below</small></div><div class="v"></div><div class="node a"><b>After haemostasis: high-dose PPI 72 h</b><small>e.g. 80 mg bolus + 8 mg/h, or IV/oral twice daily · consider prophylactic TAE in very high risk (unstable, posterior duodenal, ulcer >2 cm)</small></div></div></div></div></div></div><div class="box"><h3>Forrest classification → endoscopic treatment</h3><table><tr><th>Class</th><th>Finding</th><th>Treatment</th></tr><tr><td>Ia / Ib</td><td>Spurting / oozing</td><td>Adrenaline + second method, OR over-the-scope clip alone (2026), OR haemostatic forceps</td></tr><tr><td>IIa</td><td>Visible vessel</td><td>Thermal, clip or sclerosant ± adrenaline; OTS clip alternative</td></tr><tr><td>IIb</td><td>Adherent clot</td><td>Clot removal → treat the lesion beneath (if competent, 2026)</td></tr><tr><td>IIc / III</td><td>Flat spot / clean base</td><td>No endoscopic therapy, oral PPI, early feeding</td></tr></table></div><div class="box"><h3>If it rebleeds</h3><ul><li>Over-the-scope clip → transcatheter arterial embolisation (TAE) → surgery if TAE unavailable or fails (ESGE 2021/2026).</li><li>Unstable rebleeders: interventional radiology; urgent surgery if IR not promptly available (NICE CG141).</li><li>Resume anticoagulation as soon as clinically indicated by thromboembolic risk; keep low-dose aspirin for secondary prevention.</li></ul></div><div class="box"><h3>Drug side effects</h3><ul><li>PPIs: C. difficile, hypomagnesaemia, fractures (long term).</li><li>Terlipressin: ischaemia (cardiac, mesenteric, digital), hyponatraemia, respiratory failure — avoid in ischaemic heart disease.</li><li>Ceftriaxone: biliary sludge, C. difficile, allergy.</li><li>Erythromycin: QT prolongation, drug interactions (CYP3A4).</li></ul></div></section><section id="lgib" data-t="2 · Lower GI bleed"><h2>2 · Lower GI bleeding (BSG 2019)</h2><p class="intro">Fresh blood per rectum / haematochezia.</p><div class="tree"><div class="node stop"><b>Resuscitate · shock index (HR/SBP)</b></div><div class="v"></div><div class="node q"><b>Unstable? (shock index >1 after resuscitation)</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node a"><b>CT angiography</b><small>think of an UPPER source (brisk upper bleed can present this way) → OGD if suspected</small></div><div class="split"><div class="branch"><span class="lab">Active blush</span><div class="v"></div><div class="node warn"><b>Catheter angiography + embolisation</b><small>within 60 min in a 24/7 IR centre</small></div></div><div class="branch"><span class="lab">Negative</span><div class="v"></div><div class="node a"><b>Upper endoscopy if not done · colonoscopy</b></div></div></div><div class="v"></div><div class="node stop"><b>Surgery only if bleeding cannot be localised/controlled</b><small>avoid blind colectomy</small></div></div><div class="branch"><span class="lab n">No</span><div class="v"></div><div class="node q"><b>Oakland score ≤8?</b></div><div class="split"><div class="branch"><span class="lab y">Yes</span><div class="v"></div><div class="node a"><b>Discharge</b><small>outpatient colonoscopy</small></div></div><div class="branch"><span class="lab n">No</span><div class="v"></div><div class="node a"><b>Admit → colonoscopy on next available list</b></div></div></div></div></div></div></section>
+<div class="src"><b>Sources.</b> ESGE 2021 NVUGIH guideline <a href="https://doi.org/10.1055/a-1369-5274">10.1055/a-1369-5274</a> · ESGE peptic ulcer bleeding update 2026 <a href="https://doi.org/10.1055/a-2863-8314">10.1055/a-2863-8314</a> · Baveno VII <a href="https://doi.org/10.1016/j.jhep.2021.12.022">10.1016/j.jhep.2021.12.022</a> · BSG 2019 LGIB guideline <a href="https://doi.org/10.1136/gutjnl-2018-317807">10.1136/gutjnl-2018-317807</a> · your GI bleeding map. Checked with VeraHealth (Dec 2026). Study aid only — not for clinical decisions.</div></main>
+<script>
+const secs=[...document.querySelectorAll('section')],nav=document.getElementById('nav');
+function show(id){secs.forEach(s=>s.classList.toggle('on',s.id===id));[...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.id===id));try{history.replaceState(null,'','#'+id)}catch(e){}}
+secs.forEach(s=>{const b=document.createElement('button');b.textContent=s.dataset.t;b.dataset.id=s.id;b.onclick=()=>show(s.id);nav.appendChild(b)});
+let h=(location.hash||'').slice(1);show(secs.some(s=>s.id===h)?h:'ugib');
+</script></body></html>
