@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Patient Management — Question yourself</title>
+<style>
+:root{--bg:#f6f5f1;--ink:#1f2328;--muted:#6b6f76;--line:#d6d3ca;--card:#fff;--blue:#2f5fa8;--green:#0f7a4a;--amber:#c77d0a;--red:#c0262d;--l1:#5b4bc4;--l2:#2f5fa8;--l3:#0f7a4a;--l4:#c0262d;--l5:#c77d0a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.5}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;flex:1;cursor:pointer}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:980px;margin:0 auto;padding:18px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+input[type=search],textarea,input[type=text]{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.tcard:hover{border-color:var(--ink)}
+.tcard h3{margin:0 0 6px;font-size:15px}
+.bars{display:flex;gap:4px;margin-top:8px}
+.bar{flex:1;height:7px;border-radius:4px;background:#e7e4dc;overflow:hidden}
+.bar>i{display:block;height:100%}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--line);margin-right:4px}
+.lvls{display:grid;gap:10px;margin-top:14px}
+.lvl{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px 14px;display:flex;gap:14px;align-items:center}
+.lvl .txt{flex:1}
+.lvl h3{margin:0;font-size:15px}
+.lvl.locked{opacity:.55}
+.prog{height:8px;background:#e7e4dc;border-radius:5px;overflow:hidden;margin-top:6px}
+.prog>i{display:block;height:100%;background:var(--c)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:10px}
+.crumb{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.q{font-size:18px;font-weight:600;margin:4px 0 12px}
+.ans{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.ans ul{margin:0;padding-left:20px}
+.ans li{margin:3px 0}
+mark{background:#d8f0e2;padding:0 2px;border-radius:3px}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.rate button{padding:10px 6px}
+.rate small{display:block;color:var(--muted);font-size:11.5px}
+.r1{border-color:var(--red)!important}.r2{border-color:var(--amber)!important}.r3{border-color:var(--green)!important}.r4{border-color:var(--blue)!important}
+.topbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.flag{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:6px;margin-right:4px}
+.f-notes-wrong{background:#fde7c7;color:#8a4b00}.f-added{background:#fbe3e0;color:#a3291f}.f-update{background:#e2ecfb;color:#1e4e8c}.f-verified{background:#dff3e8;color:#0f6a40}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.stat{font-size:13px;color:var(--muted)}
+pre.out{white-space:pre-wrap;font:inherit;margin:0}
+.kbd{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted)}
+@media(max-width:600px){.rate{grid-template-columns:repeat(2,1fr)}.q{font-size:16px}}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit}.opt:hover:not(:disabled){border-color:var(--ink)}.opt b{display:inline-block;width:22px;color:var(--muted)}.opt.right{border-color:var(--green);background:#eef8f2}.opt.wrong{border-color:var(--red);background:#fcefef}.opt:disabled{cursor:default}.expl{margin-top:12px;padding:12px 14px;border-radius:12px;background:#f3f1ea;font-size:14.5px}.gl{margin-top:8px;font-size:13px;color:var(--muted,#666);border-top:1px dashed #ccc;padding-top:6px}.gls{margin:10px 0;font-size:14px}.gls summary{cursor:pointer;font-weight:600}.gls ul{margin:6px 0 0 18px;padding:0}
+</style></head><body>
+<header><h1 onclick="Home()">🧠 Question yourself — Patient Management</h1><button id="dueBtn" onclick="ReviewAll()">Review due</button><button onclick="Settings()">⚙</button></header>
+<main id="app"><p class="muted">Loading…</p></main>
+<script>
+const LEVELS=[
+ {n:1,name:'Understand',desc:'What is it and how should I think about it? Definitions, mechanisms, the logic behind the topic.',c:'var(--l1)'},
+ {n:2,name:'Recognise',desc:'Short vignettes: spot the diagnosis, pick the right next test, read the red flags.',c:'var(--l2)'},
+ {n:3,name:'Manage',desc:'What do you do: first-line treatment, key decisions, drug side effects and traps.',c:'var(--l3)'},
+ {n:4,name:'Details',desc:'The numbers and specifics that matter on the ward and in the exam: doses, thresholds, scores, criteria.',c:'var(--l4)'}];
+const INTERVAL=[0,1,3,7,16,35,75];const UNLOCK=0.8;
+let BANK=null;
+async function loadBank(){BANK=window.PM_MCQ||await (await fetch('data/mcq.json')).json();}
+const SKEY='pmMCQ.v1';let S={items:{},unlockAll:false,newPer:10};
+function load(){try{const x=JSON.parse(localStorage.getItem(SKEY)||'null');if(x)S=Object.assign(S,x)}catch(e){}}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+const now=()=>Date.now(),DAY=864e5;const st=id=>S.items[id]||{b:0,due:0,n:0};const isNew=id=>!S.items[id];const isDue=id=>{const s=S.items[id];return s&&s.due<=now()};
+const $=s=>document.querySelector(s),app=()=>$('#app');const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const topic=k=>BANK.topics.find(t=>t.topic===k);
+function lvlStats(items,l){const it=items.filter(x=>x.lvl===l);return {n:it.length,known:it.filter(x=>st(x.id).b>=1).length,mast:it.filter(x=>st(x.id).b>=3).length}}
+function unlocked(items){if(S.unlockAll)return 4;let u=1;for(let l=1;l<4;l++){const s=lvlStats(items,l);if(!s.n||s.known/s.n>=UNLOCK)u=l+1;else break}return u}
+function allItems(){return BANK.topics.flatMap(t=>t.items.map(x=>Object.assign({t:t.title,k:t.topic},x)))}
+function refreshDue(){const c=allItems().filter(x=>isDue(x.id)).length;$('#dueBtn').textContent='Review due ('+c+')';$('#dueBtn').disabled=!c}
+function Home(){refreshDue();const q=window._q||'';let h=`<input type="search" id="srch" placeholder="Search topics…" value="${esc(q)}"><p class="muted small">Pick a topic. Four levels — Understand → Recognise → Manage → Details — unlock as you get 80% right. Questions you answer correctly come back after 1, 3, 7, 16, 35 and 75 days so they stay in memory.</p><div class="grid">`;
+ for(const t of BANK.topics){if(q&&!t.title.toLowerCase().includes(q.toLowerCase()))continue;const bars=[1,2,3,4].map(l=>{const s=lvlStats(t.items,l);const p=s.n?Math.round(100*s.known/s.n):0;return `<div class="bar" title="${LEVELS[l-1].name}: ${p}%"><i style="width:${p}%;background:${LEVELS[l-1].c}"></i></div>`}).join('');
+  h+=`<div class="tcard" onclick="Topic('${t.topic}')"><h3>${esc(t.title)}</h3><div class="small muted">${t.items.length} questions</div><div class="bars">${bars}</div></div>`}
+ app().innerHTML=h+'</div>';const s=$('#srch');s.oninput=()=>{window._q=s.value;Home()};s.focus();s.setSelectionRange(s.value.length,s.value.length)}
+function Topic(k){const T=topic(k);const u=unlocked(T.items);const due=T.items.filter(x=>isDue(x.id)).length;refreshDue();
+ let h=`<div class="row"><button onclick="Home()">← Topics</button><h2 style="margin:0 0 0 6px;font-size:19px">${esc(T.title)}</h2></div><div class="row"><button class="primary" onclick="Session('${k}',${u},'auto')">▶ Continue (${LEVELS[u-1].name}${due?' + '+due+' due':''})</button><button onclick="Session('${k}',0,'due')" ${due?'':'disabled'}>Review due (${due})</button><button onclick="Session('${k}',0,'all')">Quiz me on everything</button></div>${(()=>{const G={};T.items.forEach(x=>{if(x.g)G[x.g]=(G[x.g]||0)+1});const e=Object.entries(G).sort((p,q)=>q[1]-p[1]);return e.length?`<details class="gls"><summary>Guidelines &amp; sources behind this topic (${e.length})</summary><ul>${e.map(([g,n])=>`<li>${esc(g)} <span class="muted small">· ${n} question${n>1?'s':''}</span></li>`).join('')}</ul></details>`:''})()}<div class="lvls">`;
+ for(const L of LEVELS){const s=lvlStats(T.items,L.n);const locked=L.n>u;const p=s.n?Math.round(100*s.known/s.n):0;
+  h+=`<div class="lvl ${locked?'locked':''}" style="--c:${L.c}"><div class="txt"><h3>${L.n} · ${L.name} ${locked?'🔒':''}</h3><div class="small muted">${L.desc}</div><div class="prog"><i style="width:${p}%"></i></div><div class="stat">${s.known}/${s.n} correct · ${s.mast} mastered</div></div><button ${locked||!s.n?'disabled':''} onclick="Session('${k}',${L.n},'level')">Study</button></div>`}
+ app().innerHTML=h+`</div><p class="small muted">The next level unlocks at 80% correct. Unlock everything in ⚙ settings.</p>`}
+let Q=[],cur=null,ctx=null,done=0,right=0,order=[],seen=new Set(),first=0;
+function Session(k,lvl,mode){const T=topic(k);let due=[],fresh=[];
+ if(mode==='due')due=T.items.filter(x=>isDue(x.id));else if(mode==='all')due=shuffle(T.items.slice());
+ else{due=T.items.filter(x=>isDue(x.id)&&x.lvl<=lvl);fresh=T.items.filter(x=>x.lvl===lvl&&isNew(x.id)).slice(0,S.newPer);if(!fresh.length&&!due.length)fresh=shuffle(T.items.filter(x=>x.lvl===lvl&&st(x.id).b<3)).slice(0,S.newPer)}
+ Q=[...shuffle(due),...fresh];ctx={k,title:T.title};done=0;right=0;seen=new Set();first=0;if(!Q.length){app().innerHTML=`<div class="card"><p>Nothing due here — well done 🎉</p><button onclick="Topic('${k}')">Back</button></div>`;return}next()}
+function ReviewAll(){Q=shuffle(allItems().filter(x=>isDue(x.id)));ctx={k:null,title:'All topics'};done=0;right=0;seen=new Set();first=0;if(!Q.length)return Home();next()}
+function next(){if(!Q.length)return Summary();cur=Q.shift();order=shuffle([0,1,2,3]);render()}
+function render(){const L=LEVELS[cur.lvl-1];
+ let h=`<div class="row"><button onclick="${ctx.k?`Topic('${ctx.k}')`:'Home()'}">✕ End</button><span class="stat">${esc(ctx.title)} · ${done} answered · ${Q.length} left</span></div><div class="card"><div class="crumb"><span class="pill" style="border-color:${L.c};color:${L.c}">${L.name}</span>${isNew(cur.id)?'<span class="pill">new</span>':''}${cur.t&&!ctx.k?esc(cur.t):''}</div><div class="q">${esc(cur.q)}</div>`;
+ order.forEach((oi,i)=>{h+=`<button class="opt" data-oi="${oi}" onclick="pick(${oi})"><b>${'ABCD'[i]}</b>${esc(cur.o[oi])}</button>`});
+ app().innerHTML=h+`<div id="after"></div></div>`}
+function pick(oi){if($('#after').innerHTML)return;const ok=oi===cur.a;document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const v=+b.dataset.oi;if(v===cur.a)b.classList.add('right');else if(v===oi)b.classList.add('wrong')});
+ done++;if(!seen.has(cur.id)){seen.add(cur.id);first++;if(ok)right++}let h=`<div class="expl"><b class="${ok?'ok':'bad'}">${ok?'Correct.':'Not quite.'}</b> ${esc(cur.x)}${cur.g?`<div class="gl">📘 ${cur.gk||'Guideline'}: ${esc(cur.g)}</div>`:''}</div><div class="row">`;
+ h+=ok?`<button class="primary" onclick="rate(3)">I knew it <span class="kbd">Enter</span></button><button onclick="rate(2)">I guessed <span class="kbd">G</span></button>`:`<button class="primary" onclick="rate(1)">Continue <span class="kbd">Enter</span></button>`;
+ $('#after').innerHTML=h+'</div>'}
+function rate(r){const s=st(cur.id);let b=s.b,days;if(r===1){b=0;days=0}else if(r===2){b=Math.max(1,b);days=b===1?0.5:INTERVAL[b]*0.5}else{b=Math.min(b+1,6);days=INTERVAL[b]}
+ S.items[cur.id]={b,due:now()+days*DAY,n:(s.n||0)+1};save();if(r===1)Q.splice(Math.min(3,Q.length),0,cur);next()}
+function Summary(){refreshDue();app().innerHTML=`<div class="card"><h2 style="margin-top:0">Session done ✅</h2><p>${right}/${first} correct on the first try.</p><div class="row">${ctx.k?`<button class="primary" onclick="Topic('${ctx.k}')">Back to topic</button>`:''}<button onclick="Home()">All topics</button></div></div>`}
+function Settings(){app().innerHTML=`<div class="card"><h2 style="margin-top:0">Settings</h2><label><input type="checkbox" id="ua" ${S.unlockAll?'checked':''}> Unlock all levels</label><br><label>New questions per session <input type="number" id="np" min="3" max="50" value="${S.newPer}" style="width:70px"></label><div class="row"><button class="primary" onclick="S.unlockAll=$('#ua').checked;S.newPer=+$('#np').value||10;save();Home()">Save</button><button onclick="exportP()">Export progress</button><button onclick="$('#imp').click()">Import progress</button><input type="file" id="imp" accept=".json" style="display:none" onchange="importP(this)"><button id="rb" onclick="resetP(this)">Reset progress</button></div><p class="small muted">Progress is saved in this browser only.</p></div>`}
+function resetP(b){if(b.dataset.c){S.items={};save();Home()}else{b.dataset.c=1;b.textContent='Click again to confirm reset'}}
+function exportP(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='pm-mcq-progress.json';a.click()}
+function importP(i){const f=i.files[0];if(f)f.text().then(t=>{try{S=Object.assign(S,JSON.parse(t));save();Home()}catch(e){}})}
+document.addEventListener('keydown',e=>{if(!cur||!$('#after')||e.target.tagName==='INPUT')return;const a=$('#after').innerHTML;
+ if(!a){const m={'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3}[e.key.toLowerCase()];if(m!==undefined){e.preventDefault();pick(order[m])}}
+ else{if(e.key==='Enter'){e.preventDefault();rate(cur&&document.querySelector('.opt.wrong')?1:3)}else if(e.key.toLowerCase()==='g'&&!document.querySelector('.opt.wrong')){rate(2)}}});
+(async()=>{load();await loadBank();const m=(location.hash||'').match(/topic=([a-z_]+)/);if(m&&topic(m[1]))Topic(m[1]);else Home()})();
+</script></body></html>
