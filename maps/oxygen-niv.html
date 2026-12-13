@@ -221,5 +221,6 @@ cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))re
 window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
 window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
 </script>
+<script src="../weak.js"></script><!--pmw-->
 </body>
 </html>

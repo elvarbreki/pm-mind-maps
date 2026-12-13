@@ -17,7 +17,8 @@ h1,h2{font-family:"Inter Tight",system-ui,sans-serif;margin:0;text-wrap:balance}
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="manifest" href="manifest.webmanifest">
+</style><script src="weak.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b5d63">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -132,7 +133,7 @@ function render(){
   k.innerHTML=h;const r=$('rev');if(r)r.onclick=()=>{shown=true;render()};
 }
 const go=d=>{if(!deck.length)return;i=(i+d+deck.length)%deck.length;shown=false;render()};
-const mark=v=>{if(!deck.length)return;marks[deck[i].id]=v;save();if($('hideKnown').checked&&v==='got'){build(true)}else go(1)};
+const mark=v=>{if(!deck.length)return;marks[deck[i].id]=v;save();window.PMW&&PMW.log('f',deck[i].id,deck[i].t,deck[i].c,v==='got'?1:0);if($('hideKnown').checked&&v==='got'){build(true)}else go(1)};
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('again').onclick=()=>mark('again');$('got').onclick=()=>mark('got');
 $('shuf').onclick=()=>{for(let a=deck.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[deck[a],deck[b]]=[deck[b],deck[a]]}i=0;shown=false;render()};
 $('hideKnown').onchange=()=>build();

@@ -54,6 +54,9 @@ li.row{border-bottom:1px solid var(--line)}
 .mine{display:block;margin-top:6px;font-size:14px;color:var(--mut)}
 .mine b{font-size:14px;color:var(--teal)}
 .track.me i{background:var(--teal);opacity:.55}
+.wk{margin-top:10px;font-size:14px;color:var(--mut)}.wk b{color:var(--ink)}.wk .wl{color:light-dark(#a3261a,#ff9c8f);font-weight:600}
+.wkb{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.wkb button{min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--line,#ccd);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}.wkb button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tag.w{background:light-dark(#fdecea,#3a1512);color:light-dark(#a3261a,#ff9c8f)}.row.weak .ttl{color:light-dark(#a3261a,#ff9c8f)}.yr{font-size:14px;margin:8px 0;color:var(--mut)}.yr.w{color:light-dark(#a3261a,#ff9c8f);font-weight:600}
 .head{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 4px;cursor:pointer;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;min-height:56px}
 .head:hover{background:var(--soft)}
 .num{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
@@ -92,6 +95,7 @@ footer p{margin:6px 0;max-width:75ch}
 @media(max-width:600px){.head{grid-template-columns:2em minmax(0,1fr)}.head .tag{grid-column:2;justify-self:start}.body{padding-left:8px}.vbar small{display:none}}
 @media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
 </style>
+<script src="weak.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b5d63">
 <meta name="mobile-web-app-capable" content="yes">
@@ -138,6 +142,7 @@ footer p{margin:6px 0;max-width:75ch}
       <button class="chipb" data-f="p" aria-pressed="false">Partly covered</button>
       <button class="chipb" data-f="n" aria-pressed="false">No map yet</button>
       <button class="chipb" data-f="todo" aria-pressed="false">Not studied yet</button>
+      <button class="chipb" data-f="weak" aria-pressed="false">Weak spots</button>
     </div>
   </div>
   <ol class="list" id="list"></ol>
@@ -216,16 +221,24 @@ MAPS.forEach(m=>{if(!(m[0] in owner)&&(m[5]||'map')==='map')ROWS.push({title:m[1
 ROWS.sort((a,b)=>key(a.title).localeCompare(key(b.title)));
 const DKEY='pmStudied.v1';let DONE={};try{DONE=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){}
 const saveDone=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DONE))}catch(e){}};
+let WS={};const WON=()=>!!(window.PMW&&PMW.isOn());
+const rowWeak=r=>WON()&&r.maps.some(id=>WS[id]&&WS[id].weak);
+function weakUI(){if(!window.PMW)return '';const on=PMW.isOn();let h='<div class="wk">';
+  if(on){const w=Object.keys(WS).filter(id=>WS[id].weak&&M[id]).sort((a,b)=>WS[a].acc-WS[b].acc);
+    h+='<b>Weak-spot tracking is on.</b> Right and wrong answers from Question yourself, Flashcards and Practice cases (opened from this site) are saved on this device. A topic is flagged after at least '+PMW.MIN+' answers on '+PMW.MIN_ITEMS+' different items with under '+Math.round(PMW.TH*100)+'% right. ';
+    h+=w.length?'<span class="wl">Weak spots: '+w.map(id=>esc(M[id].title)+' ('+Math.round(100*WS[id].acc)+'%)').join(', ')+'</span>':'No weak spots yet.'}
+  else h+='<b>Weak-spot tracking is off.</b> Nothing new is recorded and nothing is highlighted. Your saved results are kept.';
+  return h+'<div class="wkb"><button id="wkon" aria-pressed="'+on+'">'+(on?'Turn tracking off':'Turn tracking on')+'</button><button id="wkreset">Reset my results</button></div></div>'}
 function renderMeter(){
   const n=ROWS.filter(r=>r.maps.length).length;
   meter.innerHTML='<b>'+n+' of '+ROWS.length+' topics</b> <span>have a mind map · '+NMAPS+' maps in total'+(NFLOW?' + '+NFLOW+' flowchart page'+(NFLOW>1?'s':''):'')+'</span><div class="track"><i style="width:'+(100*n/ROWS.length).toFixed(1)+'%"></i></div>';
   const nd=ROWS.filter(r=>DONE[r.title]).length;
-  meter.innerHTML+='<span class="mine">You have studied <b>'+nd+' of '+ROWS.length+'</b> topics (tick "Studied" on a topic; saved on this device)</span><div class="track me"><i style="width:'+(100*nd/ROWS.length).toFixed(1)+'%"></i></div>';
+  meter.innerHTML+='<span class="mine">You have studied <b>'+nd+' of '+ROWS.length+'</b> topics (tick "Studied" on a topic; saved on this device)</span><div class="track me"><i style="width:'+(100*nd/ROWS.length).toFixed(1)+'%"></i></div>'+weakUI();
 }
 function render(){
-  renderMeter();
+  WS=window.PMW?PMW.stats():{};renderMeter();
   const ql=q.toLowerCase();
-  const shown=ROWS.map((r,i)=>[r,i]).filter(([r])=>(filter==='all'||(filter==='y'&&r.maps.length>0)||(filter==='p'&&!r.maps.length&&r.part.length)||(filter==='n'&&!r.maps.length&&!r.part.length)||(filter==='todo'&&!DONE[r.title]))&&(!ql||(r.title+' '+r.text).toLowerCase().includes(ql)));
+  const shown=ROWS.map((r,i)=>[r,i]).filter(([r])=>(filter==='all'||(filter==='y'&&r.maps.length>0)||(filter==='p'&&!r.maps.length&&r.part.length)||(filter==='n'&&!r.maps.length&&!r.part.length)||(filter==='todo'&&!DONE[r.title])||(filter==='weak'&&rowWeak(r)))&&(!ql||(r.title+' '+r.text).toLowerCase().includes(ql)));
   if(!shown.length){list.innerHTML='<li class="empty">Nothing matches. Clear the search or filter.</li>';return}
   list.innerHTML=shown.map(([r,i])=>{
     const has=r.maps.length>0,pt=!has&&r.part.length>0;
@@ -235,7 +248,11 @@ function render(){
     const sub=r.ls.length===1?r.ls[0].yr:r.ls.length>1?r.ls.length+' lectures':'Extra map';
     const pb=r.part.length?'<p class="note"><b>'+(has?'Also touched on in other maps':'No dedicated map yet. Parts of this lecture are covered in other maps')+':</b></p><div class="maps">'+r.part.map(([id,n])=>'<a class="open-map alt" href="#map-'+esc(id)+'">'+lbl(id)+'</a>').join('')+'</div>'+r.part.map(([id,n])=>'<p class="note">'+esc(M[id].title)+': '+esc(n)+'</p>').join(''):'';
     const body=(has?'<div class="maps">'+btns+'</div>':(pt?'':'<p class="nomap">No mind map for this lecture yet.</p>'))+pb+covers+r.notes.map(x=>'<p class="note">'+esc(x)+'</p>').join('')+lo;
-    return '<li class="row'+(DONE[r.title]?' studied':'')+'"><div class="rtop"><button class="head" aria-expanded="false"><span class="num">'+(i+1)+'</span><span class="ttl">'+esc(r.title)+'<span class="sub">'+sub+'</span></span><span class="tag '+(has?'y">Mind map':pt?'p">Partly covered':'n">No map yet')+'</span></button><label class="dn" title="Tick when you have studied this topic"><input type="checkbox" data-done="'+esc(r.title)+'"'+(DONE[r.title]?' checked':'')+'>Studied</label></div><div class="body">'+body+'</div></li>'}).join('')}
+    const yr=WON()?r.maps.filter(id=>WS[id]&&M[id].type==='map').map(id=>'<p class="yr'+(WS[id].weak?' w':'')+'">Your results, '+esc(M[id].title)+': '+esc(PMW.describe(WS[id]))+(WS[id].weak?' · weak spot':'')+'</p>').join(''):'';
+    return '<li class="row'+(DONE[r.title]?' studied':'')+(rowWeak(r)?' weak':'')+'"><div class="rtop"><button class="head" aria-expanded="false"><span class="num">'+(i+1)+'</span><span class="ttl">'+esc(r.title)+'<span class="sub">'+sub+(rowWeak(r)?' <span class="tag w">Weak spot</span>':'')+'</span></span><span class="tag '+(has?'y">Mind map':pt?'p">Partly covered':'n">No map yet')+'</span></button><label class="dn" title="Tick when you have studied this topic"><input type="checkbox" data-done="'+esc(r.title)+'"'+(DONE[r.title]?' checked':'')+'>Studied</label></div><div class="body">'+yr+body+'</div></li>'}).join('')}
+meter.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!window.PMW)return;
+  if(b.id==='wkon'){PMW.setOn(!PMW.isOn());render()}
+  else if(b.id==='wkreset'){if(b.dataset.c){PMW.reset();render()}else{b.dataset.c=1;b.textContent='Click again to delete all saved results'}}});
 document.getElementById('filt').addEventListener('click',e=>{const b=e.target.closest('.chipb');if(!b)return;filter=b.dataset.f;document.querySelectorAll('.chipb').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
 document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim();render()});
 list.addEventListener('change',e=>{const c=e.target.closest('input[data-done]');if(!c)return;const k=c.dataset.done;if(c.checked)DONE[k]=Date.now();else delete DONE[k];saveDone();c.closest('.row').classList.toggle('studied',c.checked);renderMeter()});
@@ -262,11 +279,15 @@ function route(){const h=location.hash.slice(1);
     document.getElementById('vt').textContent='Question yourself';document.getElementById('vd').textContent='';
     if(frame.dataset.id!=='learn:'+t){frame.src=src;frame.dataset.id='learn:'+t}
     viewer.classList.add('on');document.body.style.overflow='hidden';document.getElementById('back').focus()}
-  else{viewer.classList.remove('on');document.body.style.overflow=''}
+  else if(h==='practice'||h.startsWith('case-')){const src='practice.html'+(h==='practice'?'':'#'+h);
+    document.getElementById('vt').textContent='Practice cases';document.getElementById('vd').textContent='';
+    if(frame.dataset.id!=='practice'){frame.src=src;frame.dataset.id='practice'}
+    viewer.classList.add('on');document.body.style.overflow='hidden';document.getElementById('back').focus()}
+  else{const was=viewer.classList.contains('on');viewer.classList.remove('on');document.body.style.overflow='';if(was)render()}
   const nm=h==='notes'||h==='errors'||h==='sources';const was=document.body.classList.contains('notesmode');document.body.classList.toggle('notesmode',nm);
   if(nm){const t=document.getElementById(h==='sources'?'sources':'errors');if(h==='notes'&&!was)window.scrollTo(0,0);else if(h!=='notes')t.scrollIntoView()}
   else if(h==='flowcharts'&&was)document.getElementById('flowcharts').scrollIntoView();else if(was&&!h)window.scrollTo(0,0)}
-document.getElementById('back').addEventListener('click',()=>{if(history.length>1&&location.hash){history.back();setTimeout(()=>{if(location.hash.startsWith('#map-')||location.hash==='#flashcards'||location.hash.startsWith('#learn'))location.hash=''},150)}else location.hash=''});
+document.getElementById('back').addEventListener('click',()=>{if(history.length>1&&location.hash){history.back();setTimeout(()=>{if(location.hash.startsWith('#map-')||location.hash==='#flashcards'||location.hash==='#practice'||location.hash.startsWith('#learn'))location.hash=''},150)}else location.hash=''});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('on'))location.hash=''});
 window.addEventListener('hashchange',route);
 render();route();

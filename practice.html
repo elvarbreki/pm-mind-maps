@@ -78,6 +78,7 @@ details p{margin:8px 0 0}
 @media(max-width:760px){.case,.cols{grid-template-columns:1fr}.stat{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:no-preference){.ans.show{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
+<script src="weak.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b5d63">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1687,7 +1688,7 @@ function view(id){
   document.getElementById('rev').onclick=e=>{stop();document.getElementById('ans').classList.add('show');e.target.style.display='none';document.getElementById('ans').scrollIntoView({behavior:'smooth',block:'start'})};
   const boxes=[...document.querySelectorAll('[data-k]')];const saved=store.get('pm-keys-'+id,[]);
   boxes.forEach(b=>{b.checked=saved.includes(+b.dataset.k)});
-  const sc=()=>{const on=boxes.filter(b=>b.checked).map(b=>+b.dataset.k);store.set('pm-keys-'+id,on);document.getElementById('sc').textContent=on.length+'/'+c.keys.length;const d=done();d[id]=on.length;store.set('pm-done',d)};
+  const sc=()=>{const on=boxes.filter(b=>b.checked).map(b=>+b.dataset.k);store.set('pm-keys-'+id,on);document.getElementById('sc').textContent=on.length+'/'+c.keys.length;const d=done();d[id]=on.length;store.set('pm-done',d);window.PMW&&PMW.log('c',String(id),null,'Case',on.length/c.keys.length,1)};
   boxes.forEach(b=>b.addEventListener('change',sc));
   if(saved.length)document.getElementById('sc').textContent=saved.length+'/'+c.keys.length;
   window.scrollTo(0,0);
