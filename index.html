@@ -26,6 +26,7 @@ header h1{font-size:clamp(30px,5vw,46px);color:#fff}
 header p{margin:10px 0 0;max-width:62ch;color:#d6eceb}
 button:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gap);outline-offset:2px}
 .hlinks{margin:18px 0 0;display:flex;flex-wrap:wrap;gap:10px}.hlink.sec{background:rgba(255,255,255,.14);color:#fff}.hlink.sec:hover{background:rgba(255,255,255,.24)}
+#notespage{display:none}body.notesmode #notespage{display:block}body.notesmode main,body.notesmode #flowcharts{display:none}.npback{padding-top:24px}.npback .hlink{border:1px solid rgba(11,93,99,.35)}
 .xsec{padding-top:8px;padding-bottom:28px}.xsec h2{font-size:clamp(24px,3vw,30px);margin:0 0 8px}.xsec .intro{color:var(--mut);margin:0 0 16px;max-width:70ch}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px 28px}
 .nblk{border-top:1px solid var(--line);padding:12px 0}.nblk h3{font-size:16px;margin:0 0 6px}.nblk ul{margin:0;padding-left:20px;font-size:15px}.nblk li{margin:3px 0}.nblk a{color:var(--teal)}
@@ -124,7 +125,7 @@ footer p{margin:6px 0;max-width:75ch}
   <div class="wrap">
     <h1>Patient Management mind maps</h1>
     <p>Every lecture in the Patient Management course (5th and 6th year), A to Z, with its learning outcomes. Lectures covered by the same mind map are grouped together. Open one to read the outcomes and launch its map.</p>
-    <p class="hlinks"><a class="hlink" href="practice.html">Practice cases</a> <a class="hlink" href="flashcards.html">Flashcards</a> <a class="hlink" href="#learn">Question yourself</a> <a class="hlink sec" href="#flowcharts">Flowcharts</a> <a class="hlink sec" href="#errors">Errors in the notes</a> <a class="hlink sec" href="#sources">Sources</a></p>
+    <p class="hlinks"><a class="hlink" href="practice.html">Practice cases</a> <a class="hlink" href="flashcards.html">Flashcards</a> <a class="hlink" href="#learn">Question yourself</a> <a class="hlink" href="#flowcharts">Flowcharts ↓</a> <a class="hlink" href="#notes">Errors in the notes &amp; sources</a></p>
   </div>
 </header>
 <main class="wrap">
@@ -146,6 +147,8 @@ footer p{margin:6px 0;max-width:75ch}
   <p class="intro" id="flowintro"></p>
   <div id="flowlist" class="cols"></div>
 </section>
+<div id="notespage">
+<div class="wrap npback"><a class="hlink" href="#">← Back to the topics</a></div>
 <section class="wrap xsec" id="errors">
   <h2>Watch out: errors found in the lecture notes</h2>
   <p class="intro">Points where the notes are wrong or out of date. Learn the corrected version (the maps mark these with ⚠). Where two lectures disagree, both views are shown.</p>
@@ -156,6 +159,7 @@ footer p{margin:6px 0;max-width:75ch}
   <p class="intro">Main guidelines and trials used to check the maps. Each map also lists its own sources.</p>
   <div id="srclist" class="cols"></div>
 </section>
+</div>
 <footer>
   <div class="wrap">
     <p>Lecture titles and learning outcomes are copied from the official Patient Management syllabi (6th year 2026–2027, 5th year 2025–2026). Recommended texts in the syllabus: Harrison's Principles of Internal Medicine, Goldman-Cecil Medicine, Sabiston Textbook of Surgery, and UpToDate.</p>
@@ -258,7 +262,10 @@ function route(){const h=location.hash.slice(1);
     document.getElementById('vt').textContent='Question yourself';document.getElementById('vd').textContent='';
     if(frame.dataset.id!=='learn:'+t){frame.src=src;frame.dataset.id='learn:'+t}
     viewer.classList.add('on');document.body.style.overflow='hidden';document.getElementById('back').focus()}
-  else{viewer.classList.remove('on');document.body.style.overflow=''}}
+  else{viewer.classList.remove('on');document.body.style.overflow=''}
+  const nm=h==='notes'||h==='errors'||h==='sources';const was=document.body.classList.contains('notesmode');document.body.classList.toggle('notesmode',nm);
+  if(nm){const t=document.getElementById(h==='sources'?'sources':'errors');if(h==='notes'&&!was)window.scrollTo(0,0);else if(h!=='notes')t.scrollIntoView()}
+  else if(h==='flowcharts'&&was)document.getElementById('flowcharts').scrollIntoView();else if(was&&!h)window.scrollTo(0,0)}
 document.getElementById('back').addEventListener('click',()=>{if(history.length>1&&location.hash){history.back();setTimeout(()=>{if(location.hash.startsWith('#map-')||location.hash==='#flashcards'||location.hash.startsWith('#learn'))location.hash=''},150)}else location.hash=''});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('on'))location.hash=''});
 window.addEventListener('hashchange',route);
