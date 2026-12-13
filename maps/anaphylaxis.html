@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anaphylaxis — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Anaphylaxis</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search anaphylaxis…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Dec 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={dx:"#2f5fa8",trg:"#5b4bc4",pat:"#a83279",tx:"#2b7a8c",adj:"#c0262d",tst:"#1f8a70",fu:"#c77d0a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"ANAPHYLAXIS",sub:"6th-year 'How to treat: Anaphylaxis' · EAACI 2021 · WAO 2020 · RCUK 2021 / ERC 2021 · adrenaline IM first, everything else is adjunct",c:[
+
+ {t:"1 · Recognise",color:C.dx,c:[
+  {t:"Definition",sub:"Severe, life-threatening systemic hypersensitivity reaction · rapid onset · Airway / Breathing / Circulation problems ± skin-mucosal changes"+V},
+  {t:"Criteria (WAO 2020) — either",sub:"(1) Acute skin/mucosal involvement (hives, itch-flush, lip-tongue-uvula swelling) + ≥1 of respiratory compromise, low BP / end-organ dysfunction (collapse, syncope, incontinence), severe GI symptoms · OR (2) Hypotension, bronchospasm or laryngeal involvement within minutes–hours of a likely/known allergen, EVEN WITHOUT skin signs"+V+P},
+  {t:"Skin signs can be absent",sub:"Absent in a minority · do not wait for urticaria · isolated hypotension or stridor after exposure = anaphylaxis"+V},
+  {t:"Hypotension definition",sub:"Adults: SBP <90 mmHg or >30% fall from baseline · children: age-specific low SBP or >30% fall"+A},
+  {t:"Differential",sub:"Vasovagal (bradycardia, pallor, no itch/urticaria) · acute asthma · panic attack · isolated angio-oedema (ACEi / hereditary — bradykinin, NO urticaria, poor response to adrenaline) · septic/cardiogenic shock · scombroid · mastocytosis"+A}]},
+
+ {t:"2 · Triggers & cofactors",color:C.trg,c:[
+  {t:"Children",sub:"FOOD: milk, egg, peanut, tree nuts, wheat, fish/shellfish"+V},
+  {t:"Adults",sub:"DRUGS (β-lactams, NSAIDs, NMBAs/anaesthetic agents, radiocontrast, chlorhexidine) · VENOM (wasp, bee) · food"+V},
+  {t:"Cofactors",sub:"Exercise, alcohol, NSAIDs, infection/fever, sleep deprivation, stress, menstruation · UNCONTROLLED ASTHMA = risk of fatal reaction"+V},
+  {t:"Make it worse / harder to treat",sub:"β-BLOCKERS (adrenaline-resistant → glucagon) · ACE inhibitors · older age, CVD · mastocytosis / raised baseline tryptase"+V}]},
+
+ {t:"3 · Pathophysiology",color:C.pat,c:[
+  {t:"IgE-mediated (commonest)",sub:"Allergen cross-links IgE on mast cells/basophils → degranulation: histamine, TRYPTASE, PAF, prostaglandins, leukotrienes"+V},
+  {t:"Non-IgE",sub:"Complement activation (anaphylatoxins) · direct mast-cell activation via MRGPRX2 · IgG (rare)"+V},
+  {t:"Why it kills",sub:"Vasodilation + capillary leak → DISTRIBUTIVE shock · laryngeal oedema → upper-airway obstruction · bronchospasm · myocardial depression / coronary spasm (Kounis)"+V+A},
+  {t:"Tempo",sub:"Minutes (IV drug, venom) to hours (food) · biphasic reaction up to 72 h"+V}]},
+
+ {t:"4 · Treat (ABCDE)",color:C.tx,c:[
+  {t:"Call for help · remove trigger",sub:"Stop infusion / remove sting · do not induce vomiting · ABCDE · note time"+V},
+  {t:"Position — NEVER stand or walk",sub:"Supine with legs raised (shock) · sitting if breathing difficulty only · LEFT LATERAL in pregnancy · recovery position if unconscious and breathing · sudden standing → 'empty ventricle' arrest"+V},
+  K("ADRENALINE IM — first and most important",null,null,
+   ["1 mg/mL (1:1000) · 0.01 mg/kg, max 0.5 mg · ANTEROLATERAL MID-THIGH"+V+P,
+    "RCUK doses: adult & child >12 y 500 µg (0.5 mL) · 6–12 y 300 µg · 6 mo–6 y 150 µg · <6 mo 100–150 µg"+V,
+    "Repeat after 5 MIN if no improvement · NO absolute contraindication"+V,
+    "Auto-injectors: 0.15 / 0.3 / 0.5 mg"],
+   ["SE: pallor, tremor, anxiety, palpitations, tachycardia/arrhythmias, hypertension, headache · myocardial ischaemia (rare, mostly IV boluses/overdose) · IV bolus ONLY by experienced specialists (cardiac arrest = 1 mg IV per ALS)"+V+P]),
+  {t:"Oxygen + fluids",sub:"High-flow O2 (15 L/min) · IV crystalloid bolus: adult 500–1000 mL, child 10 mL/kg, repeat as needed"+V},
+  {t:"Refractory anaphylaxis",sub:"No improvement after 2 IM doses → get critical-care help · IV ADRENALINE INFUSION (start ~0.1 µg/kg/min, titrate) with monitoring · continue IM every 5 min until infusion running · large-volume fluids · treat bronchospasm"+V+P},
+  K("Glucagon (on β-blockers)",null,null,
+   ["Bypasses β-receptor (↑cAMP) · adult 1–2 mg IV over 5 min, then 5–15 µg/min infusion · child 20–30 µg/kg (max 1 mg)"+V],
+   ["SE: nausea, VOMITING (aspiration risk → position on side), hyperglycaemia, hypokalaemia"+V+A]),
+  {t:"Cardiac arrest",sub:"ALS + adrenaline 1 mg IV every 3–5 min · aggressive fluids · consider prolonged CPR (ERC 2021)"+P}]},
+
+ {t:"5 · Adjuncts (NOT first line)",color:C.adj,c:[
+  K("H1 antihistamine (cetirizine / chlorphenamine)",null,null,
+   ["Only for SKIN symptoms after stabilisation · does NOT treat airway or shock · never delay adrenaline"+V],
+   ["SE: sedation (1st gen), hypotension if fast IV chlorphenamine, anticholinergic"+A]),
+  K("Corticosteroids",null,null,
+   ["No longer routine (RCUK 2021) · may be considered for refractory reactions or ongoing asthma/shock · do NOT prevent biphasic reactions (weak evidence)"+V],
+   ["SE (short course): hyperglycaemia, agitation"+A]),
+  {t:"Bronchospasm",sub:"Inhaled/nebulised salbutamol ± ipratropium after adrenaline · treat as severe asthma if persists"+V}]},
+
+ {t:"6 · Tests",color:C.tst,c:[
+  {t:"Mast-cell TRYPTASE",sub:"Sample 1 as soon as possible after resuscitation started (ideally 0.5–2 h, ≤4 h) · sample 2 baseline ≥24 h after resolution · significant if acute ≥ (1.2 × baseline) + 2 ng/mL · normal tryptase does NOT exclude (esp. food, children)"+V+P},
+  {t:"Persistently high baseline",sub:"Think systemic MASTOCYTOSIS or hereditary α-tryptasaemia → haematology/allergy"+V},
+  {t:"Diagnosis is CLINICAL",sub:"Never delay treatment for tests"}]},
+
+ {t:"7 · After the reaction",color:C.fu,c:[
+  {t:"Biphasic reaction",sub:"Recurrence without re-exposure, usually within 12 h, up to 72 h · risk: severe first reaction, delayed adrenaline, >1 dose needed, unknown trigger, wide pulse pressure"+V},
+  {t:"Observation (RCUK 2021)",sub:"≥2 h: good response to ONE dose within 30 min, full resolution, can return if needed · ≥6 h: 2 doses or previous biphasic reaction · ≥12 h: severe reaction / >2 doses, severe asthma, ongoing absorption (slow-release drug), late night/poor access to care"+V},
+  {t:"Discharge checklist",sub:"2 ADRENALINE AUTO-INJECTORS + training (thigh, through clothes, hold, call 112, lie down) · written anaphylaxis ACTION PLAN · allergen avoidance · allergy-clinic referral (skin tests / specific IgE; venom immunotherapy if venom) · review β-blocker/ACEi · control asthma · inform school/carers"+V+P}]},
+
+ {t:"8 · Syllabus fit & cross-links",color:C.syl,c:[
+  {t:"Syllabus (6th year)",sub:"'How to treat: Anaphylaxis' — criteria & triggers, airway/circulatory progression, IM adrenaline dose-route-site-repeat, positioning, O2, fluids, adjuncts, ABCDE, escalation, observation, discharge, auto-injector, allergy referral — all covered"},
+  {t:"Sources",sub:"EAACI 2021 (Muraro) · WAO 2020 (Cardona) · ERC 2021 special circumstances (Lott) · RCUK 2021 · checked on VeraHealth + PubMed · UpToDate not accessed (not signed in)"},
+  {t:"Related maps",sub:"Asthma (anaphylaxis + asthma) · Dyspnea (upper airway, angio-oedema) · Edema (angio-oedema types) · Hypertension/hypotension (shock)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

@@ -225,12 +225,12 @@ const DATA={t:"ALTERED MENTAL STATUS & COMA",sub:"~5% of ER admissions · ABCDE 
   K("Diabetic ketoacidosis (ADA/EASD/JBDS 2024)"+U,
    ["Evolves over < 24 h: polyuria, polydipsia, weight loss → nausea, vomiting, ABDOMINAL PAIN, KUSSMAUL breathing → lethargy, focal deficits, coma (notes table) · triggers: infection, missed insulin, new diabetes, MI, SGLT2 inhibitors (euglycaemic DKA)"+A],
    ["Glucose ≥ 200 mg/dL (or known diabetes) + β-hydroxybutyrate ≥ 3 mmol/L (or urine ketones ≥ 2+) + pH < 7.3 and/or HCO₃⁻ < 18 · raised anion gap · ECG, cultures, lipase, CXR as needed"+V+P],
-   ["FLUIDS: isotonic saline or balanced crystalloid 1–1.5 L in the first hour, then guided by status (smaller boluses in elderly/HF/CKD)"+V,"POTASSIUM: total body deficit — replace when K⁺ < 5.0–5.3; if K⁺ < 3.5 HOLD insulin and replace K first"+V+U,"INSULIN: fixed-rate IV 0.1 U/kg/h (bolus optional); continue basal insulin; add 10% dextrose when glucose < 250 mg/dL and continue insulin until ketones resolve"+V+P,"BICARBONATE only if pH < 7.0 (notes say < 6.9)"+V+U,"Treat the trigger; hourly glucose, 2-hourly K/venous gas"],
+   ["Fluids → K⁺ (HOLD insulin if < 3.5) → IV insulin 0.1 U/kg/h → dextrose when glucose < 250 → bicarbonate only if pH < 7.0 (notes say < 6.9) · full protocol, drugs and note errors → DIABETES map, branch 6"+V+P],
    ["Complications: hypokalaemia, hypoglycaemia, cerebral oedema (young), hyperchloraemic acidosis, VTE · notes table uses 0.1 U/kg bolus or 0.14 U/kg/h (US regimen)"]),
   K("Hyperglycaemic hyperosmolar state (HHS)"+A,
    ["Older T2DM, develops over days, profound dehydration, confusion → coma, seizures, focal signs"],
    ["Glucose ≥ 600 mg/dL + effective osmolality > 300 (or total > 320) + β-OHB < 3 mmol/L + pH ≥ 7.3 and HCO₃⁻ ≥ 15"+V+P,"Effective osmolality = 2Na + glucose/18 (no urea)"],
-   ["Fluids FIRST (aim to fall osmolality slowly, ~3–8 mOsm/kg/h); insulin 0.05 U/kg/h only once glucose stops falling with fluids (0.1 if mixed DKA/HHS)"+V,"VTE prophylaxis"],
+   ["Fluids first; insulin 0.05 U/kg/h only once glucose stops falling; lower osmolality slowly; VTE prophylaxis → DIABETES map, branch 6"+V],
    ["Too-rapid correction → cerebral oedema/osmotic demyelination · high VTE risk · mortality higher than DKA"])
  ]},
 
@@ -280,7 +280,7 @@ const DATA={t:"ALTERED MENTAL STATUS & COMA",sub:"~5% of ER admissions · ABCDE 
   {t:"Plan treatment",sub:"Throughout ✓"},
   {t:"Errors flagged (⚠)",sub:"TMS 'subcortical' · GCS '10/18' · acute hyperglycaemia 'not a big issue' · hypoglycaemia causes · CT not needed before r-tPA · malignant oedema 'post-ictal, 48 h' · SE treatment needs EEG · antibiotics only if CSF cloudy · cerebral salt wasting 'ectopic BNP' · 3% saline 2 mL/kg vs 150 mL · bicarbonate pH < 6.9 vs < 7.0"},
   {t:"Sources",sub:"PubMed: <a href='https://doi.org/10.1007/s00125-024-06183-8' target='_blank'>ADA/EASD/JBDS hyperglycaemic crises consensus 2024</a> · <a href='https://doi.org/10.1530/EJE-13-1020' target='_blank'>European hyponatraemia guideline 2014</a> · <a href='https://doi.org/10.1016/j.cmi.2016.01.007' target='_blank'>ESCMID bacterial meningitis guideline 2016</a> · <a href='https://doi.org/10.1056/NEJMoa1905795' target='_blank'>ESETT, NEJM 2019</a> · VeraHealth answers 4 Dec 2026 (citing Intensive Care Med 2026 coma review, EAN/ESCMID 2026 encephalitis guidance, AHA/ASA stroke 2014, Diabetes Care 2024, JCEM 2022 hyponatraemia, CJASN 2024, levofloxacin monograph)"}
- ]}
+ ,{t:"→ Linked maps (13 Dec)",sub:"DKA/HHS protocol, hypoglycaemia levels, diabetes drugs → DIABETES map"}]}
 ]};
 
 // ---------- render ----------

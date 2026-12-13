@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diabetes Mellitus — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Diabetes Mellitus</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search diabetes…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Dec 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={typ:"#2f5fa8",dx:"#5b4bc4",tgt:"#a83279",ins:"#2b7a8c",drg:"#c0262d",acu:"#1f8a70",cpx:"#c77d0a",prg:"#0f7a4a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"DIABETES MELLITUS",sub:"Notes PM_88D + 6th-year 'How to treat: Diabetes' · ADA/EASD 2022 consensus · ESC 2023 CVD in diabetes · ADA/EASD/JBDS 2024 hyperglycaemic crises · ⚠ = error/overstatement in the notes",c:[
+
+ {t:"1 · Types",color:C.typ,c:[
+  {t:"Type 1",sub:"Autoimmune β-cell destruction → absolute insulin deficiency · HLA-DR3/DR4 · antibodies: anti-GAD (60–80%), IA-2, ICA, insulin, ZnT8 · associated: thyroid, coeliac, Addison, vitiligo · LADA = slow adult-onset T1 (antibody +, initially no insulin need) · T1B idiopathic"},
+  {t:"Type 2",sub:"Insulin RESISTANCE (FFA → serine kinase phosphorylation of IRS-1 → ↓GLUT4) + progressive β-cell failure (amylin deposits) · obesity, inactivity, family history, ethnicity, PCOS, prior GDM"},
+  {t:"Other",sub:"GDM · MODY (II glucokinase: mild, usually no Tx; III HNF1A: sulfonylurea-sensitive) · pancreatogenic (pancreatitis, CF, haemochromatosis, cancer) · endocrinopathies (Cushing, acromegaly, glucagonoma, somatostatinoma, phaeo) · drugs (steroids, thiazides, antipsychotics, tacrolimus)"}]},
+
+ {t:"2 · Diagnose",color:C.dx,c:[
+  {t:"Criteria (any)",sub:"FPG ≥126 mg/dL (7.0 mmol/L; fasting ≥8 h) · 2-h OGTT 75 g ≥200 · HbA1c ≥6.5% (48 mmol/mol) · random ≥200 WITH symptoms (no confirmation needed) · otherwise confirm with 2 abnormal results"},
+  {t:"Prediabetes",sub:"IFG 100–125 · IGT 140–199 on OGTT · HbA1c 5.7–6.4% (ADA; WHO/IEC use 6.0–6.4)"+A},
+  {t:"HbA1c pitfalls",sub:"Reflects 8–12 weeks · FALSELY LOW: haemolysis, blood loss, transfusion, pregnancy, EPO, CKD treatment · FALSELY HIGH: iron/B12 deficiency, asplenia, alcohol, uraemia · use glucose instead"},
+  {t:"T1 vs T2 when unclear",sub:"C-PEPTIDE (low in T1) · autoantibodies · ketosis at onset, young, lean → T1"},
+  {t:"Screen",sub:"Adults with overweight + risk factors, everyone from ~35 y (ADA), prior GDM, PCOS, HIV, antipsychotics"+A},
+  {t:"Baseline work-up",sub:"BMP/eGFR, LFT, lipids, UACR, TSH (T1), ECG, fundus, foot exam, BP"}]},
+
+ {t:"3 · Targets & monitoring",color:C.tgt,c:[
+  {t:"HbA1c",sub:"<7% (53 mmol/mol) for most · tighter in young/no hypo risk · looser (<8%) in frail/elderly, hypoglycaemia, short life expectancy"+V},
+  {t:"Hypoglycaemia",sub:"Level 1 <70 mg/dL (3.9) · Level 2 <54 (3.0) · Level 3 = severe, needs help (no number) · Tx: 15–20 g glucose, recheck in 15 min · unconscious → glucagon IM/intranasal or IV dextrose"+V},
+  {t:"SMBG / CGM",sub:"CGM: interstitial glucose lags blood by ~10 min · flash (scan) vs real-time (alarms) · time in range >70% (70–180)"+A},
+  {t:"Dawn vs Somogyi",sub:"DAWN: morning rise from GH/cortisol → more/later basal insulin · SOMOGYI (night hypo → rebound) — largely disproved by CGM"},
+  {t:"Annual checks",sub:"UACR + eGFR · dilated fundus (T1 within 5 y of onset, T2 at diagnosis, then 1–2 yearly if normal) · foot (monofilament + 128 Hz tuning fork) · lipids"+V}]},
+
+ {t:"4 · Insulin",color:C.ins,c:[
+  {t:"Types",sub:"RAPID analogues (lispro, aspart, glulisine) with meals · SHORT regular (IV in DKA) · INTERMEDIATE NPH · LONG glargine, detemir, DEGLUDEC (lowest hypo risk) · premixed"},
+  {t:"T1 regimen",sub:"Basal-bolus or PUMP · total 0.4–1.0 U/kg/day (start ~0.5) · ~50% basal / 50% prandial · carb counting · pancreas/islet transplant in selected"},
+  {t:"Insulin in T2",sub:"Start basal 10 U or 0.1–0.2 U/kg at bedtime, titrate on fasting glucose · start EARLY if catabolic symptoms, glucose ≥300 mg/dL or HbA1c >10% · prefer GLP-1 RA before insulin when possible"+V},
+  K("Insulin side effects",null,null,null,["HYPOGLYCAEMIA · weight gain · lipohypertrophy (rotate sites) · hypokalaemia (IV) · insulin omission for weight loss ('insulin purging')"])]},
+
+ {t:"5 · T2 drugs",color:C.drg,c:[
+  {t:"Algorithm (ESC 2023 / ADA-EASD 2022)",sub:"ASCVD, HF or CKD → SGLT2i and/or GLP-1 RA with proven CV benefit REGARDLESS of HbA1c or metformin · HF/CKD → SGLT2i first · no CVD → metformin, then add by goals (weight, hypo risk, cost) · notes' Italian algorithm is consistent"+V+P},
+  K("Metformin",null,null,
+   ["↓ hepatic gluconeogenesis · weight neutral, no hypo · start low with food"],
+   ["SE: GI (diarrhoea), B12 deficiency, LACTIC ACIDOSIS (rare) · stop <30 eGFR, before iodinated contrast/surgery if risk, sepsis/hypoxia","⚠ Notes 'max 2 g' & '45–60 → 1.5 g': EU SmPC max 3 g/day (IR); eGFR 45–59 max 2 g · 30–44 max 1 g · <30 contraindicated"+W+V]),
+  K("SGLT2 inhibitors (-gliflozin)",null,null,
+   ["Glycosuria · ↓HF hospitalisation, ↓CKD progression, ↓CV death · weight loss"+P],
+   ["SE: genital mycotic infection, UTI, volume depletion · EUGLYCAEMIC DKA (stop 3 days before surgery, in acute illness) · Fournier gangrene (rare) · ⚠ missing in notes"+W+V]),
+  K("GLP-1 RA (semaglutide, liraglutide, dulaglutide)",null,null,
+   ["Incretin: ↑glucose-dependent insulin, ↓glucagon, slows gastric emptying, satiety · big HbA1c and WEIGHT ↓ · ↓MACE"+P],
+   ["SE: nausea, vomiting, diarrhoea · gallstones · pancreatitis (stop) · CI: personal/family MTC, MEN2 · retinopathy worsening with rapid ↓HbA1c (semaglutide) · aspiration risk at anaesthesia"+A]),
+  K("DPP-4 inhibitors (-gliptin)",null,null,
+   ["Block incretin breakdown · weight neutral, no hypo · don't combine with GLP-1 RA"+V],
+   ["SE: pancreatitis concern, arthralgia, bullous pemphigoid · SAXAGLIPTIN ↑HF hospitalisation"+V]),
+  K("Sulfonylureas (gliclazide)",null,null,
+   ["Insulin secretagogue · cheap, potent"],
+   ["SE: HYPOGLYCAEMIA (elderly, CKD), weight gain · ⚠ notes 'no longer used' overstated: still an option (cost), not first choice"+W]),
+  K("Pioglitazone (TZD)",null,null,["PPAR-γ insulin sensitiser · NASH benefit"],["SE: weight gain, OEDEMA, HF (CI), fractures, bladder cancer"]),
+  K("Acarbose",null,null,["α-glucosidase inhibitor: ↓postprandial glucose"],["SE: flatulence, diarrhoea · treat hypo with GLUCOSE not sucrose"]),
+  {t:"Also for everyone",sub:"Lifestyle (weight loss ≥5–10%, exercise 150 min/week) · STATIN 40–75 y (ESC: LDL <1.4 mmol/L very high risk, <1.8 high) · BP <130/80 · ACEi/ARB if albuminuria · vaccines (influenza, pneumococcal, HBV, COVID)"+V}]},
+
+ {t:"6 · Acute crises (2024 consensus)",color:C.acu,c:[
+  {t:"DKA criteria",sub:"Glucose ≥200 mg/dL OR known diabetes · β-hydroxybutyrate ≥3.0 mmol/L (or urine ketones ≥2+) · pH <7.3 and/or HCO3 <18 · EUGLYCAEMIC DKA counts (SGLT2i, pregnancy)"+V+P},
+  {t:"HHS criteria",sub:"Glucose ≥600 · effective osmolality >300 (total >320) · BHB <3.0 · pH ≥7.3, HCO3 ≥15 · older T2, days of polyuria, confusion, high mortality"+V+P},
+  {t:"Treatment",sub:"1) FLUIDS: crystalloid (0.9% NaCl or balanced) 1–1.5 L first hour · 2) POTASSIUM: <3.5 → replace and HOLD insulin; keep 4–5 · 3) IV INSULIN 0.1 U/kg/h (HHS 0.05, started only once glucose stops falling with fluids alone; lower osmolality slowly ~3–8 mOsm/kg/h; VTE prophylaxis) · 4) add DEXTROSE when glucose <250, keep 150–200 (DKA) / 250–300 (HHS) · 5) bicarbonate only if pH <7.0 · continue insulin until ketones cleared (not glucose) · overlap SC basal before stopping IV · find the trigger (infection, omission, MI)"+V+P},
+  {t:"⚠ Notes vs 2024 consensus",sub:"K 'before insulin >3.3' → now ≥3.5 · dextrose at '200–300' → <250 · target '~100' → 150–200 · bicarbonate 'pH <6.9' → <7.0"+W+V+P},
+  {t:"Complications of Tx",sub:"Hypoglycaemia, hypokalaemia (commonest) · CEREBRAL OEDEMA (mainly children; headache, ↓GCS a few hours into Tx → mannitol/hypertonic saline) · hyperchloraemic acidosis"+A}]},
+
+ {t:"7 · Chronic complications",color:C.cpx,c:[
+  {t:"Macrovascular",sub:"CAD (silent ischaemia), stroke, PAD · Mönckeberg medial calcification → ABI falsely high → toe pressures → Limb pain map"},
+  {t:"Nephropathy",sub:"Albuminuria (UACR ≥30 mg/g) → ↓eGFR · Kimmelstiel-Wilson nodules · ACEi/ARB + SGLT2i ± finerenone ± GLP-1 RA"+V+A},
+  {t:"Retinopathy",sub:"Non-proliferative (microaneurysms, haemorrhages, exudates) → proliferative (neovascularisation) · macular oedema · Tx: glucose/BP control, anti-VEGF (macular oedema, PDR), PRP laser"},
+  K("Painful neuropathy (DSPN)",
+   ["Symmetric distal 'glove & stocking', burning, night pain, loss of vibration/ankle reflex · also lumbosacral radiculoplexus neuropathy (amyotrophy), mononeuropathies"],null,
+   ["First-line (equal): PREGABALIN/GABAPENTIN · DULOXETINE (SNRI) · TCA (amitriptyline) · then topical capsaicin/lidocaine · opioids NOT recommended routinely"+V],
+   ["Gabapentinoids: dizziness, sedation, oedema, weight gain, renal dosing · duloxetine: nausea, hyponatraemia · TCA: anticholinergic, QT, orthostasis, falls · ⚠ notes: pregabalin 'most effective' — guidelines rank them equal; 'dextromethorphan' is not an opioid analgesic"+W+V]),
+  {t:"Autonomic",sub:"Orthostatic hypotension, resting tachycardia, erectile dysfunction, bladder · GASTROPARESIS: small meals, glucose control, metoclopramide short-term (SE: tardive dyskinesia, ≤5 days EMA) · stop GLP-1 RA"+A},
+  {t:"Diabetic foot",sub:"NEUROPATHIC (warm, pulses +, plantar ulcer, painless) vs ISCHAEMIC (cold, no pulses, toes/heel, painful) · osteomyelitis: probe-to-bone +, X-ray/MRI, ESR · CHARCOT: hot swollen foot, normal/↑ pulses → offload (total contact cast) · Tx: offloading, debridement, antibiotics if infected, revascularise if ischaemic"}]},
+
+ {t:"8 · Pregnancy",color:C.prg,c:[
+  {t:"GDM screening (Italy, SNLG)",sub:"RISK-BASED, not universal · 75 g OGTT at 24–28 w (early test at 16–18 w if high risk: prior GDM, BMI ≥30, prior fasting 100–125) · positive if ANY: fasting ≥92, 1 h ≥180, 2 h ≥153 mg/dL · ⚠ notes say all women get a glucose challenge test — wrong for Italy"+W+V},
+  {t:"Treatment",sub:"Diet + exercise → INSULIN if targets not met (metformin second-line, crosses placenta) · postpartum OGTT 4–12 weeks · lifelong T2 risk"+A},
+  {t:"Pre-existing diabetes",sub:"Pre-conception HbA1c <6.5%, folic acid high dose, stop ACEi/statin, retinal exam · risk: malformations (caudal regression), macrosomia, neonatal hypoglycaemia"+A}]},
+
+ {t:"9 · Syllabus fit & cross-links",color:C.syl,c:[
+  {t:"Syllabus (6th year)",sub:"'How to treat: Diabetes mellitus' — diagnosis, complications, drugs and up-to-date prescribing: covered"},
+  {t:"Sources",sub:"Notes PM_88D · ADA/EASD 2022 (Davies) · ESC 2023 (Marx) · Hyperglycaemic crises 2024 (Umpierrez) · Vera Health check · UpToDate not accessed"},
+  {t:"Related maps",sub:"Altered mental status (DKA/HHS case) · Limb pain (PAD, foot) · Pain (neuropathic drugs) · Obesity (weight-gaining drugs, GLP-1 RA) · Hypertension"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

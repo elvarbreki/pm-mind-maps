@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peripheral & Vascular Limb Pain — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Peripheral & Vascular Limb Pain</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <input type="search" id="q" placeholder="Search limb pain…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Dec 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={ddx:"#2f5fa8",ana:"#5b4bc4",tst:"#a83279",pad:"#2b7a8c",clti:"#c0262d",ali:"#1f8a70",ven:"#c77d0a",oth:"#0f7a4a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"PERIPHERAL & VASCULAR LIMB PAIN",sub:"5th-year 'Peripheral pain' + 6th-year 'How to treat: Vascular disorders of the limbs' · ESC 2024 PAAD · ESVS 2024 claudication · Global Vascular Guidelines 2019 (CLTI) · ESVS 2020 ALI · ESVS 2021 VTE · ESVS 2022 venous disease",c:[
+
+ {t:"1 · First question: which pain?",color:C.ddx,c:[
+  {t:"Arterial claudication",sub:"Cramp in the MUSCLE after a reproducible distance · relieved by STANDING STILL within minutes · weak pulses, bruit, ABI ≤0.90 · buttock/thigh = aorto-iliac · calf = femoro-popliteal"+V},
+  {t:"Neurogenic claudication (lumbar stenosis)",sub:"Pain/paraesthesia/weakness on standing or walking · relieved by SITTING or BENDING FORWARD (shopping-cart sign) · variable distance, back pain, normal pulses and ABI"+V},
+  {t:"Venous claudication",sub:"Bursting/tight pain + SWELLING on walking · relieved by ELEVATION · previous iliofemoral DVT, collaterals, post-thrombotic syndrome"+V},
+  {t:"Rest pain (CLTI)",sub:"Forefoot pain at NIGHT, worse lying flat, relieved by hanging the leg out of bed (dependency)"+V},
+  {t:"Sudden severe pain",sub:"Acute limb ischaemia (6 Ps) · acute compartment syndrome (pain out of proportion, pain on passive stretch) · DVT/phlegmasia"+V},
+  {t:"Non-vascular",sub:"Peripheral NEUROPATHY: burning, glove-and-stocking, numbness, night pain, not exercise-linked · MUSCLE: myositis, statin myopathy (CK), cramps · JOINT: OA (stiffness <30 min, mechanical), inflammatory arthritis (morning stiffness >30 min, swelling), gout · Baker cyst rupture mimics DVT → see Pain / Back pain / Arthritis maps"+A}]},
+
+ {t:"2 · Anatomy & exam",color:C.ana,c:[
+  {t:"Lower-limb arteries",sub:"Aorta → common iliac → external iliac → COMMON FEMORAL (groin) → superficial femoral + profunda → POPLITEAL → anterior tibial (→ DORSALIS PEDIS) · tibioperoneal trunk → POSTERIOR TIBIAL + peroneal"+A},
+  {t:"Upper-limb arteries",sub:"Subclavian → axillary → brachial → radial + ulnar (palmar arches; Allen test)"+A},
+  {t:"Veins",sub:"Deep (femoral, popliteal, calf) · superficial GREAT saphenous (joins femoral at saphenofemoral junction, groin) and SMALL saphenous (popliteal fossa) · perforators · valves prevent reflux"+A},
+  {t:"Examine",sub:"Pulses (femoral, popliteal, DP, PT) · bruits · Buerger test (pallor on elevation, rubor on dependency) · capillary refill · skin: hair loss, shiny skin, ulcers (arterial: toes/heels, punched out, painful; venous: medial malleolus, shallow, less painful) · oedema, varices, lipodermatosclerosis · calf swelling"+A}]},
+
+ {t:"3 · Tests (least → most invasive)",color:C.tst,c:[
+  {t:"ABI (first test)",sub:"≤0.90 = PAD · 0.91–0.99 borderline · 1.00–1.40 normal · >1.40 = INCOMPRESSIBLE arteries (diabetes, CKD) → use TOE pressure/TBI"+V+P},
+  {t:"TBI / toe pressure / TcPO2",sub:"TBI ≤0.70 abnormal · toe pressure <30 mmHg = severe ischaemia, poor healing · TcPO2 <30 mmHg = poor healing"+V},
+  {t:"Exercise ABI / treadmill",sub:"Suspected PAD with normal resting ABI"+A},
+  {t:"Duplex ultrasound",sub:"First imaging for arteries AND veins (DVT, reflux, SVT extent)"+V},
+  {t:"CTA / MRA",sub:"Only when revascularisation is planned · full aorta-to-foot map · CTA: contrast, radiation; MRA: gadolinium, eGFR"+V},
+  {t:"Digital subtraction angiography",sub:"Invasive; usually done together with endovascular treatment"+A},
+  {t:"Bloods",sub:"Lipids, HbA1c, renal function, FBC · D-dimer only with low/intermediate DVT probability (Wells) · CK and K+ after reperfusion · autoimmune screen in secondary Raynaud"+A}]},
+
+ {t:"4 · Chronic PAD / claudication",color:C.pad,c:[
+  {t:"Classification",sub:"FONTAINE I asymptomatic · IIa claudication >200 m · IIb <200 m · III rest pain · IV ulcer/gangrene · RUTHERFORD 0 · 1–3 mild-moderate-severe claudication · 4 rest pain · 5 minor tissue loss · 6 major tissue loss"+V},
+  {t:"PAD = high CV-risk marker",sub:"Treat the PATIENT (MI, stroke) as much as the leg"+V},
+  K("Best medical therapy (everyone)",null,null,
+   ["Stop SMOKING · SUPERVISED EXERCISE ≥3×/week, 30–60 min, ≥12 weeks = first-line for claudication"+V+P,
+    "High-intensity STATIN ± ezetimibe ± PCSK9i · LDL <1.4 mmol/L (<55 mg/dL) and ≥50% reduction (PAD = very-high CV risk)"+V,
+    "Antiplatelet: aspirin 75–100 mg or CLOPIDOGREL 75 mg (may be preferred over aspirin)"+V,
+    "Rivaroxaban 2.5 mg BID + aspirin (dual-pathway) if high ischaemic, low bleeding risk, esp. after revascularisation"+V+P,
+    "BP, diabetes control (SGLT2i/GLP-1 RA have CV benefit; semaglutide improved walking distance) · foot care"+P],
+   ["Aspirin/clopidogrel/rivaroxaban: BLEEDING · aspirin GI ulcer, asthma · clopidogrel CYP2C19 · statins: myalgia, ↑transaminases, diabetes risk"+A]),
+  K("Cilostazol",null,null,
+   ["PDE3 inhibitor · improves walking distance · only after lifestyle/exercise fails; reassess at 3 months (EMA 2013)"+A],
+   ["CI: heart failure (any), unstable angina/recent MI, tachyarrhythmia, ≥2 antiplatelets/anticoagulant · SE: headache, diarrhoea, palpitations"+V+A]),
+  {t:"Revascularise only if",sub:"Lifestyle-LIMITING claudication despite ≥3 months BMT + exercise · NOT for asymptomatic PAD or abnormal ABI alone · avoid below-knee intervention for claudication"+V+P}]},
+
+ {t:"5 · CLTI — limb threat",color:C.clti,c:[
+  {t:"Definition",sub:"Proven PAD + REST PAIN, or NON-HEALING wound ≥2 weeks, or GANGRENE · objective: ankle pressure <50 mmHg, toe pressure <30 mmHg, TcPO2 <30 mmHg"+V+P},
+  {t:"WIfI",sub:"Wound 0–3 · Ischaemia 0–3 · foot Infection 0–3 → stage 1–4 = amputation risk and benefit of revascularisation · not for ALI, Buerger, vasospasm, trauma"+V+P},
+  {t:"Management",sub:"URGENT vascular team · imaging aorta-to-foot · revascularise to relieve pain, heal wounds, avoid major amputation · treat infection · offload · BMT · PLAN (Patient risk, Limb severity, ANatomy) + GLASS staging"+V+P},
+  {t:"Open vs endovascular",sub:"ENDO (angioplasty/stent): short lesions, high surgical risk, poor life expectancy · OPEN: long occlusions, common femoral ENDARTERECTOMY, BYPASS — best conduit = autologous great saphenous vein · BEST-CLI: with adequate single-segment GSV, surgery had fewer major limb events or death (42.6% vs 57.4%, HR 0.68)"+P},
+  {t:"Primary amputation",sub:"Non-salvageable limb, extensive necrosis, bed-bound/non-ambulatory, very limited life expectancy"+A}]},
+
+ {t:"6 · Acute limb ischaemia",color:C.ali,c:[
+  {t:"Definition",sub:"Sudden ↓ perfusion threatening viability, <2 weeks · 6 Ps: Pain, Pallor, Pulselessness, Paraesthesia, Paralysis, Poikilothermia (motor/sensory loss = threatened limb)"+V+P},
+  {t:"Embolic vs thrombotic",sub:"EMBOLUS: abrupt, AF/recent MI, normal other leg, no collaterals → worse · THROMBOSIS: known PAD/graft/stent, collaterals, less abrupt"+V},
+  {t:"Rutherford ALI",sub:"I viable (no deficit, Doppler +) · IIa marginally threatened (minimal toe numbness) → prompt revasc, thrombolysis possible · IIb immediately threatened (sensory loss + mild-moderate weakness) → IMMEDIATE revasc (embolectomy) · III irreversible (paralysis, rigor, no Doppler) → amputation"+V+P},
+  K("Immediate treatment",null,null,
+   ["UFH IV bolus 5000 IU (or 70–100 IU/kg) → infusion by aPTT/ACT · analgesia · IV fluids · urgent vascular surgery"+V+P,
+    "Fogarty embolectomy / bypass / catheter-directed thrombolysis by category · look for the source (ECG, echo)"+V],
+   ["Heparin: bleeding, HIT · thrombolysis: haemorrhage (incl. intracranial)"+A]),
+  {t:"After reperfusion",sub:"Reperfusion injury: HYPERKALAEMIA, acidosis, rhabdomyolysis → AKI, COMPARTMENT SYNDROME · check K+, CK, urine · fasciotomy (prophylactic if prolonged IIb)"+V}]},
+
+ {t:"7 · Venous",color:C.ven,c:[
+  {t:"DVT",sub:"Unilateral swelling, calf pain · Wells + D-dimer → compression duplex · proximal DVT → anticoagulate (DOAC first-line; LMWH in cancer/pregnancy options) ≥3 months · isolated calf DVT: individual decision or repeat scan · thrombus removal only in selected iliofemoral DVT → Anticoagulants map"+V+P},
+  {t:"Phlegmasia cerulea dolens",sub:"Massive iliofemoral DVT: painful, swollen, CYANOTIC leg → venous gangrene · heparin, elevation, fluids, urgent thrombus removal"+V+P},
+  {t:"Superficial thrombophlebitis",sub:"Tender red cord, often on varicose great saphenous · duplex (exclude coexisting DVT) · ≥5 cm and >3 cm from SFJ → fondaparinux 2.5 mg × 45 days · near SFJ → treat as DVT · in a NON-varicose vein → think cancer, thrombophilia, Buerger"+V+P},
+  {t:"Chronic venous disease (CEAP)",sub:"C0 none · C1 telangiectasia · C2 varicose veins · C3 oedema · C4 skin changes (a pigment/eczema, b lipodermatosclerosis/atrophie blanche) · C5 healed ulcer · C6 active ulcer"+V+P},
+  {t:"CVD treatment",sub:"Compression (exclude PAD first: ABI) · leg elevation, exercise · superficial reflux → endovenous THERMAL ablation first choice > surgery (stripping) or foam sclerotherapy · venous ulcer: compression + early ablation"+V+P}]},
+
+ {t:"8 · Other",color:C.oth,c:[
+  {t:"Raynaud",sub:"White → blue → red · PRIMARY: young, symmetrical, no ulcers, normal nailfold capillaries, ANA – · SECONDARY: late onset, asymmetric, digital ulcers/necrosis, abnormal capillaroscopy → systemic sclerosis, SLE · Tx: warmth, stop smoking, avoid β-blockers; nifedipine (SE: flushing, headache, ankle oedema)"+V+A},
+  {t:"Buerger (thromboangiitis obliterans)",sub:"Young male SMOKER · distal ischaemia (fingers/toes), migratory superficial thrombophlebitis, ulcers · total tobacco cessation is the only disease-modifying treatment · revascularisation rarely possible"+V},
+  {t:"Acute compartment syndrome",sub:"Trauma (tibial fracture), reperfusion, tight cast · PAIN OUT OF PROPORTION, pain on PASSIVE STRETCH, tense compartment · PULSES OFTEN PRESENT · pressure ≥30 mmHg or ΔP (diastolic − compartment) ≤30 mmHg · urgent FASCIOTOMY; pressure must not delay surgery"+V},
+  {t:"Upper-limb arterial",sub:"Embolus (AF) to brachial · subclavian steal · thoracic outlet syndrome → duplex/CTA"+A}]},
+
+ {t:"9 · Syllabus fit & cross-links",color:C.syl,c:[
+  {t:"Syllabus",sub:"5th-year 'Peripheral pain': vascular / muscle-joint / neuropathic causes, DDx, tests, treatment · 6th-year 'Vascular disorders of the limbs': anatomy, commonest disorders, surgical vs endovascular, exam, DDx, investigations, treatment — covered; neuropathic pain detail is in the Pain map"},
+  {t:"Sources",sub:"ESC 2024 PAAD (Mazzolai) · ESVS 2024 (Nordanstig) · GVG 2019 (Conte) · ESVS 2020 ALI (Björck) · ESVS 2021 VTE (Kakkos) · ESVS 2022 CVD (De Maeseneer) · BEST-CLI 2022 · checked with VeraHealth + PubMed · UpToDate not accessed (not signed in)"},
+  {t:"Related maps",sub:"Pain (neuropathic) · Back pain (spinal stenosis) · Arthritis · Diabetes (foot, neuropathy) · Anticoagulants (DVT/SVT drugs) · Edema (DVT, venous) · Chest pain (CV risk)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>
