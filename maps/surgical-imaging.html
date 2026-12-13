@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surgical Perspective on Imaging — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Surgical Perspective on Imaging</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <a href="https://claude.ai/artifact/XVmewBGpTi5EL1UEHMEksa" target="_blank" rel="noopener" style="font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;color:inherit;text-decoration:none;font-weight:600">Image quiz (RADIO) ↗</a>
+  <input type="search" id="q" placeholder="Search surgical imaging…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Dec 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={role:"#2f5fa8",cxr:"#5b4bc4",lin:"#a83279",ct:"#2b7a8c",sur:"#c0262d",post:"#1f8a70",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"SURGICAL PERSPECTIVE ON IMAGING",sub:"6th-year 'How to treat: Surgical perspective on medical imaging' · Radiology course slides (RADIO website) + VeraHealth · chest X-ray and CT of chest/abdomen in the surgical patient",c:[
+
+ {t:"1 · Role of imaging in surgery",color:C.role,c:[
+  {t:"Before surgery",sub:"Diagnosis, staging (CT; PET-CT for N/M), anatomy for planning (CTA, MRCP), decide operative vs non-operative (e.g. bowel obstruction WITHOUT ischaemia → decompression)"},
+  {t:"After surgery",sub:"Find complications: leak, abscess, bleeding, obstruction, pneumonia, PE · guide treatment (percutaneous drainage, embolisation) → avoid re-laparotomy"},
+  {t:"When NOT to image",sub:"Clinical peritonitis + massive free air → SURGERY (CT only delays: 328 vs 136 min) · unstable trauma → FAST, not CT · no routine pre-op chest X-ray in healthy patients"+V},
+  {t:"Work with the radiologist",sub:"Give the clinical question (operation, date, drains, symptoms) · read the report critically: does it answer my question? · review images together (MDT) · imaging never replaces the clinical picture"}]},
+
+ {t:"2 · Chest X-ray — systematic read",color:C.cxr,c:[
+  {t:"Before reading: is the film adequate?",sub:"Patient ID/date · PA erect vs AP/supine (AP magnifies the heart → CTR only valid on PA, normal <0.5) · rotation · inspiration · exposure"+A},
+  {t:"A–E checklist (slides)",sub:"Go through every region in the same order · pneumothorax example under 'A' · tubes and lines under 'E' (equipment)"},
+  {t:"Silhouettes",sub:"Right heart border: SVC + right atrium · left border: aortic knob, left pulmonary artery, left atrial appendage, left ventricle · loss of a border = disease in the adjacent lobe"},
+  {t:"Pneumothorax",sub:"Erect: visceral pleural line with no lung markings beyond · SUPINE (ICU, trauma): deep sulcus sign may be the only sign · TENSION: mediastinal shift away, flat diaphragm — treat clinically, don't wait for X-ray"},
+  {t:"Pleural effusion",sub:"Blunted costophrenic angle, meniscus · up to ~300 mL invisible on PA; lateral shows >100 mL; ultrasound sees very small ones · X-ray can't tell blood from transudate"},
+  {t:"Consolidation vs collapse",sub:"Consolidation: opacity + AIR BRONCHOGRAM (pneumonia) · atelectasis: linear/plate-like basal opacity, volume loss, fissure shift, raised hemidiaphragm (commonest post-op finding) · Golden S = lobar collapse around a central mass"+V},
+  {t:"Free air",sub:"ERECT chest X-ray: lucent crescent under the diaphragm = pneumoperitoneum"},
+  {t:"Heart failure / fluid overload",sub:"Upper-lobe venous diversion → peribronchial cuffing, Kerley B lines → alveolar oedema"}]},
+
+ {t:"3 · Tubes & lines",color:C.lin,c:[
+  {t:"Endotracheal tube",sub:"Tip ~3–5 cm above the carina (head neutral) · neck flexion pushes it down, extension pulls it up · exclude right main bronchus intubation"+V},
+  {t:"Central venous catheter",sub:"Tip in lower SVC / cavo-atrial junction · check for pneumothorax, malposition (jugular, azygos, contralateral), arterial placement"+V},
+  {t:"Nasogastric tube",sub:"Midline down the oesophagus, crosses the diaphragm, tip (and side port) in the STOMACH below the GE junction BEFORE feeding · tube in the airway or coiled in oesophagus = unsafe"+V},
+  {t:"Chest drain",sub:"Check position, residual pneumothorax/effusion, subcutaneous emphysema"+A}]},
+
+ {t:"4 · CT chest & abdomen",color:C.ct,c:[
+  {t:"Indications",sub:"Acute abdomen when diagnosis unclear · bowel obstruction (mandatory) · suspected leak/abscess · staging · trauma (stable) · PE (CTPA)"},
+  {t:"Limitations",sub:"Radiation · iodinated contrast (allergy-like reaction, kidney injury: eGFR <30 for IV) · free air seen in only ~50% of small-bowel perforations · CT misses many gallstones (only 10–20% calcified) → US"},
+  {t:"Windows & planes",sub:"Lung window for parenchyma, mediastinal/soft-tissue window for vessels, nodes, collections, bone window for bone · axial plus coronal/sagittal reformats"},
+  {t:"Contrast choice",sub:"Suspected perforation or leak: WATER-SOLUBLE iodinated oral/rectal contrast · NEVER barium (toxic in peritoneum, contraindicated in obstruction)"}]},
+
+ {t:"5 · Common surgical conditions",color:C.sur,c:[
+  {t:"Perforation",sub:"Free air: above mesocolon = upper GI, below = large bowel · small-bowel perforation → look for indirect signs (wall thickening, abnormal enhancement, fat stranding)"},
+  {t:"Small-bowel obstruction",sub:"X-ray: dilated loops, air-fluid levels, string of pearls · CT MANDATORY: transition point, cause (ADHESIONS commonest, hernia, volvulus, gallstone ileus) and ISCHAEMIA (decides surgery) · CLOSED LOOP (two adjacent occlusion points) = ischaemia risk → surgery"},
+  {t:"Ileus types",sub:"Functional: spastic → hypotonic (no fluid levels) → paralytic (fluid levels, patent lumen) · mechanical: progressive dilatation with levels"},
+  {t:"Other",sub:"Diverticulitis: contrast CT first line, guides drainage · acute cholecystitis: US (stones + sonographic Murphy; wall >4 mm) · acute pancreatitis: US for gallstones; CT for necrosis/collections (necrotic collection <4 w → walled-off necrosis >4 w; pseudocyst) · toxic megacolon: transverse colon >6 cm · splenic trauma: active extravasation = bleeding → embolisation/splenectomy"}]},
+
+ {t:"6 · Post-operative complications",color:C.post,c:[
+  {t:"Free air after surgery",sub:"Normal: laparoscopy usually gone in 2–3 days, laparotomy up to ~5–7 days · suspicious: INCREASING air, new air after it was decreasing, clinical deterioration → CT"+V},
+  {t:"Anastomotic leak",sub:"CT with IV contrast + WATER-SOLUBLE oral (upper GI) or rectal (colorectal) contrast · direct sign: contrast extravasation · indirect: growing free air, fluid near anastomosis, fat stranding, wall defect, abscess"+V},
+  {t:"Abscess / collection",sub:"Contrast CT (rim-enhancing collection ± gas) → image-guided PERCUTANEOUS DRAINAGE (US/CT, Seldinger) + antibiotics + source control · catheter size by fluid (small pigtail serous, large bore pus) · lymphocele, urinoma, abscess after pelvic/transplant surgery"+V},
+  {t:"Post-op ileus vs early obstruction",sub:"ILEUS: diffuse small + large bowel dilatation, gas to rectum, no transition point · OBSTRUCTION: small bowel dilated, collapsed distal bowel/colon, transition point ± closed loop/ischaemia → CT when unclear; red flags → surgical review"+V},
+  {t:"Chest after surgery",sub:"Atelectasis (commonest) · effusion · pneumonia (air bronchogram, clinical correlation) · PE is NOT diagnosed on X-ray → Wells → D-dimer → CTPA (RV/LV >1 = strain)"+V},
+  {t:"Bleeding",sub:"Contrast CT/CTA: active extravasation (contrast blush growing on later phases) → embolisation or re-operation"},
+  {t:"Hydatid cyst trap",sub:"Do NOT puncture (anaphylaxis, spillage) — liver cyst with daughter cysts/detached membrane"}]},
+
+ {t:"7 · Syllabus fit & cross-links",color:C.syl,c:[
+  {t:"Syllabus (6th year)",sub:"Role of imaging in surgical decisions and post-op complications, CXR/CT indications and limits, systematic reading, integrated surgeon–radiologist review, common findings — covered · real image practice: RADIO website (chest, GI tract, pancreas sections)"},
+  {t:"Sources",sub:"Radiology course slides via RADIO website + ESR eBook items · VeraHealth (post-op imaging, device position) · no PM lecture notes for this topic — if you get the lecture slides, the map should be checked against them"},
+  {t:"Related maps",sub:"Choosing wisely: imaging · Surgery vs non-surgical · Abdominal pain · GI bleeding · Dyspnea (PE) · Oxygen/NIV"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>

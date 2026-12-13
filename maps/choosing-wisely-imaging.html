@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing Wisely: Imaging — Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --ink:#1f2328; --muted:#6b6f76; --line:#c9c6bd; --card:#ffffff;
+  --s:#2f6fdb; --dx:#8a5a00; --tx:#0f7a4a; --ci:#c0262d; --st:#6a3fb5; --se:#b8620b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.95);backdrop-filter:blur(6px);border-bottom:1px solid #e3e0d8;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+button{font:inherit;font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee8}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;border:1px solid #d6d2c8;border-radius:8px;padding:5px 10px;width:200px;background:#fff}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;color:#fff}
+.pill.s{background:var(--s)}.pill.dx{background:var(--dx)}.pill.tx{background:var(--tx)}.pill.ci{background:var(--ci)}.pill.st{background:var(--st)}.pill.se{background:var(--se)}.pill.nb{background:#555b63}
+.add{color:#b4441c;font-weight:700}
+#canvas{overflow:auto;height:calc(100% - 58px);cursor:grab;padding:30px 40px 120px}
+#canvas.drag{cursor:grabbing;user-select:none}
+
+/* horizontal tree */
+ul.tree,ul.br{list-style:none;margin:0;padding:0}
+ul.tree{display:inline-flex;flex-direction:column}
+li.nd{display:flex;align-items:center;position:relative}
+ul.br{display:flex;flex-direction:column;position:relative;margin-left:30px}
+ul.br::before{content:"";position:absolute;left:-30px;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd{padding:4px 0 4px 30px}
+ul.br>li.nd::before{content:"";position:absolute;left:0;top:50%;width:30px;border-top:1.5px solid var(--c,var(--line))}
+ul.br>li.nd::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--c,var(--line))}
+ul.br>li.nd:first-child::after{top:50%}
+ul.br>li.nd:last-child::after{bottom:50%}
+ul.br>li.nd:only-child::after{display:none}
+li.nd.closed>ul.br{display:none}
+
+.node{background:var(--card);border:1.5px solid var(--c,#999);border-radius:10px;padding:6px 10px;max-width:340px;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;line-height:1.35}
+.node.has{cursor:pointer;padding-right:22px}
+.node.has::after{content:attr(data-n);position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+li.nd:not(.closed)>.node.has::after{content:"–"}
+.node .t{font-weight:600}
+.node .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.lvl0{background:var(--ink);color:#fff;border-color:var(--ink);font-size:18px;padding:12px 18px;border-radius:14px}
+.lvl0 .sub{color:#cfd2d6}
+.lvl1{background:var(--c);color:#fff;font-size:15px;padding:8px 14px}
+.lvl1 .sub{color:rgba(255,255,255,.85)}
+.lvl1.has::after{background:#fff;color:var(--c)}
+.lvl2{border-width:2px;font-size:14px}
+.pct{font-weight:500;opacity:.85;font-size:12px;margin-left:4px}
+
+/* disease card */
+.card{width:360px;max-width:360px;padding:8px 11px}
+.card .t{font-size:14px;margin-bottom:5px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:6px;margin-top:5px;font-size:12.5px}
+.sec .pill{align-self:start;text-align:center;margin-top:1px;white-space:nowrap}
+.sec ul{margin:0;padding-left:14px}
+.sec li{margin:1px 0}
+.hidden-sec .val{filter:blur(5px);cursor:pointer;user-select:none}
+.hidden-sec .val.show{filter:none}
+.hit>.node{outline:3px solid #f2c200;outline-offset:2px}
+.warn{color:#b4441c;font-weight:600}
+.vh{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0b6e99;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pm{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#6b4fa0;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.upd{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;background:#0f7a4a;border-radius:4px;padding:0 4px;vertical-align:1px}
+.sub a{color:inherit;text-decoration:underline}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+@media print{header{display:none}#canvas{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Choosing Wisely: Imaging</h1>
+  <button id="expand">Expand all</button>
+  <button id="collapse">Collapse</button>
+  <button id="study" title="Blur card contents until you click them">Self-test mode</button>
+  <a href="https://claude.ai/artifact/XVmewBGpTi5EL1UEHMEksa" target="_blank" rel="noopener" style="font-size:13px;border:1px solid #d6d2c8;background:#fff;border-radius:8px;padding:5px 10px;color:inherit;text-decoration:none;font-weight:600">Image quiz (RADIO) ↗</a>
+  <input type="search" id="q" placeholder="Search imaging…">
+  <div class="legend">
+    <span><span class="pill s">S</span> clinical features · side effects (drug cards)</span>
+    <span><span class="pill dx">Dx</span> diagnostics</span>
+    <span><span class="pill tx">Tx</span> treatment</span>
+    <span><span class="pill ci">!</span> pitfalls</span>
+    <span><span class="add">†</span> = not in your notes (added)</span>
+    <span><span class="warn">⚠</span> = notes look wrong</span>
+    <span><span class="upd">update</span> = current guideline differs from / adds to notes</span>
+      <span><span class="vh">V</span> = checked with VeraHealth (Dec 2026)</span>
+      <span><span class="pm">P</span> = checked on PubMed</span>
+</div>
+</header>
+<div id="canvas"><ul class="tree" id="tree"></ul></div>
+
+<script>
+const C={pri:"#2f5fa8",mod:"#5b4bc4",perf:"#a83279",dose:"#2b7a8c",con:"#c0262d",dont:"#1f8a70",first:"#c77d0a",syl:"#3d4148"};
+const V=' <span class=vh>V</span>', P=' <span class=pm>P</span>';
+const A=' <span class=add>†</span>', W=' <span class=warn>⚠</span>', U=' <span class=upd>update</span>';
+const K=(t,s,dx,tx,pit,sub)=>{const secs=[['s','S',s],['dx','Dx',dx],['tx','Tx',tx]];if(pit)secs.push(['ci','!',pit]);return {t,secs:secs.filter(x=>x[2]&&x[2].length),sub}};
+const DATA={t:"CHOOSING WISELY: IMAGING",sub:"5th-year 'Choosing wisely: best practice in diagnostic imaging' · Radiology course slides (RADIO website) + Euratom 2013/59 + ESR iGuide · ask: will the result change management?",c:[
+
+ {t:"1 · Principles",color:C.pri,c:[
+  {t:"Justification",sub:"No exposure unless the expected benefit is greater than the radiation harm (Euratom 2013/59) · the referrer must give the clinical question"+V},
+  {t:"Optimisation (ALARA)",sub:"Lowest dose that still answers the question · prefer US/MRI when they answer it equally well"+V},
+  {t:"Dose limits",sub:"Apply to WORKERS and the public, NOT to patients · worker: 20 mSv/year (avg over 5 y, max 50 in one year) · declared pregnant worker: fetus 1 mSv for rest of pregnancy"+V},
+  {t:"ESR iGuide",sub:"European decision support at the time of ordering · score 7–9 usually appropriate, 4–6 may be, 1–3 usually not · European audit: ~75% of CT requests appropriate (58–86% by country)"+V+P},
+  {t:"Harms of 'one more scan'",sub:"Radiation · contrast reactions and kidney injury · incidental findings → cascade of further tests · cost · delay (e.g. CT before surgery in obvious perforation)"+A}]},
+
+ {t:"2 · Modalities — pros & cons",color:C.mod,c:[
+  {t:"Ultrasound",sub:"+ no radiation, real time, Doppler, bedside, cheap · − operator-dependent, blocked by gas/bone/obesity · FIRST LINE: gallbladder, kidneys, gynaecology, pregnancy, children, unstable trauma (FAST), guided biopsy/drainage"},
+  {t:"Plain X-ray",sub:"+ cheap, fast, low dose · − 2D superimposition, poor soft-tissue contrast · chest X-ray first for chest symptoms · ABDOMINAL X-ray only for ileus/obstruction, perforation, radiopaque foreign body (misuse → 55–85% negative)"},
+  {t:"CT",sub:"+ fast, widely available, whole-body, best for emergencies, bone, lung, staging · − radiation, iodinated contrast (allergy-like reactions, kidney injury)"},
+  {t:"MRI",sub:"+ no radiation, best soft-tissue contrast, functional sequences (DWI, MRCP) · − long, noisy, costly, contraindications (some devices, claustrophobia), gadolinium issues · best for: brain/spine, liver lesions, pelvis, IBD, perianal disease, young patients needing repeat scans"},
+  {t:"Nuclear medicine / PET-CT",sub:"Shows FUNCTION (what tissue does) · FDG uptake also in inflammation/infection, brain, heart → not 'cancer-specific' · highest doses"},
+  {t:"Interventional radiology",sub:"Diagnosis + treatment in one go: image-guided biopsy, drainage, embolisation, nephrostomy, stents → Surgery vs non-surgical map"}]},
+
+ {t:"3 · Diagnostic performance",color:C.perf,c:[
+  {t:"Sensitivity / specificity",sub:"SENSITIVITY = positive in disease → a negative result RULES OUT (SnNout) · SPECIFICITY = negative in health → a positive result RULES IN (SpPin)"+V},
+  {t:"PPV / NPV depend on prevalence",sub:"Same test, low-prevalence population → PPV falls (more false positives) · that is why screening/'just in case' imaging creates false alarms"+V},
+  {t:"Likelihood ratios",sub:"LR+ = sens/(1−spec) · LR− = (1−sens)/spec · post-test odds = pre-test odds × LR"+V},
+  {t:"Pre-test probability first",sub:"Estimate it (clinical scores: Wells, Canadian CT head rule, Ottawa ankle rules) → then choose the test · e.g. PE: probability → D-dimer → CTPA"+V},
+  {t:"Cost-effectiveness",sub:"Choose the cheapest test that changes management · CT colonography <1 mSv has replaced barium enema (7–9 mSv)"}]},
+
+ {t:"4 · Doses (approx., adult)",color:C.dose,c:[
+  {t:"Effective dose",sub:"Chest X-ray 0.02–0.1 mSv · abdominal X-ray 0.5–1 · head CT 1–2 · chest CT 3–7 · abdomen-pelvis CT 8–15 · CT coronary angiography 1–5 · FDG PET-CT 15–25 · background 2–3 mSv/year (Europe)"+V},
+  {t:"⚠ Lecture numbers differ",sub:"Stroke lecture slide: head CT 5, chest/abdomen CT 20, CTA 30, CT perfusion 70, chest X-ray 0.1 mSv — higher than current ranges; doses depend on scanner and protocol. Learn the ORDER of magnitude"+W+V},
+  {t:"Effects",sub:"Deterministic (threshold ~2 Gy: skin burns, cataract — long IR procedures) · stochastic (cancer) linear, no threshold → children and young most sensitive"},
+  {t:"Pregnancy",sub:"Rule out pregnancy before abdominal/pelvic X-ray/CT · fetal deterministic effects not expected <50 mGy · CXR to fetus ~0.0005–0.01 mGy (negligible) · abdomen-pelvis CT ~13–25 mGy · prefer US/MRI · pregnancy is NOT a reason to refuse a needed scan"+V}]},
+
+ {t:"5 · Contrast safety",color:C.con,c:[
+  K("Iodinated contrast",null,null,
+   ["Non-ionic low-/iso-osmolar agents IV · urine excretion ~100% in 24 h · water-soluble oral/rectal contrast for suspected perforation or leak (BARIUM contraindicated: perforation, obstruction)"],
+   ["Allergy-like reactions: unpredictable, dose-independent · mild (itch, urticaria) observe/antihistamine · severe → IM ADRENALINE → Anaphylaxis map","NOT at risk: shellfish/Betadine allergy · at risk: previous reaction to same class, uncontrolled asthma, mastocytosis · Italian SIRM-SIAARTI: no premedication; allergist, tryptase, change molecule, anaesthetist present","PC-AKI: creatinine ↑ >0.3 mg/dL or >1.5× in 48–72 h · at risk: eGFR <30 for IV (and 2nd-pass arterial), <45 for 1st-pass arterial (ESUR) · prevent: alternative test, IV hydration, lowest dose · not steroids"]),
+  K("Gadolinium (MRI)",null,null,
+   ["Chelated (free Gd toxic) · standard 0.1 mmol/kg · macrocyclic = most stable"],
+   ["NSF: skin/organ fibrosis in severe CKD, now very rare · brain/bone retention even with normal kidneys, no proven harm · more with linear agents"])]},
+
+ {t:"6 · Low-value imaging (don't do)",color:C.dont,c:[
+  {t:"Low back pain",sub:"No X-ray/CT/MRI in the first weeks without red flags (fracture, cancer, infection, cauda equina, progressive deficit) → Back pain map"+V},
+  {t:"Headache",sub:"No routine imaging with normal neuro exam and no red flags (thunderclap, papilloedema, fever/meningism, cancer/immunosuppression, new deficit, seizure, pattern change)"+V},
+  {t:"Pre-operative chest X-ray",sub:"Not in asymptomatic patients with normal history and exam (Choosing Wisely)"+V},
+  {t:"Syncope",sub:"No routine head CT/MRI without trauma or neuro signs → Syncope map"+V},
+  {t:"Minor head trauma (GCS 13–15)",sub:"CT only if Canadian CT head rule positive: GCS <15 at 2 h, suspected open/depressed or basal skull fracture, ≥2 vomits, age ≥65, amnesia >30 min before impact, dangerous mechanism · not for anticoagulated patients (lower threshold)"+V},
+  {t:"Ankle injury",sub:"X-ray only if Ottawa positive: bone tenderness posterior edge/tip of either malleolus, base of 5th metatarsal or navicular, or can't bear weight 4 steps"+V},
+  {t:"Undifferentiated abdominal pain",sub:"No routine plain abdominal X-ray → US or CT"+V}]},
+
+ {t:"7 · First test by question",color:C.first,c:[
+  {t:"Head / neuro",sub:"Acute stroke: non-contrast CT (exclude bleed) ± CTA/perfusion · head trauma: CT · most other CNS disease: MRI"},
+  {t:"Chest",sub:"Chest symptoms: chest X-ray · suspected PE: probability → D-dimer → CTPA · emphysema/ILD: (HR)CT · heart function/valves: echo · CAD rule-out in low–intermediate risk: CT coronary angiography"},
+  {t:"Abdomen",sub:"RUQ pain/biliary: US · acute pancreatitis: US (gallstones) · CBD stones: MRCP (ERCP for treatment) · liver lesion: MRI most accurate · diverticulitis: contrast CT · bowel obstruction: CT (look for ISCHAEMIA) · colon: CT colonography/colonoscopy · IBD: MR enterography · unstable trauma: FAST; stable: CT"},
+  {t:"Kidney & pelvis",sub:"Kidneys/urinary tract: US + Doppler · gynaecology: transvaginal US (MRI to solve/stage) · acute pelvic pain in women: hCG FIRST"},
+  {t:"Perforation + peritonitis",sub:"Massive free air on X-ray + peritonitis → SURGERY, no CT (CT delayed surgery 328 vs 136 min without benefit)"}]},
+
+ {t:"8 · Syllabus fit & cross-links",color:C.syl,c:[
+  {t:"Syllabus (5th year)",sub:"Modalities pros/cons, diagnostic performance, cost-effectiveness and evidence, avoiding unnecessary tests — covered"},
+  {t:"Sources",sub:"Radiology course slides via the RADIO website (Laghi, Lisi, Levoni, Savini, Politi, Evangelista, Catapano, Berardi, Ferrillo) + ESR eBook items · Euratom 2013/59 · ESR iGuide · Choosing Wisely · CCHR/Ottawa · checked with VeraHealth + PubMed · no PM lecture notes for this topic"},
+  {t:"Related maps",sub:"Surgical perspective on imaging · Surgery vs non-surgical · Back pain · Syncope · Anaphylaxis · Dyspnea (PE)"}]}
+]};
+
+// ---------- render ----------
+const tree=document.getElementById('tree');
+function list(arr){return '<ul>'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+function build(n,depth,color){
+  const li=document.createElement('li');li.className='nd';
+  const col=n.color||color;
+  if(col) li.style.setProperty('--c',col);
+  const node=document.createElement('div');
+  node.className='node lvl'+Math.min(depth,3);
+  if(n.secs){
+    node.classList.add('card');
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'')+
+      n.secs.map(([k,l,a])=>`<div class="sec"><span class="pill ${k}">${l}</span><div class="val">${list(a)}</div></div>`).join('');
+  }else{
+    node.innerHTML=`<div class="t">${n.t}</div>`+(n.sub?`<div class="sub">${n.sub}</div>`:'');
+  }
+  li.appendChild(node);
+  if(n.c&&n.c.length){
+    node.classList.add('has');node.dataset.n=n.c.length;
+    const ul=document.createElement('ul');ul.className='br';
+    n.c.forEach(ch=>ul.appendChild(build(ch,depth+1,col)));
+    li.appendChild(ul);
+    if(depth>=1) li.classList.add('closed');
+    node.addEventListener('click',e=>{if(e.target.closest('.val'))return;li.classList.toggle('closed')});
+  }
+  return li;
+}
+tree.appendChild(build(DATA,0,null));
+
+document.getElementById('expand').onclick=()=>document.querySelectorAll('li.nd').forEach(l=>l.classList.remove('closed'));
+document.getElementById('collapse').onclick=()=>{document.querySelectorAll('li.nd').forEach(l=>{if(l.querySelector(':scope>ul.br')&&l.parentElement!==tree)l.classList.add('closed')})};
+const study=document.getElementById('study');
+study.onclick=()=>{study.classList.toggle('on');document.body.classList.toggle('hidden-sec');document.querySelectorAll('.val.show').forEach(v=>v.classList.remove('show'))};
+document.addEventListener('click',e=>{const v=e.target.closest('.hidden-sec .val');if(v)v.classList.toggle('show')});
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.hit').forEach(h=>h.classList.remove('hit'));
+  if(q.length<2)return;let first=null;
+  document.querySelectorAll('li.nd').forEach(li=>{
+    const node=li.querySelector(':scope>.node');
+    if(node.textContent.toLowerCase().includes(q)){
+      li.classList.add('hit');if(!first)first=li;
+      let p=li.parentElement.closest('li.nd');while(p){p.classList.remove('closed');p=p.parentElement.closest('li.nd')}
+    }
+  });
+  if(first)first.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+});
+const cv=document.getElementById('canvas');let dn=null;
+cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,button,input'))return;dn={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!dn)return;cv.scrollLeft=dn.l-(e.clientX-dn.x);cv.scrollTop=dn.t-(e.clientY-dn.y)});
+window.addEventListener('mouseup',()=>{dn=null;cv.classList.remove('drag')});
+</script>
+</body>
+</html>
